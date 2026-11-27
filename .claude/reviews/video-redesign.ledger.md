@@ -142,3 +142,19 @@ Opus substitute (adversarial, severity contract, SETTLED F1 to F45; none re-rais
 | F46 | P3 | image-sizes-mismatch | components/ServicePage.tsx | a lone photoStory photo fills the column but asks for the two-photo `sizes` | ACCEPT: `sizes` follows `rest.length` ("(min-width: 1024px) 55vw, 100vw" when alone); no visible change today (the only single photo is `lowRes`) |
 
 Newly accepted P1/P2 this round: 0. Status: STOP (rounds 3 and 4 both accepted zero P1/P2).
+
+# Change 3: six Google Maps reviews in the carousel, `consent` renamed `approved` (working tree vs HEAD 6df95b4)
+
+Opus substitute (not model-diverse). F1 to F46 passed in as SETTLED.
+
+## Round 1
+
+| ID | Sev | Class | File | Finding | Decision |
+|---|---|---|---|---|---|
+| F47 | P3 | duplicated-constant | lib/reviews.ts | listing URL hard-coded next to `business.googleMapsUrl` | ACCEPT: `listing = business.googleMapsUrl` |
+| F48 | P3 | weak-google-link-invariant | lib/reviews.ts | any https URL satisfied the Google gate, though the rule is a link to the listing | ACCEPT: Google reviews need `url === business.googleMapsUrl`; test with another listing. Negative control: old gate restored, test fails; fixed gate, 8 pass |
+| F49 | P3 | unguarded-rule | tests/reviews.test.ts | "the founder's own review is never shown" had no check | ACCEPT: shipped-list test rejects an author starting "Arbri" |
+| F50 | P3 | test-timezone-boundary | tests/reviews.test.ts | UTC `today` fails a Tirana date approved just after local midnight | ACCEPT: compare against tomorrow in UTC |
+| F51 | P3 | derived-month-provenance | lib/reviews.ts | months inferred from Google's relative labels | REJECT as a code change: open question for Arbri (verify each month on the listing); the header comment already records the inference |
+
+Status: DONE. Round 1 accepted zero P1/P2; P3 never triggers a round. P3s fixed in one pass.

@@ -17,7 +17,7 @@ function demoEnabled(): boolean {
 const noSubscribe = () => () => {};
 
 export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Review[] }) {
-  // Every list goes through the same gate (complete fields, recorded consent), passed in or not.
+  // Every list goes through the same gate (complete fields, approval date), passed in or not.
   const reviews = publishableReviews(input);
   // The server snapshot is false, so the server markup (nothing) and hydration agree.
   const demo = useSyncExternalStore(noSubscribe, demoEnabled, () => false) && reviews.length === 0;
@@ -100,13 +100,15 @@ export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Rev
           className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:thin] focus-visible:outline-offset-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
         >
           {items.map((review, i) => (
+            // `relative` keeps the link's absolutely positioned sr-only text inside the strip's
+            // scroll box; without it the text escapes the clip and widens the whole page.
             <li
               key={`${review.author}-${review.month}-${i}`}
-              className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+              className="relative w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
               <figure className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-border bg-bg-muted p-6 sm:p-7">
                 <blockquote lang={review.lang} className="text-lg leading-relaxed text-text">
-                  <p>{review.quote}</p>
+                  <p className="whitespace-pre-line">{review.quote}</p>
                 </blockquote>
                 <figcaption className="border-t border-border pt-4">
                   <span className="block font-bold text-text">{review.author}</span>

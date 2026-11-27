@@ -2,35 +2,101 @@
 //
 // Only real reviews go here: copied word for word from where the customer wrote them (Google
 // Maps, Facebook, Instagram, WhatsApp with the customer's permission), with the name shown the
-// way the customer agreed to (for example first name and initial). Never write, edit or
+// first name and initial (Arbri, 27 Nov 2026). Never write, edit or
 // translate a review, and never add a star rating or a review count (CLAUDE.md, rule 1).
 // Word for word wins over the site's copy rules: a quote keeps the customer's own punctuation
 // (dashes included) and language; mark a non-Albanian quote with `lang`.
 //
-// Every review records the date the customer agreed to its publication on this site (`consent`).
-// A review without it is never shown. This matters most for WhatsApp, which has no public page.
+// Every review records the date its publication on this site was approved (`approved`); a
+// review without it is never shown. A public Google review counts as approved when it links to
+// the review on the listing (Arbri, 27 Nov 2026): `approved` is the date he approved showing it.
+// Any other source, above all WhatsApp, which has no public page, needs the customer's own
+// agreement, and `approved` is the date the customer gave it.
 //
 // While this list is empty the carousel renders nothing, heading included.
+
+import { business } from "./business";
 
 export type ReviewSource = "Google" | "Facebook" | "Instagram" | "WhatsApp";
 
 export interface Review {
-  /** The customer's own words, unedited. */
+  /** The customer's own words, unedited. Line breaks are kept. */
   quote: string;
-  /** Name as the customer agreed to show it, e.g. "Elira K." */
+  /** First name and initial, e.g. "Elira K." ("Xh.", "Sh." for Albanian digraphs). */
   author: string;
   source: ReviewSource;
   /** Month of the review, "YYYY-MM". */
   month: string;
   /** Public link to the review, when the source has one. */
   url?: string;
-  /** Date the customer agreed to publication on limonicleaning.com, "YYYY-MM-DD". Required. */
-  consent: string;
+  /**
+   * Date publication on limonicleaning.com was approved, "YYYY-MM-DD". Required. For a public
+   * Google review, the date Arbri approved it; for any other source, the date the customer agreed.
+   */
+  approved: string;
   /** Language of the quote when it is not Albanian, e.g. "en". */
   lang?: string;
 }
 
-export const reviews: Review[] = [];
+// Google Maps reviews as written on the listing (business.googleMapsUrl), originals, not Google's
+// translations. Months from Google's relative dates on 27 Nov 2026 ("a month ago", "2 weeks ago").
+const listing = business.googleMapsUrl;
+
+export const reviews: Review[] = [
+  {
+    quote:
+      "Sherbim shume profesional dhe korrekt. Pastrimi ishte i shkelqyer, cdo gje u be me shume kujdes dhe ambienti u la perfekt. Komunikim shume i mire dhe pune e shpejte. E rekomandoj patjeter dhe do ta perdor perseri.",
+    author: "Taulant Xh.",
+    source: "Google",
+    month: "2026-10",
+    url: listing,
+    approved: "2026-11-27",
+  },
+  {
+    quote:
+      "Profesionistaaaa\nTe pa pertuar dhe shume serioze ne punen e Tyre.\nE kam marr kete Kompani per te pastruar Klinken dentare dhe disa Apartamente dhe Pervec Punës se pa pertuar Kishin nje komunikim shume miqesor\nJua rekomandoj pa fund per nje Pastrim profesional t ambjenteve tuaja!🤗🤗",
+    author: "Gladiola R.",
+    source: "Google",
+    month: "2026-10",
+    url: listing,
+    approved: "2026-11-27",
+  },
+  {
+    quote:
+      "Sherbim shume profesional dhe korrekt. Pastrim i kujdesshem, cilesi e larte dhe komunikim shume i mire. E rekomandoj!",
+    author: "Erion I.",
+    source: "Google",
+    month: "2026-10",
+    url: listing,
+    approved: "2026-11-27",
+  },
+  {
+    quote: "Sherbim i shkelqyer. Komunikim i sakte. Pune e kryer ne detaj.👏",
+    author: "Anisa M.",
+    source: "Google",
+    month: "2026-11",
+    url: listing,
+    approved: "2026-11-27",
+  },
+  {
+    quote: "Everything perfect, very fast and efficient!",
+    author: "Enest Sh.",
+    source: "Google",
+    month: "2026-10",
+    url: listing,
+    approved: "2026-11-27",
+    lang: "en",
+  },
+  {
+    quote: "Excellent work",
+    author: "Alesia R.",
+    source: "Google",
+    month: "2026-10",
+    url: listing,
+    approved: "2026-11-27",
+    lang: "en",
+  },
+];
 
 const MONTHS = [
   "janar",
@@ -58,7 +124,7 @@ export function formatReviewMonth(month: string): string {
 /**
  * A real calendar date, "YYYY-MM-DD". No comparison with today here: the page is static and
  * the visitor's clock would give a different list than the build (hydration mismatch).
- * tests/reviews.test.ts fails on a shipped consent date in the future.
+ * tests/reviews.test.ts fails on a shipped approval date in the future.
  */
 function isCalendarDate(value: string | undefined): boolean {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -72,8 +138,10 @@ export function isPublishable(review: Review): boolean {
     review.quote.trim().length > 0 &&
     review.author.trim().length > 0 &&
     formatReviewMonth(review.month) !== "" &&
-    isCalendarDate(review.consent) &&
-    (review.url === undefined || review.url.startsWith("https://"))
+    isCalendarDate(review.approved) &&
+    (review.url === undefined || review.url.startsWith("https://")) &&
+    // A Google review is shown on the strength of being public, so it must link to our listing.
+    (review.source !== "Google" || review.url === business.googleMapsUrl)
   );
 }
 
@@ -93,7 +161,7 @@ export function demoReviews(): Review[] {
     author: "Emri i klientit",
     source: "Google",
     month: "2026-11",
-    consent: "2026-11-27",
+    approved: "2026-11-27",
   });
   return [1, 2, 3, 4, 5].map(sample);
 }
