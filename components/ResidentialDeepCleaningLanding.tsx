@@ -9,10 +9,26 @@ import { Section } from "@/components/Section";
 import { TextLink } from "@/components/TextLink";
 import { TrackView } from "@/components/TrackView";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { CheckIcon, MinusIcon } from "@/components/icons";
+import { Eyebrow } from "@/components/Eyebrow";
+import { IconTile } from "@/components/IconTile";
+import { DarkBand } from "@/components/DarkBand";
+import { Skyline } from "@/components/Skyline";
+import {
+  BedIcon,
+  ChatIcon,
+  CheckIcon,
+  DocumentIcon,
+  HomeIcon,
+  MinusIcon,
+  SofaIcon,
+  SparkleIcon,
+  UsersIcon,
+  WindowIcon,
+} from "@/components/icons";
 import { photos, videos, naturalAspect } from "@/lib/photos";
 import { latestApartmentPhotos, latestApartmentVideos } from "@/lib/latest-project-media";
 import { getService, pageLink } from "@/lib/services";
+import { pageGroupTitle } from "@/lib/service-index";
 import { deepCleanFaq } from "@/lib/content";
 import { assessmentBenefit, assessmentBenefitText, assessmentRoutes, visitNote } from "@/lib/assessment";
 import { DEEP_CLEAN_EXAMPLE_M2, DEEP_CLEAN_RATE_LEK, formatLek } from "@/lib/quote";
@@ -38,18 +54,22 @@ const exampleTotal = formatLek(DEEP_CLEAN_EXAMPLE_M2 * DEEP_CLEAN_RATE_LEK);
 const included = [
   {
     label: "Kuzhina",
+    icon: HomeIcon,
     text: "Banakët, dollapët nga brenda, furra, frigoriferi dhe sipërfaqet e përdorimit të përditshëm.",
   },
   {
     label: "Banja",
+    icon: SparkleIcon,
     text: "Pllakat, lavamanët, dushi, tualeti, pasqyrat dhe zonat ku grumbullohen papastërtitë.",
   },
   {
     label: "Dhomat",
+    icon: BedIcon,
     text: "Dyshemetë, mobiliet, dyert, kornizat, bazamentet dhe këndet që nuk pastrohen çdo ditë.",
   },
   {
     label: "Xhamat dhe detajet",
+    icon: WindowIcon,
     text: "Xhamat, kornizat, pragjet dhe pjesët e arritshme, sipas gjendjes së pronës.",
   },
 ];
@@ -72,15 +92,18 @@ const preparation = [
   "Na tregoni për sende të brishta, njolla të vjetra ose zona ku nuk duhet të prekim",
 ];
 
-const h2 = "text-3xl font-extrabold tracking-tight sm:text-4xl";
+const h2 = "text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]";
+/** Rounded white frame around real photos, as on the homepage and the service pages. */
+const frame = "rounded-[1.75rem] bg-bg p-2.5 ring-1 ring-border [&>figure>div]:rounded-[1.25rem]";
+const routeIcons = [ChatIcon, DocumentIcon, HomeIcon];
 
 function Bullet({ children, minus = false }: { children: React.ReactNode; minus?: boolean }) {
   return (
-    <li className="flex gap-3">
+    <li className="flex gap-3 text-lg">
       {minus ? (
-        <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-muted" />
+        <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-on-dark-muted" />
       ) : (
-        <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-primary" />
+        <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-accent" />
       )}
       <span>{children}</span>
     </li>
@@ -95,77 +118,85 @@ export function ResidentialDeepCleaningLanding() {
       <TrackView service="me-themel" />
 
       {/* Hero: outcome, honest starting price, the two actions. Nothing here needs the video. */}
-      <Section className="pt-7! sm:pt-10!">
-        <Breadcrumbs items={breadcrumbs} />
-        <div className="mt-6 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-6">
-            <h1 className="max-w-2xl text-4xl leading-[1.14] font-extrabold tracking-tight sm:text-5xl">
-              Pastrim me themel në Tiranë, deri në detaj
-            </h1>
-            <p className="mt-5 max-w-xl text-xl text-text-muted">
-              Kuzhina, banja, xhamat dhe vendet që pastrimi i përditshëm nuk i arrin. Për apartamente, në paketë
-              përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.
-            </p>
-            <div className="mt-6 max-w-xl rounded-lg bg-bg-warm p-5">
-              <p className="text-2xl font-extrabold tracking-tight">Apartamente: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</p>
-              <p className="mt-1 text-text-muted">
-                Për shembull, {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja. Është
-                vlerësim orientues: totalin e konfirmojmë pas vlerësimit. Shtëpitë dhe vilat marrin ofertë pas
-                vlerësimit.
+      <section className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/50 to-bg pt-[var(--header-offset)]">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
+          <Breadcrumbs items={breadcrumbs} />
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-7">
+              <Eyebrow>{pageGroupTitle("me-themel")}</Eyebrow>
+              <h1 className="mt-5 max-w-2xl text-4xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
+                Pastrim me themel në Tiranë, deri në detaj
+              </h1>
+              <p className="mt-5 max-w-xl text-xl text-text-muted">
+                Kuzhina, banja, xhamat dhe vendet që pastrimi i përditshëm nuk i arrin. Për apartamente, në paketë
+                përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.
+              </p>
+              <div className="mt-6 max-w-xl rounded-3xl bg-bg p-5 ring-1 ring-accent/40 sm:p-6">
+                <p className="text-2xl font-extrabold tracking-tight">Apartamente: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</p>
+                <p className="mt-1 text-text-muted">
+                  Për shembull, {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja. Është
+                  vlerësim orientues: totalin e konfirmojmë pas vlerësimit. Shtëpitë dhe vilat marrin ofertë pas
+                  vlerësimit.
+                </p>
+              </div>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <QuoteButton href="/kerko-oferte?sherbimi=me-themel" service="me-themel" placement="deep_cleaning_hero" jump>
+                  Kërko vlerësim
+                </QuoteButton>
+                <WhatsAppButton service="me-themel" placement="deep_cleaning_hero" variant="outline" size="lg">
+                  Na shkruani në WhatsApp
+                </WhatsAppButton>
+              </div>
+              <p className="mt-4 text-base text-text-muted">
+                Fotot nuk janë të detyrueshme. Mund ta nisim me një telefonatë.
               </p>
             </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <QuoteButton href="/kerko-oferte?sherbimi=me-themel" service="me-themel" placement="deep_cleaning_hero" jump>
-                Kërko vlerësim
-              </QuoteButton>
-              <WhatsAppButton service="me-themel" placement="deep_cleaning_hero" variant="outline" size="lg">
-                Na shkruani në WhatsApp
-              </WhatsAppButton>
+            <div className={`${frame} p-3! shadow-[0_30px_60px_-34px_rgba(15,53,32,0.55)] lg:col-span-5`}>
+              <Photo
+                src={heroPhoto.src}
+                alt={heroPhoto.alt}
+                caption={heroPhoto.caption}
+                aspect={naturalAspect(heroPhoto)}
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="[&>div]:overflow-hidden [&>div]:rounded-[1.25rem]"
+                priority
+              />
             </div>
-            <p className="mt-4 text-base text-text-muted">
-              Fotot nuk janë të detyrueshme. Mund ta nisim me një telefonatë.
-            </p>
           </div>
-          <Photo
-            src={heroPhoto.src}
-            alt={heroPhoto.alt}
-            caption={heroPhoto.caption}
-            aspect={naturalAspect(heroPhoto)}
-            sizes="(min-width: 1024px) 44vw, 100vw"
-            className="lg:col-span-6"
-            priority
-            bleed
-          />
         </div>
-      </Section>
+        <Skyline variant="band" className="mt-10 h-24 w-full sm:mt-12 sm:h-36" />
+      </section>
 
-      <Section tone="muted" className="py-7! sm:py-9!">
-        <div className="grid gap-6 sm:grid-cols-3 sm:gap-10">
-          <div>
-            <p className="text-2xl font-extrabold text-primary">50+ prona</p>
-            <p className="mt-1 text-base text-text-muted">të pastruara nga ekipi ynë</p>
-          </div>
-          <div className="border-t border-border pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
-            <p className="text-xl font-bold text-primary">Mbi 10 vjet përvojë</p>
-            <p className="mt-1 text-base text-text-muted">në punën e anëtarëve të ekipit</p>
-          </div>
-          <div className="border-t border-border pt-5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
-            <p className="text-xl font-bold text-primary">Pajisje profesionale</p>
-            <p className="mt-1 text-base text-text-muted">për pastrimin me kujdes të sipërfaqeve të përshtatshme</p>
-          </div>
+      <Section className="py-10! sm:py-14!">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            { icon: HomeIcon, title: "50+ prona", text: "të pastruara nga ekipi ynë" },
+            { icon: UsersIcon, title: "Mbi 10 vjet përvojë", text: "në punën e anëtarëve të ekipit" },
+            { icon: SparkleIcon, title: "Pajisje profesionale", text: "për pastrimin me kujdes të sipërfaqeve të përshtatshme" },
+          ].map((stat) => (
+            <div key={stat.title} className="flex gap-4 rounded-3xl bg-bg-muted p-5 sm:p-6">
+              <IconTile icon={stat.icon} />
+              <div>
+                <p className="text-xl font-extrabold text-primary">{stat.title}</p>
+                <p className="mt-1 text-base text-text-muted">{stat.text}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
 
       {/* What the service is and how it differs from regular and post-construction cleaning. */}
-      <Section id="cfare-eshte">
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <div className="max-w-prose">
-            <h2 className={h2}>Çfarë bëjmë</h2>
-            <p className="mt-5 text-text-muted">{deepCleaning.overview.what}</p>
+      <Section id="cfare-eshte" className="pt-0!">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
+            <IconTile icon={SparkleIcon} />
+            <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
+            <p className="mt-3 text-lg text-text-muted">{deepCleaning.overview.what}</p>
           </div>
-          <div className="max-w-prose">
-            <h2 className={h2}>{deepCleaning.overview.differsTitle}</h2>
-            <p className="mt-5 text-text-muted">{deepCleaning.overview.differs}</p>
+          <div className="rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:p-8">
+            <IconTile icon={HomeIcon} />
+            <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">{deepCleaning.overview.differsTitle}</h2>
+            <p className="mt-3 text-lg text-text-muted">{deepCleaning.overview.differs}</p>
             <p className="mt-3 flex flex-wrap gap-x-6">
               {compare.map((link) => (
                 <TextLink key={link.href} href={link.href} className="text-primary">
@@ -178,44 +209,48 @@ export function ResidentialDeepCleaningLanding() {
       </Section>
 
       {/* What's included, upholstery as part of the package (not a promotion). */}
-      <Section id="cfare-perfshin">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            <h2 className={h2}>Çfarë përfshihet</h2>
-            <p className="mt-5 text-text-muted">
-              Puna planifikohet sipas pronës suaj dhe përfshin edhe detajet që shpesh lihen pas dore: brenda
-              dollapëve, prapa dhe poshtë mobilieve që lëvizen në mënyrë të sigurt, kornizat dhe bazamentet.
-            </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-            {included.map((item) => (
-              <div key={item.label} className="border-t-2 border-primary pt-5">
-                <h3 className="text-xl font-bold">{item.label}</h3>
-                <p className="mt-3 text-text-muted">{item.text}</p>
-              </div>
-            ))}
-            <div className="rounded-lg bg-bg-warm p-5 sm:col-span-2">
-              <h3 className="text-xl font-bold">Divani dhe dyshekët e apartamentit</h3>
-              <p className="mt-3">
-                Në pastrimin me themel të një apartamenti përfshihet larja e divanit dhe e të gjithë dyshekëve me
-                makineri ekstraktimi. Gjatë vlerësimit shënojmë sa janë, përmasat, materialin dhe gjendjen, dhe në
-                ofertën me shkrim shkruajmë saktë cilat përfshihen.
-              </p>
-              <p className="mt-3 text-text-muted">
-                Pëlhura nuk thahet menjëherë: koha varet nga materiali dhe ajrimi. Nëse ju duhen po atë ditë, na e
-                thoni që ta planifikojmë.
-              </p>
+      <Section id="cfare-perfshin" tone="muted">
+        <div className="mx-auto max-w-3xl text-center">
+          <Eyebrow className="bg-bg!">Në paketë</Eyebrow>
+          <h2 className={`mt-5 ${h2}`}>Çfarë përfshihet</h2>
+          <p className="mt-4 text-xl text-text-muted">
+            Puna planifikohet sipas pronës suaj dhe përfshin edhe detajet që shpesh lihen pas dore: brenda
+            dollapëve, prapa dhe poshtë mobilieve që lëvizen në mënyrë të sigurt, kornizat dhe bazamentet.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {included.map((item) => (
+            <div key={item.label} className="rounded-3xl bg-bg p-6 ring-1 ring-border">
+              <IconTile icon={item.icon} />
+              <h3 className="mt-5 text-xl font-bold">{item.label}</h3>
+              <p className="mt-3 text-text-muted">{item.text}</p>
             </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-5 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:flex-row sm:p-8">
+          <IconTile icon={SofaIcon} />
+          <div>
+            <h3 className="text-xl font-bold">Divani dhe dyshekët e apartamentit</h3>
+            <p className="mt-3">
+              Në pastrimin me themel të një apartamenti përfshihet larja e divanit dhe e të gjithë dyshekëve me
+              makineri ekstraktimi. Gjatë vlerësimit shënojmë sa janë, përmasat, materialin dhe gjendjen, dhe në
+              ofertën me shkrim shkruajmë saktë cilat përfshihen.
+            </p>
+            <p className="mt-3 text-text-muted">
+              Pëlhura nuk thahet menjëherë: koha varet nga materiali dhe ajrimi. Nëse ju duhen po atë ditë, na e
+              thoni që ta planifikojmë.
+            </p>
           </div>
         </div>
       </Section>
 
       {/* How the price works: one worked example, what changes it, where it doesn't apply. */}
-      <Section tone="warm" id="cmimi">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-6">
-            <h2 className={h2}>Si llogaritet çmimi</h2>
-            <div className="mt-7 rounded-lg border border-border bg-bg p-6">
+      <Section id="cmimi">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:p-8">
+            <Eyebrow className="bg-bg!">Çmimi</Eyebrow>
+            <h2 className={`mt-5 ${h2}`}>Si llogaritet çmimi</h2>
+            <div className="mt-7 rounded-2xl bg-bg p-6 ring-1 ring-border">
               <p className="text-text-muted">Shembull për një apartament</p>
               <p className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja
@@ -230,11 +265,14 @@ export function ResidentialDeepCleaningLanding() {
               Shtëpitë, vilat, zyrat dhe shërbimet e tjera marrin ofertën e tyre pas vlerësimit.
             </p>
           </div>
-          <div className="lg:col-span-6">
+          <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
             <h3 className="text-2xl font-bold tracking-tight">Çfarë mund ta ndryshojë totalin</h3>
             <ul className="mt-5 space-y-3">
               {priceChanges.map((item) => (
-                <Bullet key={item}>{item}</Bullet>
+                <li key={item} className="flex gap-3 text-lg">
+                  <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
             <p className="mt-6 text-text-muted">
@@ -254,36 +292,42 @@ export function ResidentialDeepCleaningLanding() {
       {/* Founder video: renders nothing until a real, captioned file is configured. */}
       <FounderVideo placement="deep_cleaning" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" />
 
-      <Section id="puna-jone">
+      <Section id="puna-jone" className="pt-0!">
         <div className="max-w-3xl">
-          <h2 className={h2}>Shikoni ekipin në punë</h2>
-          <p className="mt-4 text-text-muted">
+          <Eyebrow>Puna jonë</Eyebrow>
+          <h2 className={`mt-5 ${h2}`}>Shikoni ekipin në punë</h2>
+          <p className="mt-4 text-xl text-text-muted">
             Pamje reale nga punët e ekipit Limoni Cleaning: një pastrim me themel në një shtëpi me disa kate dhe pastrime
             pas punimeve. Tregojnë punën në proces, jo domosdoshmërisht rezultatin përfundimtar.
           </p>
         </div>
-        <div className="mt-9 grid grid-cols-2 items-start gap-4 sm:gap-8 lg:grid-cols-3">
-          <Photo
-            src={detailPhoto.src}
-            alt={detailPhoto.alt}
-            caption={detailPhoto.caption}
-            aspect={naturalAspect(detailPhoto)}
-            sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw"
-          />
-          <Photo
-            src={photos.steamFrame.src}
-            alt={photos.steamFrame.alt}
-            caption={photos.steamFrame.caption}
-            aspect={naturalAspect(photos.steamFrame)}
-            sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw"
-          />
-          <PortfolioVideo
-            src={detailVideo.src}
-            poster={detailVideo.poster}
-            caption={detailVideo.caption}
-            label={detailVideo.label}
-            className="col-span-2 mx-auto w-full max-w-60 sm:col-span-1 sm:max-w-sm"
-          />
+        <div className="mt-9 grid grid-cols-2 items-start gap-3 sm:gap-6 lg:grid-cols-3">
+          <div className={frame}>
+            <Photo
+              src={detailPhoto.src}
+              alt={detailPhoto.alt}
+              caption={detailPhoto.caption}
+              aspect={naturalAspect(detailPhoto)}
+              sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw"
+            />
+          </div>
+          <div className={frame}>
+            <Photo
+              src={photos.steamFrame.src}
+              alt={photos.steamFrame.alt}
+              caption={photos.steamFrame.caption}
+              aspect={naturalAspect(photos.steamFrame)}
+              sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw"
+            />
+          </div>
+          <div className={`${frame} col-span-2 mx-auto w-full max-w-64 sm:col-span-1 sm:max-w-sm`}>
+            <PortfolioVideo
+              src={detailVideo.src}
+              poster={detailVideo.poster}
+              caption={detailVideo.caption}
+              label={detailVideo.label}
+            />
+          </div>
         </div>
         <TextLink href="/puna-jone" className="mt-7 text-primary">
           Shikoni më shumë nga puna jonë
@@ -292,31 +336,41 @@ export function ResidentialDeepCleaningLanding() {
 
       {/* The customer benefit for asking: a deliverable, prepared after the assessment. */}
       <Section tone="muted" id="vleresimi">
-        <div className="max-w-3xl">
-          <h2 className={h2}>{assessmentBenefit}</h2>
+        <div className="mx-auto max-w-3xl text-center">
+          <Eyebrow className="bg-bg!">Vlerësimi</Eyebrow>
+          <h2 className={`mt-5 ${h2}`}>{assessmentBenefit}</h2>
           <p className="mt-4 text-xl text-text-muted">{assessmentBenefitText}</p>
         </div>
-        <div className="mt-9 grid gap-8 md:grid-cols-3">
-          {assessmentRoutes.map((route) => (
-            <div key={route.title} className="border-t-2 border-primary pt-5">
-              <h3 className="text-xl font-bold">{route.title}</h3>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {assessmentRoutes.map((route, i) => (
+            <div key={route.title} className="rounded-3xl bg-bg p-6 ring-1 ring-border">
+              <IconTile icon={routeIcons[i % routeIcons.length]} />
+              <h3 className="mt-5 text-xl font-bold">{route.title}</h3>
               <p className="mt-3 text-text-muted">{route.text}</p>
             </div>
           ))}
         </div>
-        <p className="mt-8 max-w-3xl text-text-muted">{visitNote}</p>
-        <p className="mt-3 max-w-3xl text-text-muted">
-          Pastrimi rezervohet vetëm pasi të pranoni ofertën dhe të caktojmë bashkë datën. Ekipi sjell pajisjet dhe
-          solucionet.
-        </p>
+        <div className="mx-auto mt-8 max-w-3xl text-center">
+          <p className="text-text-muted">{visitNote}</p>
+          <p className="mt-3 text-text-muted">
+            Pastrimi rezervohet vetëm pasi të pranoni ofertën dhe të caktojmë bashkë datën. Ekipi sjell pajisjet dhe
+            solucionet.
+          </p>
+        </div>
       </Section>
 
-      <Section tone="muted" id="para-pastrimit">
-        <div className="grid gap-10 md:grid-cols-2 md:gap-14">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Çfarë nuk përfshihet</h2>
+      <DarkBand id="para-pastrimit" aria-labelledby="para-pastrimit-title" className="scroll-mt-[var(--header-offset)]">
+        <div className="text-center">
+          <Eyebrow onDark>Para ofertës</Eyebrow>
+          <h2 id="para-pastrimit-title" className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-[2.5rem]">
+            Para se të kërkoni ofertë
+          </h2>
+        </div>
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-primary-mid bg-primary p-6 sm:p-7">
+            <h3 className="text-xl font-bold text-white">Çfarë nuk përfshihet</h3>
             <span className="sr-only">Këto nuk përfshihen:</span>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-3">
               {excluded.map((item) => (
                 <Bullet key={item} minus>
                   {item}
@@ -324,27 +378,34 @@ export function ResidentialDeepCleaningLanding() {
               ))}
             </ul>
           </div>
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Para pastrimit</h2>
-            <ul className="mt-5 space-y-3">
+          <div className="rounded-2xl border border-primary-mid bg-primary p-6 sm:p-7">
+            <h3 className="text-xl font-bold text-white">Para pastrimit</h3>
+            <ul className="mt-4 space-y-3">
               {preparation.map((item) => (
                 <Bullet key={item}>{item}</Bullet>
               ))}
             </ul>
           </div>
         </div>
-      </Section>
+      </DarkBand>
 
-      <Section>
-        <h2 className={h2}>Pyetjet që na bëni më shpesh</h2>
-        <div className="mt-7 max-w-3xl border-t border-border">
-          {deepCleanFaq.map((item) => (
-            <FaqItem key={item.question} question={item.question} answer={item.answer} />
-          ))}
+      <Section tone="muted">
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center">
+            <Eyebrow className="bg-bg!">Pyetje</Eyebrow>
+            <h2 className={`mt-5 ${h2}`}>Pyetjet që na bëni më shpesh</h2>
+          </div>
+          <div className="mt-8 rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8">
+            {deepCleanFaq.map((item) => (
+              <FaqItem key={item.question} question={item.question} answer={item.answer} />
+            ))}
+          </div>
+          <div className="mt-6 text-center">
+            <TextLink href="/faq" className="text-primary">
+              Të gjitha pyetjet
+            </TextLink>
+          </div>
         </div>
-        <TextLink href="/faq" className="mt-5 text-primary">
-          Të gjitha pyetjet
-        </TextLink>
       </Section>
 
       <BookingSection

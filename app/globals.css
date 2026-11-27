@@ -5,6 +5,12 @@
   --color-primary: #184a2c;
   --color-primary-hover: #0f3520;
   --color-primary-soft: #21603a;
+  /* Surfaces and the Tirana skyline (components/Skyline.tsx): deep for the nav pill and dark
+     bands, mid/light/wash for cards, borders and the drawn city. */
+  --color-primary-deep: #0f3520;
+  --color-primary-mid: #2e6b45;
+  --color-primary-light: #5e9470;
+  --color-primary-wash: #cfe0d3;
   --color-accent: #f5c518;
   --color-accent-hover: #e5b60c;
   /* WhatsApp buttons: darker than WhatsApp's own #25D366 so white text passes (5.4:1). */
@@ -26,6 +32,10 @@
   --color-border: #ece9e1;
   --color-border-on-dark: rgba(243, 246, 242, 0.16);
 
+  /* Floating header: pill height plus its top gap (pt-3 + h-16, lg: pt-3 + 4.5rem).
+     Heroes, anchor scroll offsets and the mobile menu all read it. */
+  --header-offset: 4.75rem;
+
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
@@ -33,10 +43,20 @@
   --duration-slow: 600ms;
 }
 
+@media (min-width: 64rem) {
+  :root {
+    --header-offset: 5.25rem;
+  }
+}
+
 @theme inline {
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-soft: var(--color-primary-soft);
+  --color-primary-deep: var(--color-primary-deep);
+  --color-primary-mid: var(--color-primary-mid);
+  --color-primary-light: var(--color-primary-light);
+  --color-primary-wash: var(--color-primary-wash);
   --color-accent: var(--color-accent);
   --color-accent-hover: var(--color-accent-hover);
   --color-whatsapp: var(--color-whatsapp);
@@ -92,6 +112,12 @@ summary:focus-visible,
 /* On dark green sections the ring switches to the lemon accent so it stays visible. */
 .on-dark :focus-visible {
   outline-color: var(--color-accent);
+}
+
+/* A white card inside a dark section (the booking form) goes back to the green ring:
+   a lemon ring on white fails contrast. */
+.on-dark .on-light :focus-visible {
+  outline-color: var(--color-primary);
 }
 
 ::selection {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { WhatsAppButton } from "../WhatsAppButton";
 import { PhoneButton } from "../PhoneButton";
 import { DisplayHeading } from "../DisplayHeading";
+import { LemonDots } from "../LemonDots";
 import {
   estimateFor,
   isQuestionVisible,
@@ -221,7 +222,9 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
   const started = useRef(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const dateStep = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
+  // Previous step, so the focus effect skips mount. A first-render flag breaks under StrictMode,
+  // which runs effects twice on mount and would focus (and scroll to) the form on page load.
+  const prevStep = useRef(step);
 
   useEffect(() => {
     clientRequestId.current = newId();
@@ -229,10 +232,8 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
   }, []);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (prevStep.current === step) return;
+    prevStep.current = step;
     stepHeading.current?.focus({ preventScroll: true });
     stepHeading.current?.scrollIntoView({ block: "start" });
   }, [step]);
@@ -416,7 +417,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
       <p className="text-base font-semibold text-text-muted">
         Hapi {step + 1} nga {STEPS.length}
       </p>
-      <h3 ref={stepHeading} tabIndex={-1} className="mt-1 scroll-mt-24 text-2xl font-extrabold tracking-tight">
+      <h3 ref={stepHeading} tabIndex={-1} className="mt-1 scroll-mt-[calc(var(--header-offset)+1rem)] text-2xl font-extrabold tracking-tight">
         {text}
       </h3>
     </div>
@@ -438,18 +439,20 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
   );
 
   return (
-    <section id="rezervo" data-lead-form aria-labelledby="rezervo-title" className="scroll-mt-16 bg-bg-muted py-14 sm:py-20">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <DisplayHeading id="rezervo-title" size="md">
-          <span data-lead-form-anchor tabIndex={-1} className="scroll-mt-24 outline-none lg:scroll-mt-28">
+    <section id="rezervo" data-lead-form aria-labelledby="rezervo-title" className="scroll-mt-[var(--header-offset)] bg-bg px-3 py-10 sm:px-4 sm:py-16">
+      <div className="on-dark relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-primary-deep px-3 py-10 text-text-on-dark sm:px-10 sm:py-16">
+        <LemonDots />
+        <div className="relative mx-auto max-w-3xl">
+        <DisplayHeading id="rezervo-title" size="md" onDark className="px-1 sm:px-0">
+          <span data-lead-form-anchor tabIndex={-1} className="scroll-mt-[var(--header-offset)] outline-none">
             {title}
           </span>
         </DisplayHeading>
-        <div className="mt-3 max-w-2xl text-lg text-text-muted">
+        <div className="mt-3 max-w-2xl px-1 text-lg text-text-on-dark-muted sm:px-0">
           {intro ?? "Zgjidhni shërbimin dhe datën që ju përshtatet. E shohim kërkesën dhe ju kontaktojmë për ta konfirmuar bashkë."}
         </div>
 
-        <div className="mt-8 min-w-0 rounded-xl border border-border bg-bg p-4 sm:p-8">
+        <div className="on-light mt-8 min-w-0 rounded-2xl bg-bg p-4 text-text shadow-[0_24px_50px_-30px_rgba(0,0,0,0.6)] sm:p-8">
           {sent ? (
             <div role="status">
               <h3 className="text-2xl font-extrabold tracking-tight">Kërkesa u dërgua</h3>
@@ -729,16 +732,17 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
           )}
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <p className="text-text-muted">Preferoni të na shkruani ose të telefononi?</p>
+        <div className="mt-6 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:gap-6 sm:px-0">
+          <p className="text-text-on-dark-muted">Preferoni të na shkruani ose të telefononi?</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <WhatsAppButton service={isPageKey(service) ? service : undefined} placement="booking_section_alt" variant="outline">
               WhatsApp
             </WhatsAppButton>
-            <PhoneButton placement="booking_section_alt" variant="link" showIcon={false} className="text-lg font-bold">
+            <PhoneButton placement="booking_section_alt" variant="link" showIcon={false} className="text-lg font-bold text-white! decoration-accent/60!">
               068 900 7252
             </PhoneButton>
           </div>
+        </div>
         </div>
       </div>
     </section>

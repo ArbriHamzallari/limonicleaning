@@ -146,6 +146,7 @@ Phase 2 (not now, don't build yet): `/tirana/[neighborhood]` pages (Blloku, Komu
 - Albanian month and weekday names are spelled out in `lib/booking/time.ts`, never taken from `Intl`: Chromium ships no `sq` locale data and falls back to English, which also breaks hydration. `tests/booking-albanian-names.test.ts` guards it.
 - Optional Home Screen shortcut (`app/manifest.ts`, `components/InstallShortcut.tsx`): only in the mobile menu and the footer; never a pop-up. No service worker (nothing cached, so no stale prices).
 - Founder video slot (`lib/founder-video.ts`) stays `null` until a real file, poster and Albanian captions exist (`docs/vsl-production.md`). Never a placeholder or dead play button.
+- Visual system (Nov 2026 video redesign, `docs/redesign-2026-11-video.md`): floating deep-green header pill; `Eyebrow` chip (sentence case) above section headings; `Skyline` (drawn Tirana landmarks, decorative, static) under every page hero and along the bottom of `DarkBand`; `IconTile` for steps and reasons; `FeatureCard` for service cards (real photo, whole card is the link). Content pages use `PageHero` (`compact` drops the skyline when a form should start high). The booking section is the dark rounded banner at the foot of each page. No illustrated people, no star ratings, no testimonial strips.
 
 ## Prompts
 

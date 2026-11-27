@@ -42,13 +42,13 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg print:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:h-20 lg:px-8">
+    <header className="pointer-events-none sticky top-0 z-50 px-3 pt-3 print:hidden sm:px-4">
+      <div className="on-dark pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-2xl bg-primary-deep pr-2 pl-4 text-text-on-dark shadow-[0_12px_30px_-18px_rgba(15,53,32,0.7)] sm:gap-4 sm:pl-5 lg:h-[4.5rem] lg:pr-3">
         <Link href="/" onClick={close} className="inline-flex min-h-12 items-center" aria-label="Limoni Cleaning, kryefaqja">
-          <Logo />
+          <Logo onDark />
         </Link>
 
-        <nav className="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Kryesore">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Kryesore">
           {mainNav.map((item) => {
             const active = pathname === item.href;
             return (
@@ -56,8 +56,8 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-12 items-center whitespace-nowrap text-base font-medium hover:text-primary ${
-                  active ? "text-primary underline decoration-2 underline-offset-8" : "text-text"
+                className={`inline-flex min-h-12 items-center rounded-xl px-3 whitespace-nowrap text-base font-medium transition-colors hover:bg-white/8 hover:text-white xl:px-4 ${
+                  active ? "bg-white/10 text-white" : "text-text-on-dark-muted"
                 }`}
               >
                 {item.label}
@@ -66,19 +66,19 @@ export function Header() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <PhoneButton placement="header" variant="link" className="whitespace-nowrap no-underline! text-text hover:text-primary max-xl:hidden!" />
-          <PhoneButton placement="header" iconOnly className="xl:hidden!" />
-          <Button href={bookingHref} variant="secondary" className="whitespace-nowrap" onClick={(e) => onBook(e, "header")}>
+        <div className="hidden items-center gap-3 lg:flex">
+          <PhoneButton placement="header" variant="link" className="whitespace-nowrap text-text-on-dark! no-underline! hover:text-white! max-xl:hidden!" />
+          <PhoneButton placement="header" iconOnly className="rounded-xl! border-white/20! bg-white/10! text-white! hover:bg-white/20! xl:hidden!" />
+          <Button href={bookingHref} variant="secondary" className="rounded-xl! whitespace-nowrap" onClick={(e) => onBook(e, "header")}>
             {bookingCtaLabel}
           </Button>
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
-          <PhoneButton placement="header_mobile" iconOnly />
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <PhoneButton placement="header_mobile" iconOnly className="rounded-xl! border-white/20! bg-white/10! text-white! hover:bg-white/20!" />
           <button
             type="button"
-            className="inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border-2 border-border px-3 text-base font-semibold text-text"
+            className="inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-xl bg-white/10 px-3 text-base font-semibold text-white"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
@@ -98,7 +98,7 @@ export function Header() {
       {open && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto bg-bg px-4 pt-4 pb-10 lg:hidden"
+          className="pointer-events-auto fixed inset-x-0 top-[var(--header-offset)] bottom-0 z-50 overflow-y-auto bg-bg px-4 pt-4 pb-10 lg:hidden"
         >
           <div className="grid gap-3">
             <WhatsAppButton service={service} placement="mobile_menu" size="lg" className="w-full" />
