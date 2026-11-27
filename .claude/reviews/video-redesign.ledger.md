@@ -158,3 +158,15 @@ Opus substitute (not model-diverse). F1 to F46 passed in as SETTLED.
 | F51 | P3 | derived-month-provenance | lib/reviews.ts | months inferred from Google's relative labels | REJECT as a code change: open question for Arbri (verify each month on the listing); the header comment already records the inference |
 
 Status: DONE. Round 1 accepted zero P1/P2; P3 never triggers a round. P3s fixed in one pass.
+
+# Change 4: no review dates, each card as tall as its text (working tree vs HEAD 95fce64)
+
+Opus substitute (not model-diverse). F1 to F51 passed in as SETTLED. F51 is moot: months are no longer stored or shown (Arbri, 27 Nov 2026).
+
+## Round 1
+
+| ID | Sev | Class | File | Finding | Decision |
+|---|---|---|---|---|---|
+| F52 | P3 | fragile-negative-assertion | tests/reviews.test.ts | the "no dates" regex ran over the whole markup, so a four-digit class or Maps link would fail it, and "maj"/"mars" matched inside words | ACCEPT: assert the approval date and its month are absent from the markup; month names (whole words) and years checked on the visible text only. Negative control: a month added to the caption, test fails; removed, 7 pass |
+
+Status: DONE. Round 1 accepted zero P1/P2; P3 never triggers a round.

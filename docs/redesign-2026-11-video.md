@@ -19,7 +19,7 @@ Decisions (Arbri, 27 Nov 2026):
 | Service cards on tinted panels | `components/FeatureCard.tsx`, real photo, whole card is one link |
 | Dark rounded CTA banner | the top of `components/booking/BookingSection.tsx` (`LemonDots` pattern), still the page's only `#rezervo` |
 | Stars, "92%" bubbles, "guaranteed best" | **Not carried over.** Those claims would be fabricated. Proof comes from before/after photos and the two confirmed stats (50+ prona, 10+ vjet përvojë e ekipit). |
-| Horizontal testimonial scroller | Added 27 Nov 2026 as `components/ReviewsCarousel.tsx`: real reviews from `lib/reviews.ts` only (each with an `approved` date; six Google reviews since 27 Nov 2026), moved by the visitor, no autoplay, no stars, no counts. It renders nothing while the list is empty. See the carousel exception in CLAUDE.md. |
+| Horizontal testimonial scroller | Added 27 Nov 2026 as `components/ReviewsCarousel.tsx`: real reviews from `lib/reviews.ts` only (each with an `approved` date; six Google reviews since 27 Nov 2026), moved by the visitor, no autoplay, no stars, no counts, no dates; each card as tall as its text. It renders nothing while the list is empty. See the carousel exception in CLAUDE.md. |
 | Faded 01 to 05 numerals | Not carried over (design rule). |
 
 ## Skyline

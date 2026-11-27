@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Eyebrow } from "./Eyebrow";
-import { demoReviews, formatReviewMonth, publishableReviews, reviews as allReviews, type Review } from "@/lib/reviews";
+import { demoReviews, publishableReviews, reviews as allReviews, type Review } from "@/lib/reviews";
 
 // Homepage reviews carousel (Arbri, 27 Nov 2026). Real reviews only, from lib/reviews.ts; with
 // none it renders nothing, heading included. The visitor moves it (swipe, scroll, the two
@@ -97,37 +97,35 @@ export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Rev
           ref={track}
           tabIndex={overflows ? 0 : undefined}
           aria-label="Vlerësimet e klientëve"
-          className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:thin] focus-visible:outline-offset-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
+          className="-mx-4 mt-10 flex items-start snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:thin] focus-visible:outline-offset-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
         >
           {items.map((review, i) => (
             // `relative` keeps the link's absolutely positioned sr-only text inside the strip's
             // scroll box; without it the text escapes the clip and widens the whole page.
             <li
-              key={`${review.author}-${review.month}-${i}`}
+              key={`${review.author}-${i}`}
               className="relative w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
-              <figure className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-border bg-bg-muted p-6 sm:p-7">
+              {/* Each card is as tall as its own text (no stretched empty space), no review date. */}
+              <figure className="rounded-3xl border border-border bg-bg-muted p-6 sm:p-7">
                 <blockquote lang={review.lang} className="text-lg leading-relaxed text-text">
                   <p className="whitespace-pre-line">{review.quote}</p>
                 </blockquote>
-                <figcaption className="border-t border-border pt-4">
-                  <span className="block font-bold text-text">{review.author}</span>
-                  <span className="flex min-h-12 flex-wrap items-center text-base text-text-muted">
-                    {review.url ? (
-                      <a
-                        href={review.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-12 items-center underline decoration-primary/40 underline-offset-4 hover:text-primary"
-                      >
-                        {review.source}
-                        <span className="sr-only"> (hapet në një skedë të re)</span>
-                      </a>
-                    ) : (
-                      review.source
-                    )}
-                    , {formatReviewMonth(review.month)}
-                  </span>
+                <figcaption className="mt-5 flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-t border-border pt-4">
+                  <span className="font-bold text-text">{review.author}</span>
+                  {review.url ? (
+                    <a
+                      href={review.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-12 items-center text-base text-text-muted underline decoration-primary/40 underline-offset-4 hover:text-primary"
+                    >
+                      {review.source}
+                      <span className="sr-only"> (hapet në një skedë të re)</span>
+                    </a>
+                  ) : (
+                    <span className="text-base text-text-muted">{review.source}</span>
+                  )}
                 </figcaption>
               </figure>
             </li>

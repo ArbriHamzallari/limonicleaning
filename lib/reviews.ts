@@ -25,8 +25,6 @@ export interface Review {
   /** First name and initial, e.g. "Elira K." ("Xh.", "Sh." for Albanian digraphs). */
   author: string;
   source: ReviewSource;
-  /** Month of the review, "YYYY-MM". */
-  month: string;
   /** Public link to the review, when the source has one. */
   url?: string;
   /**
@@ -39,7 +37,7 @@ export interface Review {
 }
 
 // Google Maps reviews as written on the listing (business.googleMapsUrl), originals, not Google's
-// translations. Months from Google's relative dates on 27 Nov 2026 ("a month ago", "2 weeks ago").
+// translations. No review dates on the site (Arbri, 27 Nov 2026).
 const listing = business.googleMapsUrl;
 
 export const reviews: Review[] = [
@@ -48,7 +46,6 @@ export const reviews: Review[] = [
       "Sherbim shume profesional dhe korrekt. Pastrimi ishte i shkelqyer, cdo gje u be me shume kujdes dhe ambienti u la perfekt. Komunikim shume i mire dhe pune e shpejte. E rekomandoj patjeter dhe do ta perdor perseri.",
     author: "Taulant Xh.",
     source: "Google",
-    month: "2026-10",
     url: listing,
     approved: "2026-11-27",
   },
@@ -57,7 +54,6 @@ export const reviews: Review[] = [
       "Profesionistaaaa\nTe pa pertuar dhe shume serioze ne punen e Tyre.\nE kam marr kete Kompani per te pastruar Klinken dentare dhe disa Apartamente dhe Pervec Punës se pa pertuar Kishin nje komunikim shume miqesor\nJua rekomandoj pa fund per nje Pastrim profesional t ambjenteve tuaja!🤗🤗",
     author: "Gladiola R.",
     source: "Google",
-    month: "2026-10",
     url: listing,
     approved: "2026-11-27",
   },
@@ -66,7 +62,6 @@ export const reviews: Review[] = [
       "Sherbim shume profesional dhe korrekt. Pastrim i kujdesshem, cilesi e larte dhe komunikim shume i mire. E rekomandoj!",
     author: "Erion I.",
     source: "Google",
-    month: "2026-10",
     url: listing,
     approved: "2026-11-27",
   },
@@ -74,7 +69,6 @@ export const reviews: Review[] = [
     quote: "Sherbim i shkelqyer. Komunikim i sakte. Pune e kryer ne detaj.👏",
     author: "Anisa M.",
     source: "Google",
-    month: "2026-11",
     url: listing,
     approved: "2026-11-27",
   },
@@ -82,7 +76,6 @@ export const reviews: Review[] = [
     quote: "Everything perfect, very fast and efficient!",
     author: "Enest Sh.",
     source: "Google",
-    month: "2026-10",
     url: listing,
     approved: "2026-11-27",
     lang: "en",
@@ -91,35 +84,11 @@ export const reviews: Review[] = [
     quote: "Excellent work",
     author: "Alesia R.",
     source: "Google",
-    month: "2026-10",
     url: listing,
     approved: "2026-11-27",
     lang: "en",
   },
 ];
-
-const MONTHS = [
-  "janar",
-  "shkurt",
-  "mars",
-  "prill",
-  "maj",
-  "qershor",
-  "korrik",
-  "gusht",
-  "shtator",
-  "tetor",
-  "nëntor",
-  "dhjetor",
-];
-
-/** "2026-11" -> "nëntor 2026". Spelled out here, never from Intl (no `sq` data in Chromium). */
-export function formatReviewMonth(month: string): string {
-  const m = /^(\d{4})-(\d{2})$/.exec(month);
-  if (!m) return "";
-  const index = Number(m[2]) - 1;
-  return MONTHS[index] ? `${MONTHS[index]} ${m[1]}` : "";
-}
 
 /**
  * A real calendar date, "YYYY-MM-DD". No comparison with today here: the page is static and
@@ -137,7 +106,6 @@ export function isPublishable(review: Review): boolean {
   return (
     review.quote.trim().length > 0 &&
     review.author.trim().length > 0 &&
-    formatReviewMonth(review.month) !== "" &&
     isCalendarDate(review.approved) &&
     (review.url === undefined || review.url.startsWith("https://")) &&
     // A Google review is shown on the strength of being public, so it must link to our listing.
@@ -160,7 +128,6 @@ export function demoReviews(): Review[] {
     quote: `Shembull ${n}. Këtu shfaqet teksti i vlerësimit, fjalë për fjalë siç e ka shkruar klienti.`,
     author: "Emri i klientit",
     source: "Google",
-    month: "2026-11",
     approved: "2026-11-27",
   });
   return [1, 2, 3, 4, 5].map(sample);
