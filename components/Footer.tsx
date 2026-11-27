@@ -7,7 +7,7 @@ import { business, socialLinks } from "@/lib/business";
 import { serviceAreaLine } from "@/lib/content";
 import { footerServiceLinks, footerCompanyLinks, footerLegalLinks } from "@/lib/nav";
 
-const linkClasses = "inline-flex min-h-12 items-center text-text-muted hover:text-primary";
+const linkClasses = "inline-flex min-h-12 items-center py-1.5 leading-snug text-text-muted hover:text-primary";
 const headingClasses = "text-lg font-bold text-text";
 
 function LinkColumn({ title, links }: { title: string; links: readonly { label: string; href: string }[] }) {

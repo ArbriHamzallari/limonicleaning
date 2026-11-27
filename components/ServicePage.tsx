@@ -2,7 +2,7 @@ import { Section } from "./Section";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { LeadActions } from "./LeadActions";
 import { Photo } from "./Photo";
-import { PortfolioVideo } from "./PortfolioVideo";
+import { PortfolioVideo, framedVideo } from "./PortfolioVideo";
 import { FaqItem } from "./FaqItem";
 import { BookingSection } from "./booking/BookingSection";
 import { TextLink } from "./TextLink";
@@ -13,7 +13,7 @@ import { Eyebrow } from "./Eyebrow";
 import { IconTile } from "./IconTile";
 import { FeatureCard } from "./FeatureCard";
 import { Skyline } from "./Skyline";
-import { BuildingIcon, CheckIcon, HomeIcon, SparkleIcon } from "./icons";
+import { BuildingIcon, CameraIcon, CheckIcon, ClipboardIcon, HomeIcon, InfoIcon } from "./icons";
 import {
   businessPage,
   cardImage,
@@ -108,9 +108,14 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
       </section>
 
       <Section id="cfare-eshte">
-        <div className="grid gap-5 lg:grid-cols-2">
+        {/* The longer text gets the wider column, so neither card is left half empty. */}
+        <div
+          className={`grid gap-5 ${
+            page.overview.what.length > page.overview.differs.length ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]"
+          }`}
+        >
           <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
-            <IconTile icon={SparkleIcon} />
+            <IconTile icon={ClipboardIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
             <p className="mt-3 text-lg text-text-muted">{page.overview.what}</p>
           </div>
@@ -145,7 +150,8 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
               pllakave dhe detajeve të banjës. Pamjet janë gjatë punës, jo foto të rezultatit final.
             </p>
           </div>
-          <div className="mt-9 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Columns, not a grid: portrait clips and landscape photos keep their own shape without leaving holes. */}
+          <div className="mt-9 -mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
             {latestApartmentPhotos.map((photo) => (
               <div key={photo.src} className={frame}>
                 <Photo
@@ -159,14 +165,9 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
               </div>
             ))}
             {latestApartmentVideos.map((video) => (
-              <PortfolioVideo
-                key={video.src}
-                src={video.src}
-                poster={video.poster}
-                caption={video.caption}
-                label={video.label}
-                className="max-w-xs"
-              />
+              <div key={video.src} className={`${frame} ${framedVideo}`}>
+                <PortfolioVideo src={video.src} poster={video.poster} caption={video.caption} label={video.label} />
+              </div>
             ))}
           </div>
         </Section>
@@ -200,7 +201,7 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
           <li>
             <FeatureCard
               href="/puna-jone"
-              icon={SparkleIcon}
+              icon={CameraIcon}
               tint="warm"
               title="Puna jonë"
               text="Foto dhe video nga punët tona në Tiranë."
@@ -275,30 +276,36 @@ function SectionBlock({ section }: { section: ServiceSection }) {
       const small = main.lowRes;
       return (
         <Section id={section.id}>
-          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5 lg:pt-6">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-5">
               <h2 className={h2}>{section.title}</h2>
               <p className="mt-4 text-lg text-text-muted">{section.text}</p>
             </div>
-            <div className={`grid items-start gap-5 lg:col-span-7 ${rest.length ? "sm:grid-cols-[3fr_2fr]" : ""}`}>
-              <div className={`${frame} ${small ? "max-w-xs" : ""}`}>
+            <div className={`grid items-start gap-5 lg:col-span-7 ${rest.length ? "sm:grid-cols-2" : ""}`}>
+              <div className={`${frame} ${small ? "mx-auto w-full max-w-xs" : ""}`}>
                 <Photo
                   src={main.src}
                   alt={main.alt}
                   caption={main.caption}
                   aspect={naturalAspect(main)}
-                  sizes={small ? "320px" : "(min-width: 1024px) 35vw, 100vw"}
+                  sizes={
+                    small
+                      ? "320px"
+                      : rest.length
+                        ? "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        : "(min-width: 1024px) 55vw, 100vw"
+                  }
                   className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
                 />
               </div>
               {rest.map((photo) => (
-                <div key={photo.src} className={`${frame} sm:mt-16`}>
+                <div key={photo.src} className={frame}>
                   <Photo
                     src={photo.src}
                     alt={photo.alt}
                     caption={photo.caption}
                     aspect={naturalAspect(photo)}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 40vw, 100vw"
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
                     className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
                   />
                 </div>
@@ -356,7 +363,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
       return (
         <Section id={section.id} className="py-6! sm:py-8!">
           <div className="flex flex-col gap-4 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/40 sm:flex-row sm:items-start sm:p-8">
-            <IconTile icon={SparkleIcon} />
+            <IconTile icon={InfoIcon} />
             <div className="max-w-3xl">
               <p className="text-xl font-semibold">{section.text}</p>
               {section.link && (
@@ -375,9 +382,9 @@ function SectionBlock({ section }: { section: ServiceSection }) {
       return (
         <Section id={section.id} className={section.title ? "" : "pt-0! sm:pt-0!"}>
           {section.title && <h2 className={h2}>{section.title}</h2>}
-          <div className={`grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 ${section.title ? "mt-8" : ""}`}>
+          <div className={`-mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid ${section.title ? "mt-8" : ""}`}>
             {photos.map((photo) => (
-              <div key={photo.src} className={`${frame} ${photo.ratio === "9/16" ? "max-w-xs" : ""}`}>
+              <div key={photo.src} className={`${frame} ${photo.ratio === "9/16" ? "mx-auto w-full max-w-xs sm:max-w-none" : ""}`}>
                 <Photo
                   src={photo.src}
                   alt={photo.alt}
@@ -389,14 +396,9 @@ function SectionBlock({ section }: { section: ServiceSection }) {
               </div>
             ))}
             {clips.map((clip) => (
-              <PortfolioVideo
-                key={clip.src}
-                src={clip.src}
-                poster={clip.poster}
-                caption={clip.caption}
-                label={clip.label}
-                className="max-w-xs"
-              />
+              <div key={clip.src} className={`${frame} ${framedVideo}`}>
+                <PortfolioVideo src={clip.src} poster={clip.poster} caption={clip.caption} label={clip.label} />
+              </div>
             ))}
           </div>
         </Section>

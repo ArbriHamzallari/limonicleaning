@@ -6,12 +6,12 @@ import { IconTile } from "@/components/IconTile";
 import { FeatureCard } from "@/components/FeatureCard";
 import {
   BedIcon,
+  BucketIcon,
   BuildingIcon,
   HammerIcon,
   HomeIcon,
   KeyIcon,
   SofaIcon,
-  SparkleIcon,
   UsersIcon,
 } from "@/components/icons";
 import { BookingSection } from "@/components/booking/BookingSection";
@@ -47,7 +47,7 @@ const serviceIcon: Record<ServiceSlug, ComponentType<{ className?: string }>> = 
   airbnb: KeyIcon,
   hotele: BedIcon,
   ambiente: UsersIcon,
-  "me-themel": SparkleIcon,
+  "me-themel": BucketIcon,
   "pas-ndertimit": HammerIcon,
 };
 

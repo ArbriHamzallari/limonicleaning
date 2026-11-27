@@ -3,7 +3,7 @@ import { Section } from "@/components/Section";
 import { PageHero, HeroJumpLinks } from "@/components/PageHero";
 import { Eyebrow } from "@/components/Eyebrow";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
-import { PortfolioVideo } from "@/components/PortfolioVideo";
+import { PortfolioVideo, framedVideo } from "@/components/PortfolioVideo";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { Photo } from "@/components/Photo";
 import { JsonLd, breadcrumbJsonLd, videoJsonLd, pageMetadata } from "@/lib/seo";
@@ -79,7 +79,7 @@ export default function PunaJonePage() {
             )}
 
             {(project.photos.length > 0 || project.videos.length > 0) && (
-              <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="-mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
                 {project.photos.map((photo) => (
                   <div key={photo.src} className={frame}>
                     <Photo
@@ -92,7 +92,7 @@ export default function PunaJonePage() {
                   </div>
                 ))}
                 {project.videos.map((v) => (
-                  <div key={v.src} className={`${frame} w-full max-w-xs`}>
+                  <div key={v.src} className={`${frame} ${framedVideo}`}>
                     <PortfolioVideo src={v.src} poster={v.poster} caption={v.caption} label={v.label} />
                   </div>
                 ))}

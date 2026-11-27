@@ -3,7 +3,7 @@ import { Section } from "@/components/Section";
 import { PageHero } from "@/components/PageHero";
 import { Eyebrow } from "@/components/Eyebrow";
 import { IconTile } from "@/components/IconTile";
-import { ChatIcon, DocumentIcon, SparkleIcon, UsersIcon } from "@/components/icons";
+import { ChatIcon, ClipboardIcon, DocumentIcon, UsersIcon } from "@/components/icons";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { Photo } from "@/components/Photo";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
 });
 
 // One icon per entry of aboutValues, in the same order.
-const valueIcons: ComponentType<{ className?: string }>[] = [UsersIcon, DocumentIcon, SparkleIcon, ChatIcon];
+const valueIcons: ComponentType<{ className?: string }>[] = [UsersIcon, DocumentIcon, ClipboardIcon, ChatIcon];
 
 export default function RrethNeshPage() {
   return (
@@ -70,7 +70,7 @@ export default function RrethNeshPage() {
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {aboutValues.map((value, i) => (
             <li key={value.title} className="flex h-full flex-col rounded-3xl border border-border bg-bg p-6">
-              <IconTile icon={valueIcons[i] ?? SparkleIcon} />
+              <IconTile icon={valueIcons[i] ?? ClipboardIcon} />
               <h3 className="mt-5 text-xl font-bold">{value.title}</h3>
               <p className="mt-2 text-lg text-text-muted">{value.description}</p>
             </li>

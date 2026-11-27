@@ -77,3 +77,68 @@ Opus substitute, SETTLED F1 to F25 supplied; none re-raised. Reviewer ran tsc, `
 After fixes: tsc OK, lint OK, `npm test` 107 passed, `npm run build` exit 0, check:media 59 files tracked, check:images all unique.
 
 Newly accepted P1/P2 this round: 0. Status: STOP (rounds 3 and 4 both accepted zero P1/P2).
+
+# Change 2: reviews carousel, spark icons removed, layout fixes (working tree vs HEAD 2c9d2f5)
+
+Own round count for this change; F1 to F27 stay SETTLED.
+
+## Round 1
+
+Two reviewers: Opus substitute (adversarial, severity contract, SETTLED F1 to F27; none re-raised) and `requesting-code-review`. Both ran tsc and `npx vitest run` (110 passed).
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| F28 | P2 | tap-target-under-48px | components/ReviewsCarousel.tsx | review source link is an inline link about 24px tall, with no new-tab notice | ACCEPT: link `inline-flex min-h-12`, sr-only "(hapet në një skedë të re)"; render test asserts both. Measured: caption line 48px at 375 |
+| F29 | P2 | missing-consent-invariant | lib/reviews.ts | nothing records the customer's agreement to publish; a private WhatsApp message with a full name would pass every check | ACCEPT: required `consent: "YYYY-MM-DD"` on every review, checked by `isPublishable`; test covers empty, malformed and missing |
+| F30 | P3 | vacuous-test | tests/reviews.test.ts | sample-text loop asserts nothing on an empty list; production guard and empty render untested | ACCEPT: tests for `demoReviews()` under NODE_ENV=production and for empty render. Negative control: with both guards removed, those 2 tests fail; restored, 7 pass |
+| F31 | P3 | rule-conflict-verbatim-vs-dash | lib/reviews.ts | "word for word" against "no em dashes" / Albanian only | ACCEPT: CLAUDE.md and the lib header say quotes keep the customer's punctuation and language; optional `lang` rendered on the blockquote |
+| F32 | P3 | button-accessible-name | components/ReviewsCarousel.tsx | "Tjetri" / "I mëparshmi" have no object | REJECT: an `aria-label` of "Vlerësimi tjetër" does not contain the visible "Tjetri" and breaks WCAG 2.5.3 (label in name); the buttons sit inside the section labelled "Çfarë thonë klientët" and carry `aria-controls` |
+| F33 | P3 | quote-semantics | components/ReviewsCarousel.tsx | `footer` in an `li` is not tied to the quote | ACCEPT: `figure` > `blockquote` + `figcaption` |
+| F34 | P3 | hero-layout-unremeasured | app/page.tsx | hero changes may move the CTA and LCP that F10 and F23 relied on | ACCEPT (measured, no change needed): CTA 400 to 456 px at 375x812 (unchanged), 476 to 532 px at 1440x900; LCP is the reel poster IMG at 264 ms |
+| F35 | P3 | columns-trailing-margin | components/ServicePage.tsx, app/puna-jone/page.tsx | `[&>*]:mb-5` leaves 20px under each column | ACCEPT: `-mb-5` on the three column containers |
+| F36 | P3 | stale-scroll-state | components/ReviewsCarousel.tsx | end state only updated on scroll and window resize; buttons shown when nothing overflows | ACCEPT: `ResizeObserver` on the track; buttons render only when the strip overflows |
+| F37 | P3 | duplicated-class-string | app/puna-jone/page.tsx | framed-video classes copied from ServicePage | ACCEPT: `framedVideo` exported from components/PortfolioVideo.tsx, used by both |
+| F38 | P3 | stat-reading-order | app/page.tsx | `order-first` makes a screen reader read the label before "10+" | REJECT: settled layout from F20; a `dt` then `dd` pair is the correct description-list reading order |
+| F39 | P3 | column-balance-heuristic | components/ServicePage.tsx | overview split compares text length only | REJECT: a rough balance rule by design; worst case is a slightly uneven column, no content lost |
+
+After fixes: tsc OK, lint OK on touched files, `npm test` 114 passed, check:media 59 files tracked, no page overflow at 375 or 1440, no console errors.
+
+Newly accepted P1/P2 this round: 2 (F28, F29). Status: CONTINUE. Round 2 reviews the fixed tree.
+
+## Round 2
+
+Opus substitute (adversarial, severity contract, SETTLED F1 to F39; none re-raised).
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| F40 | P2 | consent-gate-bypass | components/ReviewsCarousel.tsx | a list passed in through the `reviews` prop skipped `publishableReviews`, so an unconsented review would render | ACCEPT: the component runs every list, passed in or default, through `publishableReviews`; render test with an unconsented review returns "" |
+| F41 | P3 | doc-comment-misplaced | components/ServicePage.tsx:40 | orphan comment describing the removed `videoFrame` constant | ACCEPT: deleted |
+| F42 | P3 | weak-date-validation | lib/reviews.ts | consent regex accepts impossible and future dates | ACCEPT: `isPastDate` (real calendar date, round trip through ISO, not after today); tests for 2026-19-40, 2026-02-30, 2999-01-01 |
+| F43 | P3 | focusable-non-scrolling-region | components/ReviewsCarousel.tsx | track keeps `tabIndex=0` when nothing scrolls | ACCEPT: `tabIndex` only while the strip overflows |
+
+After fixes: tsc OK, lint OK on touched files, `npm test` 115 passed.
+
+Newly accepted P1/P2 this round: 1 (F40). Status: CONTINUE. Round 3 reviews the fixed tree.
+
+## Round 3
+
+Opus substitute (adversarial, severity contract, SETTLED F1 to F43; none re-raised). It ran tsc (clean) and vitest (115 passed).
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| F44 | P3 | client-clock-gate | lib/reviews.ts | the "not after today" check runs on the build machine and again on the visitor's clock; skew changes the list and causes a hydration mismatch on a static page | ACCEPT: runtime keeps only the real-calendar-date check (`isCalendarDate`); the "consent not in the future" rule moved to tests/reviews.test.ts over the shipped list |
+| F45 | P3 | stale-doc-rule | docs/redesign-2026-11-video.md | still says the testimonial scroller is not carried over (no carousels), against the 27 Nov CLAUDE.md exception | ACCEPT: rows rewritten to describe `ReviewsCarousel` and point to CLAUDE.md |
+
+After fixes: tsc OK, lint OK on touched files, `npm test` 115 passed.
+
+Newly accepted P1/P2 this round: 0. Status: CONTINUE (first zero round; round 4 decides).
+
+## Round 4
+
+Opus substitute (adversarial, severity contract, SETTLED F1 to F45; none re-raised). It ran tsc (clean), vitest (115 passed) and eslint on the touched files (clean).
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| F46 | P3 | image-sizes-mismatch | components/ServicePage.tsx | a lone photoStory photo fills the column but asks for the two-photo `sizes` | ACCEPT: `sizes` follows `rest.length` ("(min-width: 1024px) 55vw, 100vw" when alone); no visible change today (the only single photo is `lowRes`) |
+
+Newly accepted P1/P2 this round: 0. Status: STOP (rounds 3 and 4 both accepted zero P1/P2).

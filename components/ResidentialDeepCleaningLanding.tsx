@@ -21,7 +21,9 @@ import {
   HomeIcon,
   MinusIcon,
   SofaIcon,
-  SparkleIcon,
+  BucketIcon,
+  ClipboardIcon,
+  DropIcon,
   UsersIcon,
   WindowIcon,
 } from "@/components/icons";
@@ -59,7 +61,7 @@ const included = [
   },
   {
     label: "Banja",
-    icon: SparkleIcon,
+    icon: DropIcon,
     text: "Pllakat, lavamanët, dushi, tualeti, pasqyrat dhe zonat ku grumbullohen papastërtitë.",
   },
   {
@@ -172,7 +174,7 @@ export function ResidentialDeepCleaningLanding() {
           {[
             { icon: HomeIcon, title: "50+ prona", text: "të pastruara nga ekipi ynë" },
             { icon: UsersIcon, title: "Mbi 10 vjet përvojë", text: "në punën e anëtarëve të ekipit" },
-            { icon: SparkleIcon, title: "Pajisje profesionale", text: "për pastrimin me kujdes të sipërfaqeve të përshtatshme" },
+            { icon: BucketIcon, title: "Pajisje profesionale", text: "për pastrimin me kujdes të sipërfaqeve të përshtatshme" },
           ].map((stat) => (
             <div key={stat.title} className="flex gap-4 rounded-3xl bg-bg-muted p-5 sm:p-6">
               <IconTile icon={stat.icon} />
@@ -189,7 +191,7 @@ export function ResidentialDeepCleaningLanding() {
       <Section id="cfare-eshte" className="pt-0!">
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
-            <IconTile icon={SparkleIcon} />
+            <IconTile icon={ClipboardIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
             <p className="mt-3 text-lg text-text-muted">{deepCleaning.overview.what}</p>
           </div>

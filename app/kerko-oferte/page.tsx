@@ -1,7 +1,7 @@
 import { Section } from "@/components/Section";
 import { PageHero } from "@/components/PageHero";
 import { IconTile } from "@/components/IconTile";
-import { CalendarIcon, ChatIcon, DocumentIcon, SparkleIcon } from "@/components/icons";
+import { CalendarIcon, ChatIcon, ClipboardIcon, DocumentIcon } from "@/components/icons";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { PhoneButton } from "@/components/PhoneButton";
 import { BookingWizard } from "@/components/booking/BookingWizard";
@@ -25,7 +25,7 @@ export const metadata = pageMetadata({
 const nextSteps = [
   { text: "Arbri e shqyrton kërkesën, fotot dhe datën.", icon: DocumentIcon },
   { text: "Nëse duhet, ju pyet për detaje ose cakton një vlerësim.", icon: ChatIcon },
-  { text: "Merrni ofertën: e njëjta, ose një e rishikuar që e pranoni ju.", icon: SparkleIcon },
+  { text: "Merrni ofertën: e njëjta, ose një e rishikuar që e pranoni ju.", icon: ClipboardIcon },
   { text: "Pastrimi konfirmohet vetëm pasi të biem dakord.", icon: CalendarIcon },
 ];
 

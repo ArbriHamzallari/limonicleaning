@@ -26,11 +26,12 @@ import {
   DocumentIcon,
   KeyIcon,
   MapPinIcon,
-  SparkleIcon,
+  GridIcon,
   UsersIcon,
   WindowIcon,
 } from "@/components/icons";
 import { FounderVideo } from "@/components/FounderVideo";
+import { ReviewsCarousel } from "@/components/ReviewsCarousel";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { faqArea, homeFaq, howItWorks } from "@/lib/content";
 import { businessPath, serviceIndex, type ServiceSlug } from "@/lib/service-index";
@@ -124,8 +125,8 @@ export default function Home() {
       <section data-hero className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/60 to-bg pt-[var(--header-offset)]">
         <Clouds />
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-14 lg:px-8">
-          <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="text-center lg:col-span-7 lg:pb-44 lg:text-left">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="text-center lg:col-span-7 lg:text-left">
               <Eyebrow>Pastrim profesional në Tiranë</Eyebrow>
               <DisplayHeading as="h1" size="xl" className="mt-5" second={<RotatingWords words={heroPlaces} />}>
                 <span className="sr-only">{heroSentence}. </span>
@@ -164,7 +165,7 @@ export default function Home() {
         </div>
         {/* Phones get the left half at full width (clock tower, Et'hem Bey, museum) so the
             landmarks stay readable; from sm up both halves sit side by side. */}
-        <div className="relative -mt-4 flex sm:-mt-28" aria-hidden>
+        <div className="relative -mt-4 flex sm:-mt-6" aria-hidden>
           <Skyline variant="hero-left" className="h-auto w-full sm:w-1/2" />
           <Skyline variant="hero-right" className="hidden h-auto w-1/2 sm:block" />
         </div>
@@ -193,7 +194,7 @@ export default function Home() {
             </li>
           ))}
           <li>
-            <FeatureCard href="/sherbime" icon={SparkleIcon} tint="warm" title="Të gjitha shërbimet" text="Krahasoni çfarë përfshin secili shërbim." />
+            <FeatureCard href="/sherbime" icon={GridIcon} tint="warm" title="Të gjitha shërbimet" text="Krahasoni çfarë përfshin secili shërbim." />
           </li>
         </ul>
       </Section>
@@ -210,9 +211,9 @@ export default function Home() {
             fundjavë, sipas orarit tuaj.
           </p>
         </div>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 flex flex-wrap justify-center gap-4">
           {businessCards.map((card) => (
-            <li key={card.title}>
+            <li key={card.title} className="w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]">
               <Link
                 href={card.href}
                 className="group flex h-full gap-4 rounded-2xl border border-primary-mid bg-primary p-5 transition-colors hover:border-primary-light hover:bg-primary-soft sm:p-6"
@@ -268,8 +269,8 @@ export default function Home() {
                 <dd className="order-first text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">50+</dd>
               </div>
               <div className="flex flex-col rounded-2xl bg-bg p-5 ring-1 ring-border">
-                <dt className="text-lg text-text-muted">përvojë e ekipit</dt>
-                <dd className="order-first text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">10+ vjet</dd>
+                <dt className="text-lg text-text-muted">vjet përvojë e ekipit</dt>
+                <dd className="order-first text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">10+</dd>
               </div>
             </dl>
             <ul className="mt-8 space-y-6">
@@ -334,6 +335,9 @@ export default function Home() {
           </Button>
         </div>
       </Section>
+
+      {/* Real reviews only (lib/reviews.ts); renders nothing while there are none */}
+      <ReviewsCarousel />
 
       {/* The one public price */}
       <Section flush className="pb-16 sm:pb-24">
