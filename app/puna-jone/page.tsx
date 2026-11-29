@@ -1,9 +1,9 @@
 import { TextLink } from "@/components/TextLink";
 import { Section } from "@/components/Section";
-import { SectionHeading } from "@/components/SectionHeading";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageHero, HeroJumpLinks } from "@/components/PageHero";
+import { Eyebrow } from "@/components/Eyebrow";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
-import { PortfolioVideo } from "@/components/PortfolioVideo";
+import { PortfolioVideo, framedVideo } from "@/components/PortfolioVideo";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { Photo } from "@/components/Photo";
 import { JsonLd, breadcrumbJsonLd, videoJsonLd, pageMetadata } from "@/lib/seo";
@@ -22,6 +22,9 @@ export const metadata = pageMetadata({
     "Foto dhe video reale nga pastrimet e Limoni Cleaning në Tiranë: apartamente, pas ndërtimit, zyra dhe dhoma për mysafirë. Na lini numrin për ofertë.",
   path: "/puna-jone",
 });
+
+/** Rounded white frame around real photos and videos, as on the service pages. */
+const frame = "rounded-[1.75rem] bg-bg p-2.5 ring-1 ring-border [&>figure>div]:rounded-[1.25rem]";
 
 const allVideos = portfolioProjects.flatMap((p) => p.videos);
 
@@ -43,56 +46,65 @@ export default function PunaJonePage() {
         />
       ))}
 
-      <Section className="pt-6 sm:pt-10">
-        <Breadcrumbs items={breadcrumbItems} />
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-          Puna jonë: para dhe pas pastrimit
-        </h1>
-        <p className="mt-4 max-w-2xl text-xl text-text-muted">
-          Foto dhe video nga celulari i ekipit, gjatë pastrimeve në Tiranë.
-        </p>
-        <nav aria-label="Punët në këtë faqe" className="mt-6 flex flex-wrap gap-x-6">
-          {portfolioProjects.map((p) => (
-            <a
-              key={p.id}
-              href={`#${p.id}`}
-              className="inline-flex min-h-12 items-center text-lg font-medium underline decoration-border decoration-2 underline-offset-8 hover:text-primary hover:decoration-primary"
-            >
-              {p.title}
-            </a>
-          ))}
-        </nav>
-      </Section>
+      <PageHero
+        breadcrumbs={breadcrumbItems}
+        eyebrow="Puna jonë"
+        title="Puna jonë: para dhe pas pastrimit"
+        intro="Foto dhe video nga celulari i ekipit, gjatë pastrimeve në Tiranë."
+      >
+        <HeroJumpLinks label="Punët në këtë faqe" links={portfolioProjects.map((p) => ({ href: `#${p.id}`, label: p.title }))} />
+      </PageHero>
 
-      {portfolioProjects.map((project, i) => (
-        <Section key={project.id} id={project.id} className={`scroll-mt-20 ${i > 0 ? "border-t border-border" : ""}`}>
-          <SectionHeading title={project.title} intro={project.text} />
-
-          {project.beforeAfter && <BeforeAfterSlider {...beforeAfter} className="mb-8" bleed />}
-
-          {(project.photos.length > 0 || project.videos.length > 0) && (
-            <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {project.photos.map((photo) => (
-                <Photo
-                  key={photo.src}
-                  src={photo.src}
-                  alt={photo.alt}
-                  caption={photo.caption}
-                  aspect={naturalAspect(photo)}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                />
-              ))}
-              {project.videos.map((v) => (
-                <PortfolioVideo key={v.src} src={v.src} poster={v.poster} caption={v.caption} label={v.label} className="max-w-xs" />
-              ))}
+      {portfolioProjects.map((project, i) => {
+        const muted = i % 2 === 0;
+        return (
+          <Section
+            key={project.id}
+            id={project.id}
+            tone={muted ? "muted" : "default"}
+            className="scroll-mt-[var(--header-offset)]"
+          >
+            <div className="mb-10 max-w-3xl">
+              <Eyebrow className={muted ? "bg-bg!" : ""}>{pageLink(project.service).label}</Eyebrow>
+              <h2 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]">
+                {project.title}
+              </h2>
+              <p className="mt-4 text-xl text-text-muted">{project.text}</p>
             </div>
-          )}
 
-          <TextLink href={pageLink(project.service).href} className="mt-6 text-primary">
-            {`Më shumë për shërbimin: ${pageLink(project.service).label}`}
-          </TextLink>
-        </Section>
-      ))}
+            {project.beforeAfter && (
+              <div className={`${frame} mb-8`}>
+                <BeforeAfterSlider {...beforeAfter} />
+              </div>
+            )}
+
+            {(project.photos.length > 0 || project.videos.length > 0) && (
+              <div className="-mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
+                {project.photos.map((photo) => (
+                  <div key={photo.src} className={frame}>
+                    <Photo
+                      src={photo.src}
+                      alt={photo.alt}
+                      caption={photo.caption}
+                      aspect={naturalAspect(photo)}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    />
+                  </div>
+                ))}
+                {project.videos.map((v) => (
+                  <div key={v.src} className={`${frame} ${framedVideo}`}>
+                    <PortfolioVideo src={v.src} poster={v.poster} caption={v.caption} label={v.label} />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <TextLink href={pageLink(project.service).href} className="mt-8 text-primary">
+              {`Më shumë për shërbimin: ${pageLink(project.service).label}`}
+            </TextLink>
+          </Section>
+        );
+      })}
 
       <BookingSection intro="Ju pëlqen si punojmë? Zgjidhni shërbimin dhe datën që ju përshtatet, dhe ju kontaktojmë për ta konfirmuar bashkë." />
     </>

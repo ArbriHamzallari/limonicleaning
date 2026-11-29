@@ -111,7 +111,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   const clientRequestId = useRef(newId());
   const startedAt = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstRender = useRef(true);
+  // Previous step, so the focus effect skips mount (a first-render flag breaks under StrictMode).
+  const prevStep = useRef(step);
 
   useEffect(() => {
     startedAt.current = Date.now();
@@ -119,10 +120,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
 
   // Each step change: focus the new heading (keyboard and screen readers) and bring it into view.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (prevStep.current === step) return;
+    prevStep.current = step;
     headingRef.current?.focus({ preventScroll: true });
     headingRef.current?.scrollIntoView({ block: "start" });
   }, [step]);
@@ -304,7 +303,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       <p className="text-base font-semibold text-text-muted" aria-live="polite">
         Hapi {step + 1} nga {STEPS.length}: {STEPS[step]}
       </p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-24 text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-[calc(var(--header-offset)+1rem)] text-2xl font-extrabold tracking-tight sm:text-3xl">
         {text}
       </h2>
       {sub && <div className="mt-2 text-text-muted">{sub}</div>}

@@ -1,3 +1,6 @@
+/** Inner styles for a clip placed inside a white photo frame (service pages, /puna-jone). */
+export const framedVideo = "mx-auto w-full max-w-xs sm:max-w-none [&_video]:rounded-[1.25rem] [&_video]:border-0 [&_figcaption]:px-2 [&_figcaption]:pb-1";
+
 interface PortfolioVideoProps {
   src: string;
   poster: string;

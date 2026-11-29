@@ -1,6 +1,8 @@
 import { Section } from "@/components/Section";
 import { FaqItem } from "@/components/FaqItem";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageHero } from "@/components/PageHero";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { PhoneButton } from "@/components/PhoneButton";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { JsonLd, breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 import { faqEntries } from "@/lib/content";
@@ -23,13 +25,20 @@ export default function FaqPage() {
       <JsonLd data={faqJsonLd(faqEntries)} />
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
 
-      <Section className="pt-6 sm:pt-10">
-        <Breadcrumbs items={breadcrumbItems} />
-        <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">Pyetje të shpeshta</h1>
-        <p className="mt-4 max-w-2xl text-xl text-text-muted">
-          Nuk e gjeni përgjigjen? Na shkruani në WhatsApp ose na lini numrin.
-        </p>
-        <div className="mt-10 max-w-3xl border-t border-border">
+      <PageHero
+        breadcrumbs={breadcrumbItems}
+        eyebrow="Pyetje"
+        title="Pyetje të shpeshta"
+        intro="Nuk e gjeni përgjigjen? Na shkruani në WhatsApp ose na lini numrin."
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <WhatsAppButton placement="faq_hero" size="lg" />
+          <PhoneButton placement="faq_hero" size="lg" />
+        </div>
+      </PageHero>
+
+      <Section tone="muted">
+        <div className="mx-auto max-w-3xl rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
           {faqEntries.map((entry) => (
             <FaqItem key={entry.question} question={entry.question} answer={entry.answer} />
           ))}

@@ -871,6 +871,22 @@ export function pageLink(key: PageKey): { label: string; href: string } {
   return { label: serviceIndex[key].navLabel, href: serviceIndex[key].path };
 }
 
+/** Every image and poster path a page's own content shows (hero, sections, media), so cards
+ * that link elsewhere can avoid repeating one of them (`npm run check:images`). */
+export function pageImageSrcs(page: ServicePageContent): Set<string> {
+  const found = new Set<string>();
+  const walk = (value: unknown) => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object")
+      for (const [key, v] of Object.entries(value)) {
+        if ((key === "src" || key === "poster") && typeof v === "string") found.add(v);
+        else if (key !== "related") walk(v);
+      }
+  };
+  walk(page);
+  return found;
+}
+
 /** A photo for list rows and social previews: the hero (or the hero clip's poster) if sharp. */
 export function cardImage(page: ServicePageContent): PhotoAsset | undefined {
   if (page.hero) return page.hero.lowRes ? undefined : page.hero;
