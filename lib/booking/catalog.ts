@@ -7,9 +7,9 @@
 // never "0 lekë"; exclusions only where confirmed (CLAUDE.md); anything unknown goes to
 // "Për t'u sqaruar".
 
-import { DEEP_CLEAN_RATE_LEK, ESTIMATE_MAX_M2, ESTIMATE_MIN_M2, formatLek } from "../quote";
+import { DEEP_CLEAN_RATE_LEK, ESTIMATE_MAX_M2, ESTIMATE_MIN_M2, formatLek, isPricedHome } from "../quote";
 
-export const CATALOG_VERSION = "2026-11-12.4";
+export const CATALOG_VERSION = "2026-12-23.1";
 
 export type ServiceKey =
   | "apartamente"
@@ -69,6 +69,8 @@ const conditionOptions = [
 
 const frequencyOptions = [o("njehere", "Një herë"), o("javore", "Çdo javë"), o("dyjavore", "Çdo dy javë"), o("mujore", "Çdo muaj")];
 
+const addOnHint = "Shërbim shtesë, me çmimin e vet në ofertë.";
+
 export const services: Record<ServiceKey, ServiceDefinition> = {
   "me-themel": {
     key: "me-themel",
@@ -80,7 +82,7 @@ export const services: Record<ServiceKey, ServiceDefinition> = {
         id: "propertyType",
         type: "choice",
         label: "Çfarë prone është?",
-        hint: `Çmimi orientues prej ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² vlen për apartamente.`,
+        hint: `Çmimi nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² për apartamente, shtëpi dhe vila.`,
         options: [o("apartament", "Apartament"), o("shtepi", "Shtëpi"), o("vile", "Vilë")],
         required: true,
       },
@@ -88,8 +90,8 @@ export const services: Record<ServiceKey, ServiceDefinition> = {
       { id: "occupancy", type: "choice", label: "A jetohet aktualisht?", options: [o("banohet", "Po, jetohet"), o("bosh", "Jo, është bosh")] },
       { id: "bathrooms", type: "count", label: "Sa banjo ka?", min: 1, max: 6 },
       { id: "condition", type: "choice", label: "Si e përshkruani gjendjen?", options: conditionOptions },
-      { id: "sofas", type: "count", label: "Sa divane ose kënde ka?", min: 0, max: 8 },
-      { id: "mattresses", type: "count", label: "Sa dyshekë ka?", min: 0, max: 12 },
+      { id: "sofas", type: "count", label: "Sa divanë ose kënde doni të lani?", hint: addOnHint, min: 0, max: 8 },
+      { id: "mattresses", type: "count", label: "Sa dyshekë doni të lani?", hint: addOnHint, min: 0, max: 12 },
       {
         id: "extras",
         type: "multi",
@@ -314,13 +316,13 @@ export function estimateFor(service: ServiceKey, a: Answers, ctx: { outsideTiran
   if (ctx.outsideTirana) assumptions.push("Për zonat jashtë Tiranës, mundësinë dhe kostot e transportit i konfirmojmë paraprakisht.");
 
   if (service === "me-themel") {
-    if (str(a, "propertyType") !== "apartament")
-      return { kind: "after-assessment", reason: "Çmimi orientues vlen vetëm për apartamente. Për shtëpitë dhe vilat jepet ofertë pas vlerësimit.", assumptions };
+    if (!isPricedHome(str(a, "propertyType")))
+      return { kind: "after-assessment", reason: "Zgjidhni llojin e pronës për të parë çmimin fillestar.", assumptions };
     if (str(a, "condition") === "pas-punimeve")
       return { kind: "after-assessment", reason: "Pas punimeve çmimi varet nga mbetjet dhe përcaktohet pas vlerësimit.", assumptions };
     const area = a.areaM2;
     if (typeof area !== "number")
-      return { kind: "after-assessment", reason: "Pa sipërfaqen nuk llogarisim dot vlerësimin orientues; e sqarojmë bashkë.", assumptions };
+      return { kind: "after-assessment", reason: "Pa sipërfaqen nuk llogarisim dot çmimin fillestar; e sqarojmë bashkë.", assumptions };
     if (area < ESTIMATE_MIN_M2 || area > ESTIMATE_MAX_M2)
       return { kind: "after-assessment", reason: "Për këtë sipërfaqe çmimin e sqarojmë bashkë, pa llogaritje automatike.", assumptions };
     const amount = area * DEEP_CLEAN_RATE_LEK;
@@ -331,7 +333,7 @@ export function estimateFor(service: ServiceKey, a: Answers, ctx: { outsideTiran
       basis: `${area} m² × ${DEEP_CLEAN_RATE_LEK} lekë të reja`,
       assumptions: [
         ...assumptions,
-        "Përfshin larjen e divanit dhe të të gjithë dyshekëve të apartamentit; sasitë, materialet dhe gjendja konfirmohen në ofertë.",
+        "Larja e divanëve, dyshekëve dhe tapeteve është shërbim shtesë dhe nuk përfshihet në këtë shumë; çmimi shënohet veçmas në ofertë.",
         "Nëse gjendja kërkon më shumë punë se sa duket nga përshkrimi, totali mund të ndryshojë dhe jua themi përpara.",
       ],
     };
@@ -352,6 +354,17 @@ export interface Checklist {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** Starts every checklist line for an add-on that was requested but has no price yet. */
+const ADD_ON_PREFIX = "Shërbim shtesë, me çmim të veçantë në ofertë:";
+
+/**
+ * Requested add-ons that the starting price does not cover. Reads the stored checklist, not the
+ * answers: quotes saved before 23 Dec 2026 included upholstery in their price and return none.
+ */
+export function unpricedAddOns(checklist: Checklist): string[] {
+  return checklist.clarify.filter((l) => l.startsWith(ADD_ON_PREFIX));
+}
+
 export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTirana: boolean; priorities: string[] }): Checklist {
   const included: string[] = [];
   const excluded: string[] = [];
@@ -361,7 +374,6 @@ export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTira
 
   switch (service) {
     case "me-themel": {
-      const apartment = str(a, "propertyType") === "apartament";
       included.push(
         "Kuzhina: banakët, sipërfaqet, lavamani dhe pajisjet nga jashtë",
         bathLine("Banja: pllakat, dushi, lavamani, tualeti dhe pasqyrat"),
@@ -375,13 +387,12 @@ export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTira
       if (extras.includes("xhamat")) included.push("Xhamat, kornizat dhe binarët e arritshëm");
       const sofas = num(a, "sofas");
       const mattresses = num(a, "mattresses");
-      if (apartment) {
-        if (sofas) included.push(`Larja e divaneve me makineri ekstraktimi: ${plural(sofas, "divan ose kënd", "divane ose kënde")}`);
-        if (mattresses) included.push(`Larja e dyshekëve: ${plural(mattresses, "dyshek", "dyshekë")}`);
-        if (sofas || mattresses) clarify.push("Materiali, përmasat dhe gjendja e divaneve dhe e dyshekëve, për t'i shënuar në ofertë");
-      } else if (sofas || mattresses) {
-        clarify.push("Larja e divaneve dhe e dyshekëve për shtëpi ose vilë: sqarohet në ofertë");
-      }
+      // Add-ons with their own price (Arbri, 23 Dec 2026): never listed as included.
+      if (sofas) clarify.push(`${ADD_ON_PREFIX} larja e divanëve (${plural(sofas, "divan ose kënd", "divanë ose kënde")})`);
+      if (mattresses) clarify.push(`${ADD_ON_PREFIX} larja e dyshekëve (${plural(mattresses, "dyshek", "dyshekë")})`);
+      if (sofas || mattresses) clarify.push("Materiali, përmasat dhe gjendja e divanëve dhe dyshekëve, për çmimin e shërbimit shtesë");
+      const notRequested = [!sofas && "divanëve", !mattresses && "dyshekëve", "tapeteve"].filter(Boolean);
+      excluded.push(`Larja e ${notRequested.length > 1 ? `${notRequested.slice(0, -1).join(", ")} dhe ${notRequested.at(-1)}` : notRequested[0]} (shërbim shtesë)`);
       if (str(a, "condition") === "pas-punimeve") clarify.push("Mbetjet pas punimeve: llojet dhe sasia, për ofertën");
       excluded.push("Larja dhe hekurosja e rrobave", "Largimi i mbetjeve të mëdha të ndërtimit dhe lyerja e mureve", "Rimbushja e produkteve të konsumit");
       break;
@@ -397,7 +408,7 @@ export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTira
       excluded.push(
         "Larja dhe hekurosja e rrobave",
         "Brenda dollapëve, frigoriferit dhe furrës (pjesë e pastrimit me themel)",
-        "Larja e divaneve dhe e dyshekëve (shërbim më vete)",
+        "Larja e divanëve dhe dyshekëve (shërbim shtesë)",
       );
       if (str(a, "frequency") && str(a, "frequency") !== "njehere") clarify.push("Ditët dhe ora e vizitave të rregullta");
       break;

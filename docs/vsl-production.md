@@ -26,13 +26,13 @@ Every line matches what the website now says. Change the site and the script tog
 2. **Real footage.** "Ne pastrojmë banesa në Tiranë dhe zonat përreth. Në këto pamje mund të
    shihni punën e ekipit tonë në detaje: kuzhinë, banjë, xhama dhe pjesët që shpesh kërkojnë
    më shumë kujdes." (Remove "Në këto pamje" if there is no matching work footage.)
-3. **Scope and upholstery.** "Për apartamentin tuaj, përcaktojmë bashkë çfarë përfshihet. Në
-   paketën e pastrimit me themel të apartamentit përfshihet edhe larja e divanit dhe e të
-   gjithë dyshekëve. Sqarojmë numrin, përmasat, materialin dhe gjendjen e tyre përpara punës
-   dhe i shkruajmë në ofertë."
-4. **Honest price.** "Për apartamentet, çmimi orientues nis nga 250 lekë të reja për metër
-   katror. Për shembull, për 80 metra katrorë, llogaritja bazë është 20 mijë lekë të reja. Për
-   shtëpitë dhe vilat ju japim ofertë pas vlerësimit. Për punë të rënda pas
+3. **Scope and upholstery.** "Për apartamentin tuaj, përcaktojmë bashkë çfarë përfshihet. Nëse
+   dëshironi, shtojmë edhe larjen e divanëve, dyshekëve dhe tapeteve. Sqarojmë numrin,
+   përmasat, materialin dhe gjendjen e tyre përpara punës dhe e shkruajmë çmimin veçmas në
+   ofertë."
+4. **Honest price.** "Për apartamente dhe vila, pastrimi me themel nis nga 300 lekë të reja për
+   metër katror. Për shembull, për 80 metra katrorë, çmimi fillestar është 24 mijë lekë të reja.
+   Totali konfirmohet në ofertën me shkrim. Për punë të rënda pas
    ndërtimit ose kushte që kërkojnë trajtim shtesë, bëjmë vlerësimin përkatës dhe ju
    konfirmojmë totalin përpara rezervimit."
 5. **Photos optional, assessment benefit.** "Nuk doni të dërgoni foto të shtëpisë? Mund ta
@@ -52,8 +52,8 @@ submit button, so the spoken call to action matches the screen.
 |---|---|---|---|
 | 1 | 0–10 | Arbri to camera in a real, clean work setting; small logo | "Arbri, themeluesi i Limoni Cleaning" |
 | 2 | 10–30 | Real details: bathroom fittings, window tracks, cabinet interiors, final floor | none, or the room name |
-| 3 | 30–50 | Extraction machine on a sofa, then a mattress (not steam footage) | "Divani dhe dyshekët e banesës përfshihen" |
-| 4 | 50–70 | Price card | "80 m² × 250 lekë të reja = 20.000 lekë të reja" / "Vlerësim orientues; totali konfirmohet pas vlerësimit." |
+| 3 | 30–50 | Extraction machine on a sofa, then a mattress (not steam footage) | "Divanë dhe dyshekë: shërbim shtesë" |
+| 4 | 50–70 | Price card | "80 m² × 300 lekë të reja = 24.000 lekë të reja" / "Çmim fillestar; totali konfirmohet në ofertën me shkrim." |
 | 5 | 70–90 | Arbri on the phone, or a simple graphic: telefon / foto (opsionale) / vizitë | "Plan pastrimi dhe ofertë me shkrim, pa pagesë." |
 | 6 | 90–110 | Arbri to camera | "Kërko vlerësim" |
 
@@ -74,7 +74,7 @@ frame. Don't suggest instant drying or guaranteed stain removal.
 - [ ] Permission from every person and property owner shown; metadata/GPS stripped.
 - [ ] Every statement validated by Arbri before recording (scope, area, free plan and offer).
 - [ ] Don't call the assessment visit free (unconfirmed). Only the plan and written offer are free.
-- [ ] The 250 reference is said for apartments only.
+- [ ] The 300 starting price is said for deep cleaning of apartments and villas only, and upholstery is presented as an add-on.
 
 ## How to publish (configuration)
 

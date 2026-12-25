@@ -83,11 +83,11 @@ const reasons = [
   },
   {
     title: "Çmimi shpjegohet që në fillim",
-    text: `Pastrimi me themel i apartamentit nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², si vlerësim orientues. Për shërbimet e tjera, oferta vjen pas vlerësimit.`,
+    text: `Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² për apartamente dhe vila. Oferta me shkrim tregon çdo punë, çdo shërbim shtesë dhe totalin.`,
   },
   {
-    title: "Divani dhe dyshekët përfshihen",
-    text: "Në pastrimin me themel të apartamentit lajmë divanin dhe dyshekët. Në ofertë shkruhen të gjitha.",
+    title: "Divanë dhe dyshekë sipas kërkesës",
+    text: "Larjen e tyre mund ta shtoni te pastrimi me themel. Çmimi shënohet veçmas në ofertë.",
   },
   {
     title: assessmentBenefit,
@@ -344,12 +344,15 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-[2rem] bg-bg-warm px-6 py-10 ring-1 ring-accent/40 sm:px-12 sm:py-14">
           <div className="max-w-3xl">
             <Eyebrow className="bg-bg!">Çmimi</Eyebrow>
-            <h2 className={h2}>Pastrim me themel apartamenti: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</h2>
+            <h2 className={h2}>Pastrim me themel për apartamente dhe vila: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</h2>
             <p className="mt-4 text-xl">
-              Vlerësim orientues. Për shembull, {deepCleanExampleLine}; totali konfirmohet pas vlerësimit. Larja e
-              divanit dhe e të gjithë dyshekëve të apartamentit përfshihet.
+              Për shembull, {deepCleanExampleLine}. Ky është çmim fillestar; totali konfirmohet në ofertën me shkrim.
+              Larja e divanëve, dyshekëve dhe tapeteve shtohet sipas kërkesës, me ofertën e vet.
             </p>
-            <p className="mt-3 text-lg text-text-muted">Shtëpitë, vilat dhe shërbimet e tjera marrin ofertë pas vlerësimit.</p>
+            <p className="mt-3 text-lg text-text-muted">
+              Për shërbimet e tjera, na dërgoni në WhatsApp një video, sipërfaqen në m² dhe detajet, dhe ju përgatisim
+              ofertën falas.
+            </p>
             <TextLink href={serviceIndex["me-themel"].path} className="mt-5 text-primary">
               Shikoni çfarë përfshihet
             </TextLink>

@@ -39,7 +39,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
         ? "Totali i dakordësuar"
         : p.kind === "proposed-total"
           ? "Totali i propozuar"
-          : "Vlerësim orientues";
+          : "Çmim fillestar";
   return (
     <div>
       {snap.message && (

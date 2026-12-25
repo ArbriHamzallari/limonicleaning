@@ -12,6 +12,7 @@ import {
   checklistFor,
   estimateFor,
   services,
+  unpricedAddOns,
   type Answers,
   type Checklist,
   type Estimate,
@@ -86,7 +87,7 @@ export function describeDate(d: ProposalDate): string {
 }
 
 export function priceText(p: ProposalPrice): string {
-  if (p.kind === "indicative") return `${p.amountText} (vlerësim orientues)`;
+  if (p.kind === "indicative") return `${p.amountText} (çmim fillestar)`;
   if (p.kind === "proposed-total") return `${p.amountText} (totali i propozuar)`;
   return "Çmimi përcaktohet pas vlerësimit";
 }
@@ -166,14 +167,19 @@ async function decideDate(input: SubmitInput, now: Date): Promise<DateDecision |
   return { mode: "NONE" };
 }
 
+/** The saved request behind a retried form submission, with its link; null when nothing is saved yet. */
+export async function findSubmitted(clientRequestId: string | undefined): Promise<Extract<SubmitResult, { ok: true }> | null> {
+  if (!clientRequestId) return null;
+  const existing = await prisma.serviceRequest.findUnique({ where: { clientRequestId } });
+  if (!existing) return null;
+  // A stored link that can't be read any more is replaced: a saved request always has one to return.
+  const token = decryptToken(existing.publicTokenEnc) ?? (await rotateCustomerLink(existing.id, "sistemi"));
+  return { ok: true, token, requestId: existing.id, held: existing.dateMode === "HELD", duplicate: true };
+}
+
 export async function submitRequest(input: SubmitInput, now = new Date()): Promise<SubmitResult> {
-  if (input.clientRequestId) {
-    const existing = await prisma.serviceRequest.findUnique({ where: { clientRequestId: input.clientRequestId } });
-    if (existing) {
-      const token = decryptToken(existing.publicTokenEnc);
-      if (token) return { ok: true, token, requestId: existing.id, held: existing.dateMode === "HELD", duplicate: true };
-    }
-  }
+  const saved = await findSubmitted(input.clientRequestId);
+  if (saved) return saved;
 
   const decision = await decideDate(input, now);
   if ("error" in decision) return decision.error;
@@ -436,6 +442,9 @@ export async function approveOriginal(id: string, actor: string, opts: { time?: 
   if (p.kind !== "submitted" || p.status !== "PROPOSED") throw new WorkflowError("Ka një ofertë të rishikuar: duhet ta pranojë klienti.");
   const snap = snapshotOf(p);
   if (snap.price.kind !== "indicative") throw new WorkflowError("Kjo kërkesë nuk ka çmim: dërgoni një ofertë me çmim që ta pranojë klienti.");
+  // Approval turns the starting price into the agreed total, so every requested item needs a price.
+  if (unpricedAddOns(snap.checklist).length)
+    throw new WorkflowError("Klienti ka kërkuar shërbime shtesë pa çmim (divanë ose dyshekë): dërgoni një ofertë të rishikuar me totalin e plotë.");
   let date = snap.date;
   if (date.mode === "preferred" || date.mode === "none") {
     if (date.mode === "none" || !opts.time || !/^\d{2}:\d{2}$/.test(opts.time) || !r.plannedMinutes)
@@ -489,6 +498,11 @@ export async function sendRevision(id: string, actor: string, input: RevisionInp
   const r = await getOpen(id);
   if (!OPEN_STATUSES.includes(r.status as (typeof OPEN_STATUSES)[number])) throw new WorkflowError("Kjo kërkesë është mbyllur.");
   const prev = snapshotOf(latestProposal(r));
+  // A total the customer can accept must not leave a requested add-on marked as priced separately.
+  if (input.priceLek && unpricedAddOns({ ...prev.checklist, clarify: input.clarify }).length)
+    throw new WorkflowError(
+      "Shërbimet shtesë janë ende pa çmim te “Për t'u sqaruar”. Përfshini çmimin e tyre në total dhe kalojini te “Punët”, ose kalojini te “Nuk përfshihen”.",
+    );
   const price: ProposalPrice =
     input.priceLek && input.priceLek > 0
       ? { kind: "proposed-total", amountLek: input.priceLek, amountText: `${formatLek(input.priceLek)} lekë të reja`, note: input.priceNote }

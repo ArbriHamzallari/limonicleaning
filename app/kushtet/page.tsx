@@ -42,9 +42,9 @@ export default function KushtetPage() {
 
           <h2 className="mt-10 text-2xl font-bold">Oferta</h2>
           <p className="mt-3 text-text-muted">
-            Për pastrimin me themel të apartamenteve, faqja tregon një çmim orientues për metër katror
-            në lekë të reja. Ai nuk është ofertë përfundimtare dhe nuk vlen për shtëpi, vila ose
-            shërbime të tjera. Për të gjitha shërbimet, oferta varet nga
+            Për pastrimin me themel të apartamenteve dhe vilave, faqja tregon një çmim fillestar për metër katror
+            në lekë të reja. Ai nuk është ofertë përfundimtare dhe nuk vlen për shërbime të tjera ose
+            shërbime shtesë. Për të gjitha shërbimet, oferta varet nga
             madhësia dhe gjendja e pronës, lloji i pastrimit dhe punët që përfshihen, dhe totali
             konfirmohet me shkrim para pastrimit. Për zonat jashtë Tiranës, mundësinë dhe kostot e
             transportit i sqarojmë paraprakisht.

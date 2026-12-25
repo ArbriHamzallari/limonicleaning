@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AFTER_ASSESSMENT, checklistFor, estimateFor, serviceKeys, services, validateAnswers } from "@/lib/booking/catalog";
+import { AFTER_ASSESSMENT, checklistFor, estimateFor, serviceKeys, services, unpricedAddOns, validateAnswers } from "@/lib/booking/catalog";
 
 const ctx = { outsideTirana: false, priorities: [] };
 
@@ -32,14 +32,16 @@ describe("service questions", () => {
 });
 
 describe("pricing rules", () => {
-  it("apartment deep cleaning: 250 lekë të reja per m², indicative, with assumptions", () => {
-    const e = estimateFor("me-themel", { propertyType: "apartament", areaM2: 80, condition: "pa-pastrim-te-thelle" }, ctx);
-    expect(e).toMatchObject({ kind: "indicative", amountLek: 20000, amountText: "20.000 lekë të reja", basis: "80 m² × 250 lekë të reja" });
+  it.each(["apartament", "shtepi", "vile"])("deep cleaning (%s): 300 lekë të reja per m², indicative, with assumptions", (propertyType) => {
+    const e = estimateFor("me-themel", { propertyType, areaM2: 80, condition: "pa-pastrim-te-thelle" }, ctx);
+    expect(e).toMatchObject({ kind: "indicative", amountLek: 24000, amountText: "24.000 lekë të reja", basis: "80 m² × 300 lekë të reja" });
+    expect(e.assumptions.join(" ")).toMatch(/shërbim shtesë dhe nuk përfshihet/);
     expect(e.assumptions.join(" ")).toMatch(/paraprak/);
   });
 
-  it("houses, villas and post-construction work are reviewed, never priced automatically", () => {
-    expect(estimateFor("me-themel", { propertyType: "shtepi", areaM2: 80 }, ctx).kind).toBe("after-assessment");
+  it("post-construction work and an unknown property type are never priced automatically", () => {
+    expect(estimateFor("me-themel", { areaM2: 80 }, ctx).kind).toBe("after-assessment");
+    expect(estimateFor("me-themel", { propertyType: "vile", areaM2: 80, condition: "pas-punimeve" }, ctx).kind).toBe("after-assessment");
     expect(estimateFor("me-themel", { propertyType: "apartament", areaM2: 80, condition: "pas-punimeve" }, ctx).kind).toBe("after-assessment");
     expect(estimateFor("pas-ndertimit", { propertyType: "apartament", areaM2: 80 }, ctx).kind).toBe("after-assessment");
   });
@@ -60,18 +62,37 @@ describe("pricing rules", () => {
 });
 
 describe("checklists come from templates and answers only", () => {
-  it("apartment deep clean includes the counted sofas and mattresses; materials go to clarify", () => {
-    const c = checklistFor("me-themel", { propertyType: "apartament", sofas: 1, mattresses: 3, bathrooms: 2, extras: ["furra-frigo"] }, ctx);
-    expect(c.included).toEqual(expect.arrayContaining(["Larja e divaneve me makineri ekstraktimi: 1 divan ose kënd", "Larja e dyshekëve: 3 dyshekë", "Furra dhe frigoriferi nga brenda"]));
+  it.each(["apartament", "shtepi", "vile"])("deep clean (%s): sofas and mattresses are add-ons, never included", (propertyType) => {
+    const c = checklistFor("me-themel", { propertyType, sofas: 1, mattresses: 3, bathrooms: 2, extras: ["furra-frigo"] }, ctx);
+    expect(c.included).toContain("Furra dhe frigoriferi nga brenda");
+    expect(c.included.join(" ")).not.toMatch(/dyshek|divan/i);
+    expect(c.clarify).toEqual(
+      expect.arrayContaining([
+        "Shërbim shtesë, me çmim të veçantë në ofertë: larja e divanëve (1 divan ose kënd)",
+        "Shërbim shtesë, me çmim të veçantë në ofertë: larja e dyshekëve (3 dyshekë)",
+      ]),
+    );
     expect(c.included.some((l) => l.includes("2 banjo"))).toBe(true);
     expect(c.clarify.join(" ")).toMatch(/Materiali/);
     expect(c.excluded).toContain("Larja dhe hekurosja e rrobave");
   });
 
-  it("no upholstery promise for a house deep clean (clarify instead)", () => {
-    const c = checklistFor("me-themel", { propertyType: "shtepi", sofas: 2 }, ctx);
-    expect(c.included.join(" ")).not.toMatch(/dyshek|divan/);
-    expect(c.clarify.join(" ")).toMatch(/divaneve/);
+  it("deep clean without counted sofas or mattresses lists upholstery as not included", () => {
+    const c = checklistFor("me-themel", { propertyType: "apartament", sofas: 0 }, ctx);
+    expect(c.excluded).toContain("Larja e divanëve, dyshekëve dhe tapeteve (shërbim shtesë)");
+    expect(c.clarify.join(" ")).not.toMatch(/divan|dyshek/i);
+  });
+
+  it("add-ons that were not requested are excluded by name, carpets always", () => {
+    expect(checklistFor("me-themel", { sofas: 1 }, ctx).excluded).toContain("Larja e dyshekëve dhe tapeteve (shërbim shtesë)");
+    expect(checklistFor("me-themel", { mattresses: 1 }, ctx).excluded).toContain("Larja e divanëve dhe tapeteve (shërbim shtesë)");
+    expect(checklistFor("me-themel", { sofas: 1, mattresses: 1 }, ctx).excluded).toContain("Larja e tapeteve (shërbim shtesë)");
+  });
+
+  it("unpricedAddOns finds requested add-ons, and none in quotes where upholstery was included", () => {
+    expect(unpricedAddOns(checklistFor("me-themel", { sofas: 1, mattresses: 2 }, ctx))).toHaveLength(2);
+    expect(unpricedAddOns(checklistFor("me-themel", { sofas: 0 }, ctx))).toEqual([]);
+    expect(unpricedAddOns({ included: ["Larja e divanit: 1 divan"], excluded: [], clarify: ["Materiali i divanit"], priorities: [] })).toEqual([]);
   });
 
   it("upholstery lists the items asked about; leather and stains need clarification", () => {

@@ -1,35 +1,48 @@
 import { describe, expect, it } from "vitest";
-import { deepCleanEstimate, deepCleanExampleLine, formatLek, DEEP_CLEAN_RATE_LEK } from "@/lib/quote";
+import {
+  deepCleanEstimate,
+  deepCleanExampleLine,
+  deepCleanExampleUnits,
+  deepCleanRateUnits,
+  formatLek,
+  DEEP_CLEAN_RATE_LEK,
+} from "@/lib/quote";
 
 describe("deep-clean indicative estimate", () => {
-  it("uses 250 lekë të reja per m² (80 m² = 20.000)", () => {
-    expect(DEEP_CLEAN_RATE_LEK).toBe(250);
+  it("uses 300 lekë të reja per m² (80 m² = 24.000)", () => {
+    expect(DEEP_CLEAN_RATE_LEK).toBe(300);
     expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType: "apartament" })).toEqual({
       kind: "indicative",
       sizeM2: 80,
-      rateLek: 250,
-      totalLek: 20000,
+      rateLek: 300,
+      totalLek: 24000,
     });
-    expect(deepCleanExampleLine).toBe("80 m² × 250 = 20.000 lekë të reja");
+    expect(deepCleanExampleLine).toBe("80 m² × 300 = 24.000 lekë të reja");
+    expect(deepCleanRateUnits).toBe("300 lekë të reja janë 3.000 lekë të vjetra");
+    expect(deepCleanExampleUnits).toBe("24.000 lekë të reja janë 240.000 lekë të vjetra");
   });
 
   it.each([
-    [94, 23500],
-    [100, 25000],
-    [20, 5000],
-    [400, 100000],
+    [94, 28200],
+    [100, 30000],
+    [20, 6000],
+    [400, 120000],
   ])("%i m² → %i", (size, total) => {
     const e = deepCleanEstimate({ service: "me-themel", sizeM2: size, condition: "banohet", propertyType: "apartament" });
     expect(e.kind === "indicative" && e.totalLek).toBe(total);
   });
 
-  it("applies the m² reference to apartments only, never to houses or villas", () => {
-    expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType: "shtepi" })).toEqual({
+  it("applies the same rate to apartments, houses and villas, and to no other property", () => {
+    for (const propertyType of ["apartament", "shtepi", "vile"]) {
+      expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType })).toMatchObject({
+        kind: "indicative",
+        totalLek: 24000,
+      });
+    }
+    expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType: "zyre" })).toEqual({
       kind: "assessment",
       reason: "property",
     });
-    expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType: "vile" }).kind).toBe("assessment");
-    expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80, propertyType: "zyre" }).kind).toBe("assessment");
     expect(deepCleanEstimate({ service: "me-themel", sizeM2: 80 })).toEqual({ kind: "needs-type" });
   });
 
@@ -60,8 +73,8 @@ describe("deep-clean indicative estimate", () => {
   });
 
   it("formats amounts with Albanian dot grouping", () => {
-    expect(formatLek(20000)).toBe("20.000");
-    expect(formatLek(250)).toBe("250");
+    expect(formatLek(24000)).toBe("24.000");
+    expect(formatLek(300)).toBe("300");
     expect(formatLek(1234567)).toBe("1.234.567");
   });
 });

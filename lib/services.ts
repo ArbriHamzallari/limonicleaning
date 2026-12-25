@@ -3,6 +3,7 @@ import { serviceIndex, serviceSlugs, businessPath, type PageKey, type ServiceSlu
 import { pageMetadata } from "./seo";
 import { photos, videos, type PhotoAsset, type VideoAsset } from "./photos";
 import type { FaqEntry } from "./content";
+import { DEEP_CLEAN_EXAMPLE_M2, DEEP_CLEAN_RATE_LEK, deepCleanExampleTotal } from "./quote";
 
 export type { ServiceSlug } from "./service-index";
 
@@ -10,14 +11,17 @@ export type { ServiceSlug } from "./service-index";
 // components/ServicePage.tsx, but each one picks its own sections and headings so the pages
 // don't read as copies. Wording is the Albanian reviewer's final text (docs/limoni-copy-final.md),
 // extended in Nov 2026 (docs/website-audit.md).
-// Rules: the only published price is the deep-cleaning reference for homes (lib/quote.ts); no
+// Rules: the only published price is the deep-cleaning starting price for homes (lib/quote.ts); no
 // em dashes, no claims beyond what the business confirmed (CLAUDE.md).
 
 export const priceAnswer =
-  "Çmimi varet nga madhësia dhe gjendja e pronës, lloji i pastrimit dhe sa shpesh ju nevojitet. Na lini numrin ose na shkruani në WhatsApp: pas vlerësimit ju japim planin e pastrimit dhe ofertën me shkrim, pa pagesë.";
+  "Çmimi varet nga madhësia dhe gjendja e pronës, lloji i pastrimit dhe sa shpesh ju nevojitet. Na dërgoni në WhatsApp një video, sipërfaqen në m² dhe detajet, dhe ju përgatisim planin e pastrimit dhe ofertën me shkrim, pa pagesë.";
 
 export const deepCleanPriceAnswer =
-  "Për apartamente, çmimi orientues nis nga 250 lekë të reja/m². Për shembull, për 80 m² llogaritja bazë është 20.000 lekë të reja. Totalin e konfirmojmë pas vlerësimit, sipas gjendjes së apartamentit dhe punëve që përfshihen. Për shtëpitë dhe vilat ju japim ofertën pas vlerësimit. Pastrimi i rënduar pas punimeve vlerësohet veçmas.";
+  `Nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² për apartamente dhe vila. Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Totali varet nga gjendja, vendndodhja dhe shërbimet shtesë, dhe konfirmohet me shkrim para rezervimit.`;
+
+const vilaPriceAnswer =
+  `Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Totali varet nga gjendja, numri i kateve dhe banjove, dhe shërbimet shtesë. Për pastrim të rregullt përgatisim ofertë sipas shpeshtësisë. Na dërgoni një video dhe sipërfaqen në WhatsApp.`;
 
 /** The four practical blocks every service page shows (Nov 2026). Only confirmed facts. */
 export interface PracticalInfo {
@@ -103,7 +107,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Pastrimi i rregullt mban pastër shtëpinë ku jetoni: kuzhinën, banjën, dhomat dhe dyshemetë. Vijmë një herë, ose çdo javë ose çdo dy javë.",
       differsTitle: "Pastrim i rregullt apo me themel?",
       differs:
-        "Pastrimi i rregullt kujdeset për sipërfaqet që përdoren çdo ditë. Pastrimi me themel shkon më thellë: brenda dollapëve, frigoriferit dhe furrës, prapa mobilieve. Zgjidheni kur hyni në një pronë të re ose kur shtëpia nuk është pastruar me themel prej kohësh. Në apartamente përfshin edhe larjen e divanit dhe të të gjithë dyshekëve, dhe çmimi orientues nis nga 250 lekë të reja/m².",
+        `Pastrimi i rregullt kujdeset për sipërfaqet që përdoren çdo ditë. Pastrimi me themel shkon më thellë: brenda dollapëve, frigoriferit dhe furrës, prapa mobilieve. Zgjidheni kur hyni në një pronë të re ose kur shtëpia nuk është pastruar me themel prej kohësh. Çmimi nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², dhe larja e divanëve dhe dyshekëve mund të shtohet sipas kërkesës.`,
       compare: ["me-themel", "divane"],
     },
     hero: photos.livingRoomClean,
@@ -134,7 +138,7 @@ const data: Record<ServiceSlug, ServiceData> = {
       excluded: [
         "Larja dhe hekurosja e rrobave",
         "Brenda dollapëve, frigoriferit dhe furrës: këto janë pjesë e pastrimit me themel",
-        "Larja e divaneve dhe e dyshekëve, që bëhet veçmas ose në paketën e pastrimit me themel",
+        "Larja e divanëve dhe dyshekëve, që është shërbim shtesë",
       ],
       pricing:
         "Çmimi varet nga madhësia dhe gjendja e banesës dhe sa shpesh vijmë. Çmimi për m² i pastrimit me themel nuk vlen automatikisht për pastrimin e rregullt: ju japim ofertën pasi të sqarojmë çfarë ju duhet.",
@@ -159,16 +163,16 @@ const data: Record<ServiceSlug, ServiceData> = {
   },
 
   "me-themel": {
-    metaTitle: "Pastrim me themel në Tiranë: apartamente nga 250 lekë/m²",
+    metaTitle: `Pastrim me themel në Tiranë nga ${DEEP_CLEAN_RATE_LEK} lekë/m²`,
     metaDescription:
-      "Pastrim me themel në Tiranë: apartamente nga 250 lekë të reja/m², me larjen e divanit dhe të dyshekëve. Shtëpi dhe vila me ofertë. Kërkoni vlerësim.",
+      `Pastrim me themel në Tiranë për apartamente dhe vila, nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Na dërgoni një video dhe sipërfaqen në WhatsApp dhe merrni ofertë falas.`,
     h1: "Pastrim me themel në Tiranë",
     intro:
-      "Pastrim i detajuar për apartamente dhe shtëpi që kanë nevojë për më shumë se pastrimi i përditshëm: kuzhina, banja, xhamat dhe vendet që zakonisht harrohen. Në apartamente, në paketë përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.",
-    summary: "Pastrim i detajuar; për apartamente nga 250 lekë të reja/m², me larjen e divanit dhe të dyshekëve të përfshirë.",
+      "Pastrim i detajuar për apartamente, shtëpi dhe vila që kanë nevojë për më shumë se pastrimi i përditshëm: kuzhina, banja, xhamat dhe vendet që zakonisht harrohen. Divanët, dyshekët dhe tapetet shtohen sipas kërkesës.",
+    summary: `Pastrim i detajuar për apartamente dhe vila, nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Divanët dhe dyshekët shtohen sipas kërkesës.`,
     overview: {
       what:
-        "Pastrim i detajuar për një apartament ose shtëpi që ka nevojë për më shumë se pastrimi i përditshëm. Zakonisht bëhet një ose dy herë në vit, ose kur hyni në një pronë të re.",
+        "Pastrim i detajuar për një apartament, shtëpi ose vilë që ka nevojë për më shumë se pastrimi i përditshëm. Zakonisht bëhet një ose dy herë në vit, ose kur hyni në një pronë të re.",
       differsTitle: "Si ndryshon nga pastrimi i rregullt",
       differs:
         "Pastrimi i rregullt mban pastër sipërfaqet që përdoren çdo ditë. Pastrimi me themel përfshin edhe vendet që zakonisht harrohen: brenda dollapëve, frigoriferin dhe furrën, prapa mobilieve, kornizat dhe bazamentet. Pluhuri pas punimeve kërkon një pastrim tjetër, që vlerësohet veçmas.",
@@ -229,7 +233,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Pastrim për vila dhe shtëpi private me disa kate. Plani ndërtohet sipas kateve, dhomave, banjove dhe dritareve të pronës, zakonisht pas një vizite.",
       differsTitle: "Si ndryshon nga pastrimi i apartamentit",
       differs:
-        "Një vilë ka më shumë kate, banjo dhe dritare, prandaj nuk llogaritet për m². E vlerësojmë pronën më parë dhe vendosim bashkë sa kohë dhe sa punonjës duhen. Mund të kërkoni pastrim të rregullt ose pastrim me themel.",
+        "Një vilë ka më shumë kate, banjo dhe dritare, prandaj plani përgatitet sipas pronës. E vlerësojmë pronën më parë dhe vendosim bashkë sa kohë dhe sa punonjës duhen. Mund të kërkoni pastrim të rregullt ose pastrim me themel.",
       compare: ["apartamente", "me-themel"],
     },
     hero: photos.villaSalon,
@@ -263,14 +267,14 @@ const data: Record<ServiceSlug, ServiceData> = {
         question: "A bëni pastrim me themel për vila?",
         answer: "Po, pastrimi me themel ofrohet për lloje të ndryshme pronash, përfshirë vilat.",
       },
-      { question: "Sa kushton pastrimi i vilës?", answer: priceAnswer },
+      { question: "Sa kushton pastrimi i vilës?", answer: vilaPriceAnswer },
     ],
     related: ["apartamente", "me-themel"],
     practical: {
       audience: ["Vila dhe shtëpi private me disa kate", "Pronarë që e përgatisin vilën para ose pas sezonit"],
       excluded: ["Larja dhe hekurosja e rrobave dhe e çarçafëve", "Rimbushja e produkteve të konsumit"],
       pricing:
-        "Vilat nuk llogariten për m². Pas vlerësimit, zakonisht me një vizitë, ju japim planin dhe ofertën me shkrim pa pagesë. Nëse vizita ka ndonjë kosto, jua themi dhe biem dakord përpara.",
+        `Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Pastrimi i rregullt bëhet me ofertë. Pas vlerësimit, zakonisht me një vizitë, ju japim planin dhe ofertën me shkrim pa pagesë. Nëse vizita ka ndonjë kosto, jua themi dhe biem dakord përpara.`,
       preparation: ["Na tregoni numrin e kateve, dhomave dhe banjove", "Na thoni datën kur duhet të jetë gati vila"],
     },
   },
@@ -288,7 +292,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Pastrim pasi mbarojnë punimet e ndërtimit ose të rinovimit. Heqim pluhurin e imët nga dyshemetë, xhamat, kornizat dhe binarët e dyerve, që prona të jetë gati për t'u banuar.",
       differsTitle: "Si ndryshon nga pastrimi me themel",
       differs:
-        "Pastrimi me themel heq papastërtinë e përdorimit të përditshëm. Pluhuri i punimeve futet kudo dhe kërkon më shumë kalime, prandaj nuk llogaritet me çmimin orientues të pastrimit me themel. Mbetjet e mëdha, si inertet dhe tullat, duhet të largohen para se të vijmë.",
+        "Pastrimi me themel heq papastërtinë e përdorimit të përditshëm. Pluhuri i punimeve futet kudo dhe kërkon më shumë kalime, prandaj nuk llogaritet me çmimin fillestar të pastrimit me themel. Mbetjet e mëdha, si inertet dhe tullat, duhet të largohen para se të vijmë.",
       compare: ["me-themel", "zyra"],
     },
     hero: photos.constructionGlass,
@@ -329,7 +333,7 @@ const data: Record<ServiceSlug, ServiceData> = {
       {
         question: "Sa kushton pastrimi pas ndërtimit?",
         answer:
-          "Varet nga sasia e pluhurit dhe e mbetjeve. Nuk e llogarisim automatikisht me çmimin orientues të pastrimit me themel: kur ka mbetje të rënda, puna kërkon më shumë kohë dhe tarifa është më e lartë. Totalin ua konfirmojmë me shkrim pas vlerësimit, përpara se të rezervoni.",
+          "Varet nga sasia e pluhurit dhe e mbetjeve. Nuk e llogarisim automatikisht me çmimin fillestar të pastrimit me themel: kur ka mbetje të rënda, puna kërkon më shumë kohë dhe tarifa është më e lartë. Totalin ua konfirmojmë me shkrim pas vlerësimit, përpara se të rezervoni.",
       },
     ],
     related: ["me-themel", "zyra"],
@@ -340,7 +344,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Lyerja e mureve ose riparimet",
       ],
       pricing:
-        "Pas punimeve çmimi varet nga mbetjet që kanë mbetur, jo vetëm nga sipërfaqja. Kur puna është e rëndë, tarifa është më e lartë se çmimi orientues i pastrimit me themel. Ju japim planin dhe totalin me shkrim pas vlerësimit, pa pagesë.",
+        "Pas punimeve çmimi varet nga mbetjet që kanë mbetur, jo vetëm nga sipërfaqja. Kur puna është e rëndë, tarifa është më e lartë se çmimi fillestar i pastrimit me themel. Ju japim planin dhe totalin me shkrim pas vlerësimit, pa pagesë.",
       preparation: [
         "Punimet të kenë përfunduar",
         "Mbetjet e mëdha të jenë larguar",
@@ -361,7 +365,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Larje divanesh, këndesh, kolltuqesh, karrigesh me pëlhurë dhe dyshekësh me makineri ekstraktimi, aty ku ndodhen: në shtëpinë ose në zyrën tuaj.",
       differsTitle: "Si ndryshon nga fshirja e pluhurit",
       differs:
-        "Fshesa me korrent heq pluhurin nga sipërfaqja e pëlhurës. Makineria e ekstraktimit hedh ujë me detergjent në pëlhurë dhe e thith sërish, bashkë me papastërtinë që është futur brenda. Nëse bëni pastrim me themel të apartamentit, larja e divanit dhe e të gjithë dyshekëve është e përfshirë.",
+        "Fshesa me korrent heq pluhurin nga sipërfaqja e pëlhurës. Makineria e ekstraktimit hedh ujë me detergjent në pëlhurë dhe e thith sërish, bashkë me papastërtinë që është futur brenda. Nëse bëni pastrim me themel, larja e divanëve dhe dyshekëve mund të shtohet si shërbim shtesë.",
       compare: ["me-themel"],
     },
     heroVideo: videos.sofaExtraction,
@@ -396,7 +400,7 @@ const data: Record<ServiceSlug, ServiceData> = {
       },
       {
         kind: "note",
-        text: "Bëni pastrim me themel të një apartamenti? Në atë paketë përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.",
+        text: "Bëni pastrim me themel? Shtoni larjen e divanëve dhe dyshekëve në të njëjtën ditë dhe në të njëjtën ofertë.",
         link: { href: "/pastrim-me-themel-tirane", label: "Shikoni pastrimin me themel" },
       },
     ],
@@ -424,7 +428,7 @@ const data: Record<ServiceSlug, ServiceData> = {
     practical: {
       audience: [
         "Shtëpi dhe zyra që duan vetëm larjen e divaneve, kolltuqeve ose dyshekëve",
-        "Kush bën pastrim me themel të një apartamenti: aty larja e divanit dhe e të gjithë dyshekëve përfshihet",
+        "Kush bën pastrim me themel dhe dëshiron të lajë edhe divanët ose dyshekët",
       ],
       excluded: ["Garanci që çdo njollë do të hiqet plotësisht", "Tharje e menjëhershme pas larjes"],
       pricing:
@@ -765,7 +769,7 @@ export const businessPage: ServicePageContent = {
       "Pastrim për zyra, dyqane, hotele dhe ambientet e përbashkëta të pallateve, një herë ose rregullisht. Punojmë çdo ditë të javës, edhe në fundjavë.",
     differsTitle: "Si ndryshon nga pastrimi për shtëpi",
     differs:
-      "Për bizneset nuk aplikojmë çmimin për m² të apartamenteve. Çdo ambient vlerësohet veçmas, orari caktohet që të mos pengojë punën, dhe pastrimi i rregullt bëhet me kontratë ku shkruhet çfarë përfshihet.",
+      "Për bizneset nuk aplikojmë çmimin për m² të shtëpive. Çdo ambient vlerësohet veçmas, orari caktohet që të mos pengojë punën, dhe pastrimi i rregullt bëhet me kontratë ku shkruhet çfarë përfshihet.",
     compare: ["zyra", "ambiente", "hotele"],
   },
   ctaLabel: "Merrni ofertë për biznesin tuaj",
@@ -857,7 +861,7 @@ export const businessPage: ServicePageContent = {
       "Ashensorët e pallateve",
     ],
     pricing:
-      "Çdo ambient vlerësohet veçmas: nuk aplikojmë çmimin për m² të apartamenteve. Ju japim planin dhe ofertën me shkrim, pa pagesë dhe pa detyrim.",
+      "Çdo ambient ka ofertën e vet. Na dërgoni një video, sipërfaqen dhe shpeshtësinë që ju duhet. Ju japim planin dhe ofertën me shkrim, pa pagesë dhe pa detyrim.",
   },
 };
 

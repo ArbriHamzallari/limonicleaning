@@ -15,12 +15,18 @@ export const ghostBtn = "inline-flex min-h-12 items-center justify-center rounde
 
 export function QuestionField({ q, value, onChange, error }: { q: Question; value: AnswerValue | undefined; onChange: (v: AnswerValue) => void; error?: string }) {
   const id = `q-${q.id}`;
+  const hintId = q.hint ? `${id}-hint` : undefined;
+  const hint = q.hint && (
+    <p id={hintId} className="mt-1 text-base text-text-muted">
+      {q.hint}
+    </p>
+  );
   if (q.type === "choice" || q.type === "multi") {
     const selected = q.type === "multi" ? ((value as string[]) ?? []) : value;
     return (
-      <fieldset aria-describedby={error ? `${id}-err` : undefined}>
+      <fieldset aria-describedby={[hintId, error && `${id}-err`].filter(Boolean).join(" ") || undefined}>
         <legend className={label}>{q.label}</legend>
-        {q.hint && <p className="mt-1 text-base text-text-muted">{q.hint}</p>}
+        {hint}
         <div className="mt-3 flex flex-wrap gap-2">
           {q.options.map((opt) => (
             <label key={opt.value} className={chip}>
@@ -57,7 +63,8 @@ export function QuestionField({ q, value, onChange, error }: { q: Question; valu
         <p className={label} id={`${id}-label`}>
           {q.label}
         </p>
-        <div className="mt-2 flex items-center gap-3" role="group" aria-labelledby={`${id}-label`}>
+        {hint}
+        <div className="mt-2 flex items-center gap-3" role="group" aria-labelledby={`${id}-label`} aria-describedby={hintId}>
           <button type="button" className={ghostBtn + " w-14 px-0! text-2xl"} onClick={() => set((n ?? q.min) - 1)} aria-label={`Më pak: ${q.label}`}>
             −
           </button>
@@ -78,9 +85,11 @@ export function QuestionField({ q, value, onChange, error }: { q: Question; valu
         <label htmlFor={id} className={label}>
           {q.label}
         </label>
+        {hint}
         <div className="flex flex-wrap items-start gap-3">
           <input
             id={id}
+            aria-describedby={hintId}
             type="text"
             inputMode="numeric"
             className={`${input} max-w-40`}
@@ -104,7 +113,8 @@ export function QuestionField({ q, value, onChange, error }: { q: Question; valu
       <label htmlFor={id} className={label}>
         {q.label}
       </label>
-      <textarea id={id} rows={3} maxLength={q.maxLength} className={input} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />
+      {hint}
+      <textarea id={id} aria-describedby={hintId} rows={3} maxLength={q.maxLength} className={input} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }

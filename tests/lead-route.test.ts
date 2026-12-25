@@ -63,7 +63,7 @@ describe("POST /api/lead", () => {
       service: "me-themel",
       phone: "+355690000000",
       sizeM2: 80,
-      estimateLek: 20000,
+      estimateLek: 24000,
       condition: "banohet",
       channel: "TELEFON",
       area: "Kamëz",
@@ -86,10 +86,10 @@ describe("POST /api/lead", () => {
     expect(create.mock.calls[0][0].data).toMatchObject({ service: "divane", sizeM2: undefined, estimateLek: undefined });
   });
 
-  it("never stores an estimate for a house or villa", async () => {
+  it("stores the same starting price for a house or villa", async () => {
     await POST(request({ ...valid(), clientRequestId: undefined, propertyType: "shtepi" }));
     await POST(request({ ...valid(), clientRequestId: undefined, propertyType: "vile" }));
-    expect(create.mock.calls.map((c) => c[0].data.estimateLek)).toEqual([undefined, undefined]);
+    expect(create.mock.calls.map((c) => c[0].data.estimateLek)).toEqual([24000, 24000]);
   });
 
   it("does not log the submitted name or phone when saving fails", async () => {

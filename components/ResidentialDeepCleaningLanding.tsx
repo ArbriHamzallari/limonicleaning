@@ -33,7 +33,12 @@ import { getService, pageLink } from "@/lib/services";
 import { pageGroupTitle } from "@/lib/service-index";
 import { deepCleanFaq } from "@/lib/content";
 import { assessmentBenefit, assessmentBenefitText, assessmentRoutes, visitNote } from "@/lib/assessment";
-import { DEEP_CLEAN_EXAMPLE_M2, DEEP_CLEAN_RATE_LEK, formatLek } from "@/lib/quote";
+import {
+  DEEP_CLEAN_EXAMPLE_M2,
+  DEEP_CLEAN_RATE_LEK,
+  deepCleanExampleTotal as exampleTotal,
+  deepCleanExampleUnits,
+} from "@/lib/quote";
 import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
 
 const deepCleaning = getService("me-themel");
@@ -50,8 +55,6 @@ const breadcrumbs = [
   { name: "Shërbimet", path: "/sherbime" },
   { name: "Pastrim me themel", path: "/pastrim-me-themel-tirane" },
 ];
-
-const exampleTotal = formatLek(DEEP_CLEAN_EXAMPLE_M2 * DEEP_CLEAN_RATE_LEK);
 
 const included = [
   {
@@ -77,9 +80,9 @@ const included = [
 ];
 
 const priceChanges = [
-  "Gjendja e apartamentit dhe sa kohë ka që nuk është pastruar me themel",
+  "Gjendja e pronës dhe sa kohë ka që nuk është pastruar me themel",
   "Mbetjet pas punimeve: ky pastrim vlerësohet veçmas",
-  "Sa divane dhe dyshekë ka, përmasat, materiali dhe gjendja e tyre",
+  "Shërbimet shtesë: sa divanë, dyshekë ose tapete doni të lani, përmasat, materiali dhe gjendja e tyre",
   "Zona: për vendet jashtë Tiranës sqarojmë paraprakisht transportin",
 ];
 
@@ -130,15 +133,16 @@ export function ResidentialDeepCleaningLanding() {
                 Pastrim me themel në Tiranë, deri në detaj
               </h1>
               <p className="mt-5 max-w-xl text-xl text-text-muted">
-                Kuzhina, banja, xhamat dhe vendet që pastrimi i përditshëm nuk i arrin. Për apartamente, në paketë
-                përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.
+                Kuzhina, banja, xhamat dhe vendet që pastrimi i përditshëm nuk i arrin. Divanët, dyshekët dhe tapetet
+                shtohen sipas kërkesës.
               </p>
               <div className="mt-6 max-w-xl rounded-3xl bg-bg p-5 ring-1 ring-accent/40 sm:p-6">
-                <p className="text-2xl font-extrabold tracking-tight">Apartamente: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</p>
+                <p className="text-2xl font-extrabold tracking-tight">
+                  Apartamente dhe vila: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²
+                </p>
                 <p className="mt-1 text-text-muted">
-                  Për shembull, {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja. Është
-                  vlerësim orientues: totalin e konfirmojmë pas vlerësimit. Shtëpitë dhe vilat marrin ofertë pas
-                  vlerësimit.
+                  Për shembull, {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja. Totali
+                  konfirmohet në ofertën me shkrim, sipas gjendjes së pronës dhe shërbimeve shtesë.
                 </p>
               </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -210,7 +214,7 @@ export function ResidentialDeepCleaningLanding() {
         </div>
       </Section>
 
-      {/* What's included, upholstery as part of the package (not a promotion). */}
+      {/* What's included. Upholstery is an add-on and has its own section below. */}
       <Section id="cfare-perfshin" tone="muted">
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow className="bg-bg!">Në paketë</Eyebrow>
@@ -229,14 +233,20 @@ export function ResidentialDeepCleaningLanding() {
             </div>
           ))}
         </div>
-        <div className="mt-4 flex flex-col gap-5 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:flex-row sm:p-8">
+      </Section>
+
+      {/* Add-ons with their own price, never part of the m² rate. */}
+      <Section id="sherbime-shtese" className="scroll-mt-[var(--header-offset)] pb-0!">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className={h2}>Shërbime shtesë</h2>
+        </div>
+        <div className="mt-8 flex flex-col gap-5 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:flex-row sm:p-8">
           <IconTile icon={SofaIcon} />
           <div>
-            <h3 className="text-xl font-bold">Divani dhe dyshekët e apartamentit</h3>
+            <h3 className="text-xl font-bold">Divanët dhe dyshekët</h3>
             <p className="mt-3">
-              Në pastrimin me themel të një apartamenti përfshihet larja e divanit dhe e të gjithë dyshekëve me
-              makineri ekstraktimi. Gjatë vlerësimit shënojmë sa janë, përmasat, materialin dhe gjendjen, dhe në
-              ofertën me shkrim shkruajmë saktë cilat përfshihen.
+              Shtoni larjen e divanëve, kolltuqeve, dyshekëve dhe tapeteve me makineri ekstraktimi. Çmimi shënohet
+              veçmas në ofertë.
             </p>
             <p className="mt-3 text-text-muted">
               Pëlhura nuk thahet menjëherë: koha varet nga materiali dhe ajrimi. Nëse ju duhen po atë ditë, na e
@@ -253,18 +263,18 @@ export function ResidentialDeepCleaningLanding() {
             <Eyebrow className="bg-bg!">Çmimi</Eyebrow>
             <h2 className={`mt-5 ${h2}`}>Si llogaritet çmimi</h2>
             <div className="mt-7 rounded-2xl bg-bg p-6 ring-1 ring-border">
-              <p className="text-text-muted">Shembull për një apartament</p>
+              <p className="text-text-muted">Shembull për një banesë</p>
               <p className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja
               </p>
               <p className="mt-3 text-text-muted">
-                Vlerësim orientues; totali konfirmohet pas vlerësimit. {exampleTotal} lekë të reja janë{" "}
-                {formatLek(DEEP_CLEAN_EXAMPLE_M2 * DEEP_CLEAN_RATE_LEK * 10)} lekë të vjetra.
+                Çmim fillestar; totali konfirmohet në ofertën me shkrim. {deepCleanExampleUnits}.
               </p>
             </div>
             <p className="mt-5 text-text-muted">
-              Çmimi orientues vlen vetëm për pastrimin me themel të apartamenteve, ku jetohet ose që janë bosh.
-              Shtëpitë, vilat, zyrat dhe shërbimet e tjera marrin ofertën e tyre pas vlerësimit.
+              Çmimi fillestar vlen për pastrimin me themel të apartamenteve dhe vilave, ku jetohet ose që janë bosh.
+              Zyrat, pastrimi pas ndërtimit dhe shërbimet e tjera marrin ofertën e tyre. Na dërgoni një video,
+              sipërfaqen në m² dhe detajet në WhatsApp.
             </p>
           </div>
           <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
@@ -413,7 +423,7 @@ export function ResidentialDeepCleaningLanding() {
       <BookingSection
         preset="me-themel"
         title="Kërkoni vlerësim për pronën tuaj"
-        intro="Zgjidhni datën që ju përshtatet dhe na tregoni për pronën. Për apartamente shihni vlerësimin orientues para se ta dërgoni; planin dhe ofertën me shkrim jua dërgojmë pa pagesë."
+        intro="Zgjidhni datën që ju përshtatet dhe na tregoni për pronën. Çmimin fillestar e shihni para se ta dërgoni; planin dhe ofertën me shkrim jua dërgojmë pa pagesë."
       />
     </>
   );

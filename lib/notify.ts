@@ -83,7 +83,7 @@ export async function sendLeadEmail(lead: Lead): Promise<Outcome> {
     ["Sipërfaqja", lead.sizeM2 != null ? `${lead.sizeM2} m²` : lead.sizeUnknown ? "Nuk e di" : null],
     ["Gjendja", optionLabel(conditions, lead.condition)],
     [
-      "Vlerësim orientues që pa klienti",
+      "Çmimi fillestar që pa klienti",
       lead.estimateLek != null ? `${formatLek(lead.estimateLek)} lekë të reja (jo total i konfirmuar)` : null,
     ],
     ["Prioritetet", lead.priorities.length ? lead.priorities.map(priorityLabel).join(", ") : null],

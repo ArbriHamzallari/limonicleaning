@@ -12,7 +12,7 @@ by hand.
 | Customer flow at `/kerko-oferte` (service → questions → photos → estimate and checklist → date → contact → submit) | **Works.** Verified locally on a 390 px phone emulation. |
 | Private status page `/kerkesa/<link>` (pending, info request, revised proposal accept/decline, confirmed, cancel) | **Works locally.** |
 | Owner panel `/admin` (login, inbox, review, approve, revise, ask, decline, cancel, complete, job sheet) | **Works locally.** Needs `ADMIN_USERS` + `ADMIN_SESSION_SECRET` in Vercel. |
-| Service questions, pricing rule (apartment deep clean 250 lekë të reja/m² only), checklists, versioned snapshots | **Works.** |
+| Service questions, pricing rule (home deep clean from 300 lekë të reja/m² only; upholstery is an add-on with its own quote), checklists, versioned snapshots | **Works.** |
 | Live holds with database concurrency protection | **Works with test settings.** **Off in production** until the operating settings below exist (`BOOKING_SETTINGS`). Until then customers choose a preferred date, shown as "nuk mbahet". |
 | Google Calendar blocks, busy-time checks, retries, drift detection | **Works against a local fake of the Google API** (including token signing). **Not tested against real Google**: needs a service account and a calendar. |
 | Photo/video uploads | **Works with the local driver** (development). **Production needs a private S3-compatible bucket** (e.g. Cloudflare R2): not purchased, not configured. Without it, the photo step says uploads are off and offers WhatsApp or "vazhdo pa foto". |
@@ -33,7 +33,7 @@ any open state ──owner declines──► DECLINED     any open/confirmed ─
 ```
 
 - "Approve original" is allowed only if the customer's own proposal has a price (today: the
-  apartment deep-clean estimate) and an exact time. On a preferred date the owner may set the
+  home deep-clean starting price) and an exact time. On a preferred date the owner may set the
   time on that same date. Anything else is a revised proposal.
 - Every proposal version is stored (`proposals`), never edited: version, kind
   (`submitted` / `revised` / `approved`), who made it, when, who responded, and the full snapshot
@@ -45,7 +45,7 @@ any open state ──owner declines──► DECLINED     any open/confirmed ─
 
 - `services`: per-service questions (choice, multi, count, area, text), neutral condition wording,
   and what photos help.
-- `estimateFor`: the only rule is apartment deep cleaning (`DEEP_CLEAN_RATE_LEK` in
+- `estimateFor`: the only rule is deep cleaning of an apartment, house or villa (`DEEP_CLEAN_RATE_LEK` in
   `lib/quote.ts`): area 20–400 m², not post-construction. Everything else returns
   **"Çmimi përcaktohet pas vlerësimit"**. Never zero.
 - `checklistFor`: included / excluded / to clarify / customer priorities, built only from the
@@ -193,11 +193,11 @@ Sync rules:
 
 1. Working hours: start times and latest end of a job.
 2. Independently bookable crews (not the number of cleaners), and crews per service.
-3. Conservative duration per service (at least apartment deep cleaning) and travel/setup buffer.
+3. Conservative duration per service (at least home deep cleaning) and travel/setup buffer.
 4. Minimum notice and how far ahead customers may book.
 5. Hold policy: how long a pending hold lasts (`holdHours`), and whether to tell customers.
 6. Whether a manual appointment in the calendar blocks all crews or one.
-7. Prices for services other than apartment deep cleaning, or keep "pas vlerësimit".
+7. Prices for services other than home deep cleaning, or keep "pas vlerësimit".
 8. Whether an assessment visit ever costs something.
 9. Media: storage provider (R2/S3 account), retention period, which staff (if any) may see media.
 10. Whether the job sheet should show the customer's phone number.

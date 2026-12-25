@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/auth";
 import { ProposalView } from "@/components/booking/ProposalView";
 import { CopyLink } from "@/components/booking/CopyLink";
+import { unpricedAddOns } from "@/lib/booking/catalog";
 import { customerLink, describeDate, latestProposal, recheckConflicts, snapshotOf, type ProposalSnapshot } from "@/lib/booking/requests";
 import { decryptToken } from "@/lib/booking/tokens";
 import { formatDateSq, formatTimeSq, tzDate } from "@/lib/booking/time";
@@ -54,6 +55,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
 
   const current = latestProposal(r);
   const snap = snapshotOf(current) as ProposalSnapshot;
+  const addOns = unpricedAddOns(snap.checklist);
   const open = ["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER"].includes(r.status);
   const link = customerLink(r, siteUrl);
   const jobSheet = r.jobSheetTokenEnc ? decryptToken(r.jobSheetTokenEnc) : null;
@@ -211,7 +213,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
             <section className={card}>
               <h2 className={h2}>3a. Mirato kërkesën siç është</h2>
               <p className="mt-1 text-text-muted">
-                Pa ndryshim çmimi, punësh apo date. Çmimi orientues bëhet totali i dakordësuar. Për çdo ndryshim, përdorni “Dërgo ofertë të rishikuar”.
+                Pa ndryshim çmimi, punësh apo date. Çmimi fillestar bëhet totali i dakordësuar. Për çdo ndryshim, përdorni “Dërgo ofertë të rishikuar”.
               </p>
               <form action={approveAction} className="mt-3 grid gap-3">
                 <Hidden id={r.id} />
@@ -226,10 +228,15 @@ export default async function RequestDetail({ params, searchParams }: { params: 
                     <input type="checkbox" name="override" value="po" className="h-5 w-5" /> Mirato gjithsesi (e kam kontrolluar konfliktin)
                   </label>
                 )}
-                <button className={primary} disabled={!r.feasibilityOk}>
+                <button className={primary} disabled={!r.feasibilityOk || addOns.length > 0}>
                   Mirato dhe konfirmo
                 </button>
                 {!r.feasibilityOk && <p className="text-sm text-text-muted">Konfirmoni më parë vendndodhjen dhe mundësinë (hapi 1).</p>}
+                {addOns.length > 0 && (
+                  <p className="text-sm text-text-muted">
+                    Klienti ka kërkuar shërbime shtesë që nuk janë në çmimin fillestar. Vendosni totalin e plotë te “Dërgo ofertë të rishikuar”.
+                  </p>
+                )}
               </form>
             </section>
           )}
@@ -237,6 +244,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           <section className={card}>
             <h2 className={h2}>3b. Dërgo ofertë të rishikuar</h2>
             <p className="mt-1 text-text-muted">Çmimi, punët ose data ndryshojnë: klienti duhet ta pranojë para konfirmimit. Versionet e mëparshme ruhen.</p>
+            {addOns.length > 0 && (
+              <p className="mt-2">
+                Klienti ka kërkuar shërbime shtesë pa çmim. Shtojeni çmimin e tyre në total dhe kalojini nga “Për t&apos;u sqaruar” te “Punët”, ose kalojini te
+                “Nuk përfshihen”.
+              </p>
+            )}
             <form action={reviseAction} className="mt-3 grid gap-4">
               <Hidden id={r.id} />
               <div className="grid gap-3 sm:grid-cols-2">

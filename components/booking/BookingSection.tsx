@@ -7,6 +7,7 @@ import { PhoneButton } from "../PhoneButton";
 import { DisplayHeading } from "../DisplayHeading";
 import { LemonDots } from "../LemonDots";
 import {
+  CATALOG_VERSION,
   estimateFor,
   isQuestionVisible,
   serviceKeys,
@@ -359,6 +360,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           ...content,
+          catalogVersion: CATALOG_VERSION,
           clientRequestId: clientRequestId.current,
           pagePath: window.location.pathname,
           utmSource: utm.utm_source,
@@ -382,7 +384,8 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
         return;
       }
       trackEvent("lead_failed", { reason: `http_${res.status}`, placement: "booking_section" });
-      if (res.status === 409 || body.fieldErrors?.preferredDate) {
+      if (body.code === "prices-updated") setFormError(body.error);
+      else if (res.status === 409 || body.fieldErrors?.preferredDate) {
         setWhen({ kind: "none" });
         fetchAvailability(service, true);
         setStep(1);
@@ -701,7 +704,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
                       ["Telefoni", phone.trim()],
                       ["Zona", [zones.find((z) => z.value === zone)?.label, areaDetail.trim()].filter(Boolean).join(", ")],
                       ...(email.trim() ? [["Email", email.trim()]] : []),
-                      ["Çmimi", estimate?.kind === "indicative" ? `${estimate.amountText} (vlerësim orientues)` : "Përcaktohet pas vlerësimit"],
+                      ["Çmimi", estimate?.kind === "indicative" ? `${estimate.amountText} (çmim fillestar)` : "Përcaktohet pas vlerësimit"],
                     ].map(([k, v]) => (
                       <div key={k} className="grid grid-cols-1 gap-x-3 sm:grid-cols-[10rem_1fr]">
                         <dt className="text-text-muted">{k}</dt>
@@ -709,6 +712,11 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
                       </div>
                     ))}
                   </dl>
+                  {estimate?.kind === "indicative" && (
+                    <p className="mt-3 text-base text-text-muted">
+                      Larja e divanëve, dyshekëve dhe tapeteve është shërbim shtesë, me çmim të veçantë në ofertë.
+                    </p>
+                  )}
                   <p className="mt-6">
                     Kërkesa shkon për shqyrtim. Pastrimi konfirmohet pasi të biem dakord për punët, çmimin dhe datën.
                   </p>

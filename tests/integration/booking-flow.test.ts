@@ -56,7 +56,7 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
   const day = time ? time.addDays(time.tzDate(new Date()), 3) : "";
   const base = (over: Partial<Parameters<typeof req.submitRequest>[0]> = {}): Parameters<typeof req.submitRequest>[0] => ({
     service: "me-themel",
-    answers: { propertyType: "apartament", areaM2: 80, sofas: 1, mattresses: 2 },
+    answers: { propertyType: "apartament", areaM2: 80 },
     priorities: ["Kuzhina"],
     name: "Klient Test",
     phone: "+355690000001",
@@ -85,7 +85,9 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
   });
 
   it("holds a slot, snapshots estimate + checklist, and creates ONE private calendar block without personal data", async () => {
-    const r = await req.submitRequest(base({ clientRequestId: "dup-test-0001" }));
+    const r = await req.submitRequest(
+      base({ clientRequestId: "dup-test-0001", answers: { propertyType: "apartament", areaM2: 80, sofas: 1, mattresses: 2 } }),
+    );
     expect(r).toMatchObject({ ok: true, held: true });
     if (!r.ok) return;
     const row = await prisma.serviceRequest.findUniqueOrThrow({ where: { id: r.requestId }, include: { proposals: true, reservations: true } });
@@ -93,8 +95,9 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     expect(row.reservations).toHaveLength(1);
     expect(row.calendarSync).toBe("SYNCED");
     const snap = row.proposals[0].snapshot as unknown as import("@/lib/booking/requests").ProposalSnapshot;
-    expect(snap.price).toMatchObject({ kind: "indicative", amountLek: 20000 });
-    expect(snap.checklist.included).toContain("Larja e dyshekëve: 2 dyshekë");
+    expect(snap.price).toMatchObject({ kind: "indicative", amountLek: 24000 });
+    expect(snap.checklist.included.join(" ")).not.toMatch(/dyshek|divan/i);
+    expect(snap.checklist.clarify).toContain("Shërbim shtesë, me çmim të veçantë në ofertë: larja e dyshekëve (2 dyshekë)");
     expect(snap.catalogVersion).toBeTruthy();
     expect(ours()).toHaveLength(1);
     const ev = ours()[0];
@@ -173,6 +176,35 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     expect(ours()[0]).toMatchObject({ id: eventId, summary: "Konfirmuar: Pastrim me themel" });
   });
 
+  it("requested add-ons need a price before the customer can agree a total", async () => {
+    const r = await req.submitRequest(base({ answers: { propertyType: "apartament", areaM2: 80, sofas: 1 } }));
+    if (!r.ok) throw new Error("submit failed");
+    await req.setFeasibility(r.requestId, "arbri", true);
+    await expect(req.approveOriginal(r.requestId, "arbri", {})).rejects.toThrow(/shërbime shtesë/);
+    const row = await prisma.serviceRequest.findUniqueOrThrow({ where: { id: r.requestId }, include: { proposals: true } });
+    expect(row.status).toBe("PENDING_REVIEW");
+    expect(row.proposals[0].status).toBe("PROPOSED");
+
+    // The revise form sent as prefilled: the starting price with the sofa still marked as separate.
+    const { checklist } = row.proposals[0].snapshot as unknown as { checklist: { included: string[]; excluded: string[]; clarify: string[] } };
+    const prefilled = { priceLek: 24000, included: checklist.included, excluded: checklist.excluded, clarify: checklist.clarify };
+    await expect(req.sendRevision(r.requestId, "arbri", prefilled)).rejects.toThrow(/ende pa çmim/);
+    expect(await prisma.proposal.count({ where: { requestId: r.requestId } })).toBe(1);
+
+    await req.sendRevision(r.requestId, "arbri", {
+      priceLek: 27000,
+      included: [...checklist.included, "Larja e divanit (1 copë)"],
+      excluded: checklist.excluded,
+      clarify: checklist.clarify.filter((l) => !l.startsWith("Shërbim shtesë")),
+    });
+    const revised = await prisma.proposal.findFirstOrThrow({ where: { requestId: r.requestId, version: 2 } });
+    await req.customerAccept(r.token, revised.id);
+    const agreed = await prisma.proposal.findUniqueOrThrow({ where: { id: revised.id } });
+    expect(agreed.status).toBe("ACCEPTED");
+    expect(agreed.snapshot).toMatchObject({ price: { kind: "proposed-total", amountLek: 27000 } });
+    expect((agreed.snapshot as unknown as { checklist: { included: string[] } }).checklist.included).toContain("Larja e divanit (1 copë)");
+  });
+
   it("re-checks conflicts before approval: a new manual appointment blocks it unless overridden", async () => {
     const r = await req.submitRequest(base());
     if (!r.ok) throw new Error("submit failed");
@@ -213,7 +245,7 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     row = await prisma.serviceRequest.findUniqueOrThrow({ where: { id: r.requestId }, include: { proposals: { orderBy: { version: "asc" } }, reservations: { where: { status: { not: "released" } } } } });
     expect(row.status).toBe("CONFIRMED");
     expect(row.proposals[1]).toMatchObject({ status: "ACCEPTED", respondedBy: "klienti" });
-    expect((row.proposals[0].snapshot as { price: { amountLek: number } }).price.amountLek).toBe(20000); // original kept
+    expect((row.proposals[0].snapshot as { price: { amountLek: number } }).price.amountLek).toBe(24000); // original kept
     expect(row.reservations[0].status).toBe("confirmed");
     expect(ours()[0].summary).toBe("Konfirmuar: Pastrim me themel");
   });

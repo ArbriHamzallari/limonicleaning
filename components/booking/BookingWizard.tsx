@@ -8,6 +8,7 @@ import { CheckIcon, MinusIcon } from "../icons";
 import {
   checklistFor,
   cleanPriorities,
+  CATALOG_VERSION,
   estimateFor,
   serviceKeys,
   services,
@@ -249,6 +250,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
+          catalogVersion: CATALOG_VERSION,
           service,
           answers,
           priorities,
@@ -277,7 +279,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
         window.location.assign(data.statusUrl);
         return;
       }
-      if (res.status === 409 || data.fieldErrors?.preferredDate) {
+      if (data.code === "prices-updated") setFormError(data.error);
+      else if (res.status === 409 || data.fieldErrors?.preferredDate) {
         setSlot(null);
         setPreferredDate("");
         setAvailability({ mode: "loading" });
@@ -487,7 +490,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
           <div className="mt-6 rounded-lg border-l-4 border-accent bg-bg-warm p-5">
             {preview.estimate.kind === "indicative" ? (
               <>
-                <p className="text-text-muted">Vlerësim orientues</p>
+                <p className="text-text-muted">Çmim fillestar</p>
                 <p className="mt-1 text-3xl font-extrabold tracking-tight">{preview.estimate.amountText}</p>
                 <p className="mt-1 text-text-muted">{preview.estimate.basis}</p>
               </>
@@ -673,7 +676,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               <div className="flex flex-wrap gap-x-2">
                 <dt className="text-text-muted">Çmimi:</dt>
                 <dd className="font-medium">
-                  {preview.estimate.kind === "indicative" ? `${preview.estimate.amountText} (vlerësim orientues)` : "Përcaktohet pas vlerësimit"}
+                  {preview.estimate.kind === "indicative" ? `${preview.estimate.amountText} (çmim fillestar)` : "Përcaktohet pas vlerësimit"}
                 </dd>
               </div>
               <div className="flex flex-wrap gap-x-2">

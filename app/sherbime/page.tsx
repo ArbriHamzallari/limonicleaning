@@ -71,11 +71,11 @@ const comparison: { label: string; regular: string; deep: string }[] = [
     regular: "Pluhuri, sipërfaqet, pasqyrat, dyshemetë, kuzhina dhe banja",
     deep: "Gjithçka nga pastrimi i rregullt, plus brenda dollapëve, frigoriferi, furra, dyert, kornizat dhe bazamentet",
   },
-  { label: "Divani dhe dyshekët", regular: "Nuk përfshihen", deep: "Përfshihen në apartamente" },
+  { label: "Divani dhe dyshekët", regular: "Nuk përfshihen", deep: "Shërbim shtesë" },
   {
     label: "Çmimi",
     regular: "Pas vlerësimit",
-    deep: `Apartamente: nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², vlerësim orientues`,
+    deep: `Apartamente dhe vila: nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², çmim fillestar`,
   },
 ];
 
