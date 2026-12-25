@@ -44,9 +44,20 @@ next-env.d.ts
 # local-only material
 /media-source/*.MOV
 # raw phone originals may carry GPS EXIF; only processed copies in public/ are committed
-/media-source/
+/media-source*/
+# design pictures show the team and clients' homes; publication is not confirmed yet
+/docs/design/2026-12-premium/
+# local tool configuration and output
+/.playwright-mcp/
+/.claude/settings.local.json
+/.mcp.json
 /Claude outputs/
 /internal/
 
 # local-only private uploads (development media driver)
 /.data/
+
+# third-party agent skills and local Instagram notes; not part of the site
+/.claude/skills/
+/skills-lock.json
+/instagram/
