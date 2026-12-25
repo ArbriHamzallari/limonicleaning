@@ -19,8 +19,11 @@ const logFailure = (error: unknown) => {
   console.error("[kerkesa] request failed:", error instanceof Error ? error.name : "unknown");
   return null;
 };
-const savedResponse = (saved: { token: string; held: boolean }) =>
-  NextResponse.json({ ok: true, statusUrl: `/kerkesa/${saved.token}`, held: saved.held });
+/** Alerts for a retry too: the first attempt may have died before its alert. Only one is ever sent. */
+function savedResponse(saved: { requestId: string; token: string; held: boolean }, demo: boolean) {
+  if (!demo) after(() => notifyOwnerNewRequest(saved.requestId));
+  return NextResponse.json({ ok: true, statusUrl: `/kerkesa/${saved.token}`, held: saved.held });
+}
 const zones = { tirane: "Tiranë", kamez: "Kamëz", durres: "Durrës", tjeter: "Tjetër" } as const;
 const tag = z
   .string()
@@ -79,11 +82,12 @@ export async function POST(request: Request) {
   const input = parsed.data;
   if (Date.now() - input.startedAt < MIN_FILL_MS) return NextResponse.json({ error: "Prisni disa sekonda dhe provoni përsëri." }, { status: 400 });
 
+  const demo = input.demo === true && process.env.NODE_ENV !== "production";
   // A retry of a request that is already saved gets its link back before any further check: its
   // date may have passed or the prices changed since, but it must never be told "not sent".
   try {
     const saved = await findSubmitted(input.clientRequestId);
-    if (saved) return savedResponse(saved);
+    if (saved) return savedResponse(saved, demo);
   } catch (error) {
     logFailure(error);
     return NextResponse.json({ error: FAILED }, { status: 500 });
@@ -134,6 +138,7 @@ export async function POST(request: Request) {
     pagePath: input.pagePath,
     utmSource: input.utmSource,
     utmCampaign: input.utmCampaign,
+    demo,
   }).catch(logFailure);
   if (!result) return NextResponse.json({ error: FAILED }, { status: 500 });
 
@@ -141,7 +146,5 @@ export async function POST(request: Request) {
     const status = result.code === "slot-taken" || result.code === "slot-invalid" ? 409 : result.code === "media" ? 422 : 500;
     return NextResponse.json({ error: result.message, code: result.code }, { status });
   }
-  const demo = input.demo === true && process.env.NODE_ENV !== "production";
-  if (!result.duplicate && !demo) after(() => notifyOwnerNewRequest(result.requestId));
-  return savedResponse(result);
+  return savedResponse(result, demo);
 }

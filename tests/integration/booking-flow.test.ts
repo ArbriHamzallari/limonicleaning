@@ -1,11 +1,19 @@
 // End-to-end booking workflow against a real (local, throwaway) Postgres and a fake Google
 // Calendar. Run with:  TEST_DATABASE_URL=postgresql://… npm run test:integration
 // Skipped when TEST_DATABASE_URL isn't set. Never point it at a real database: it TRUNCATEs.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeGoogle } from "./fake-google";
+
+// Owner emails are counted here and never leave the machine.
+const sendEmail = vi.hoisted(() => vi.fn());
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send: sendEmail };
+  },
+}));
 
 const DB = process.env.TEST_DATABASE_URL;
 const google = DB ? await startFakeGoogle() : null;
@@ -286,10 +294,18 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     expect(ours()).toHaveLength(1);
   });
 
+  /** Moves a request, its reservations and its offers 72 hours into the past. */
+  const ageHold = async (id: string) => {
+    const createdAt = new Date(Date.now() - 72 * 3600000);
+    await prisma.serviceRequest.update({ where: { id }, data: { createdAt } });
+    await prisma.slotReservation.updateMany({ where: { requestId: id }, data: { createdAt } });
+    await prisma.proposal.updateMany({ where: { requestId: id }, data: { createdAt } });
+  };
+
   it("hold expiry runs only when the owner sets holdHours", async () => {
     const r = await req.submitRequest(base());
     if (!r.ok) throw new Error();
-    await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { createdAt: new Date(Date.now() - 72 * 3600000) } });
+    await ageHold(r.requestId);
     await maint.runMaintenance();
     expect(await prisma.slotReservation.count({ where: { status: "held" } })).toBe(1); // no policy: never auto-released
     const saved = process.env.BOOKING_SETTINGS!;
@@ -300,6 +316,509 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     const row = await prisma.serviceRequest.findUniqueOrThrow({ where: { id: r.requestId } });
     expect(row).toMatchObject({ dateMode: "PREFERRED", preferredDate: day, status: "PENDING_REVIEW" });
     expect(ours()).toHaveLength(0);
+  });
+
+  describe("a calendar sync that fails, or cannot record its failure", () => {
+    const dbError = () => new Error("connection lost near +355690000001 Klient Test");
+    // Only the sync's own writes, which set calendarSync outside a transaction.
+    const failWrites = () => {
+      const real = prisma.serviceRequest.update.bind(prisma.serviceRequest);
+      vi.spyOn(prisma.serviceRequest, "update").mockImplementation(((args: Parameters<typeof real>[0]) =>
+        "calendarSync" in args.data ? Promise.reject(dbError()) : real(args)) as never);
+      const realMany = prisma.serviceRequest.updateMany.bind(prisma.serviceRequest);
+      vi.spyOn(prisma.serviceRequest, "updateMany").mockImplementation(((args: Parameters<typeof realMany>[0]) =>
+        "calendarSync" in args.data ? Promise.reject(dbError()) : realMany(args)) as never);
+      vi.spyOn(prisma.requestEvent, "create").mockRejectedValue(dbError());
+    };
+    // Only the sync loads a request with its reservations and nothing else.
+    const failSyncRead = () => {
+      const real = prisma.serviceRequest.findUnique.bind(prisma.serviceRequest);
+      vi.spyOn(prisma.serviceRequest, "findUnique").mockImplementation(((args: Parameters<typeof real>[0]) =>
+        Object.keys(args.include ?? {}).join() === "reservations" ? Promise.reject(dbError()) : real(args)) as never);
+    };
+    const failSync = () => {
+      failSyncRead();
+      failWrites();
+    };
+    let log: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      log = vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+    afterEach(() => vi.restoreAllMocks());
+    const submitHeld = async () => {
+      const r = await req.submitRequest(base({ clientRequestId: "sync-fail-0001" }));
+      if (!r.ok) throw new Error(`submit reported ${r.code}`);
+      expect(r).toMatchObject({ held: true, token: expect.any(String) });
+      expect(r.duplicate).toBeUndefined();
+      return r;
+    };
+    const row = (id: string) => prisma.serviceRequest.findUniqueOrThrow({ where: { id } });
+    const recovers = async (id: string) => {
+      const { calendarSync, calendarAttempts } = await row(id);
+      expect(["PENDING", "FAILED"]).toContain(calendarSync);
+      expect(calendarAttempts).toBeLessThan(20);
+      await maint.runMaintenance();
+    };
+
+    it.each([
+      ["before the calendar call", failSyncRead],
+      ["before the calendar call, and again while recording it", failSync],
+      ["after the calendar call, and again while recording it", failWrites],
+      [
+        "during the calendar call, with the failure not recorded",
+        () => {
+          google!.fail.write = 1;
+          failWrites();
+        },
+      ],
+    ])("a held request is reported as sent when the database fails %s", async (_when, breakIt) => {
+      breakIt();
+      const r = await submitHeld();
+      expect(JSON.stringify(log.mock.calls)).toContain("[booking:calendar]");
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/35569|Klient/);
+      vi.restoreAllMocks();
+      google!.fail.write = 0;
+      expect(await prisma.serviceRequest.count()).toBe(1);
+      await recovers(r.requestId);
+      expect((await row(r.requestId)).calendarSync).toBe("SYNCED");
+      expect(ours()).toHaveLength(1);
+    });
+
+    it("reports a failure instead of throwing when the calendar is not connected and the database fails", async () => {
+      const r = await submitHeld();
+      const saved = process.env.GOOGLE_CALENDAR_ID;
+      delete process.env.GOOGLE_CALENDAR_ID;
+      failWrites();
+      try {
+        expect(await sync.syncCalendar(r.requestId)).toBe("failed");
+      } finally {
+        process.env.GOOGLE_CALENDAR_ID = saved;
+      }
+    });
+
+    it("keeps the recorded failure when only its history entry cannot be written", async () => {
+      google!.fail.write = 1;
+      vi.spyOn(prisma.requestEvent, "create").mockRejectedValue(dbError());
+      const r = await submitHeld();
+      expect(await row(r.requestId)).toMatchObject({ calendarSync: "FAILED", calendarAttempts: 1 });
+    });
+
+    it.each<[string, (r: { token: string; requestId: string }) => Promise<unknown>, string | null]>([
+      ["customer cancels", (r) => req.customerCancel(r.token), null],
+      ["owner declines", (r) => req.closeRequest(r.requestId, "arbri", "DECLINED"), null],
+      ["owner asks for information", (r) => req.askForInfo(r.requestId, "arbri", "Sa dhoma?"), "Në shqyrtim"],
+      ["owner sends an offer", (r) => req.sendRevision(r.requestId, "arbri", { priceLek: 30000, included: ["Kuzhina"], excluded: [], clarify: [] }), "Në pritje"],
+      ["owner approves", (r) => req.approveOriginal(r.requestId, "arbri", {}), "Konfirmuar"],
+    ])("%s on a synced request: the action is kept and the calendar catches up later", async (_what, action, expected) => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { feasibilityOk: true, calendarAttempts: 20 } });
+      failSync();
+      await action(r);
+      vi.restoreAllMocks();
+      await recovers(r.requestId);
+      expect((await row(r.requestId)).calendarSync).toBe(expected ? "SYNCED" : "NOT_NEEDED");
+      expect(ours()).toHaveLength(expected ? 1 : 0);
+      if (expected) expect(ours()[0].summary).toContain(expected);
+    });
+
+    it.each(["accepts", "declines"])("customer %s an offer while the sync fails: the calendar catches up later", async (answer) => {
+      const r = await submitHeld();
+      await req.sendRevision(r.requestId, "arbri", { priceLek: 30000, included: ["Kuzhina"], excluded: [], clarify: [] });
+      const p = await prisma.proposal.findFirstOrThrow({ where: { requestId: r.requestId, version: 2 } });
+      failSync();
+      await (answer === "accepts" ? req.customerAccept(r.token, p.id) : req.customerDecline(r.token, p.id));
+      vi.restoreAllMocks();
+      await recovers(r.requestId);
+      expect(ours().map((e) => e.summary)).toEqual(answer === "accepts" ? [expect.stringContaining("Konfirmuar")] : []);
+    });
+
+    it("removes a block whose id was never saved because the write after it failed", async () => {
+      failWrites();
+      const r = await submitHeld();
+      vi.restoreAllMocks();
+      expect(ours()).toHaveLength(1);
+      expect((await row(r.requestId)).calendarEventId).toBeNull();
+      await req.customerCancel(r.token);
+      expect(ours()).toHaveLength(0);
+    });
+
+    it("maintenance finishes its other work, and a hold that expired is synced on the next run", async () => {
+      const r = await submitHeld();
+      await ageHold(r.requestId);
+      await prisma.requestMedia.create({
+        data: { draftKeyHash: "x", storageKey: "none", originalName: "a.jpg", kind: "photo", contentType: "image/jpeg", sizeBytes: 1, createdAt: new Date(Date.now() - 48 * 3600000) },
+      });
+      const saved = process.env.BOOKING_SETTINGS!;
+      process.env.BOOKING_SETTINGS = JSON.stringify({ ...JSON.parse(saved), holdHours: 48 });
+      failSync();
+      try {
+        expect(await maint.runMaintenance()).toMatchObject({ expired: 1, draftsDeleted: 1 });
+      } finally {
+        process.env.BOOKING_SETTINGS = saved;
+      }
+      vi.restoreAllMocks();
+      expect(ours()).toHaveLength(1);
+      await recovers(r.requestId);
+      expect(ours()).toHaveLength(0);
+    });
+
+    it("a job sheet that cannot be created does not stop the approval or its calendar update", async () => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { feasibilityOk: true } });
+      vi.spyOn(prisma.serviceRequest, "findUniqueOrThrow").mockRejectedValue(dbError());
+      await req.approveOriginal(r.requestId, "arbri", {});
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/35569|Klient/);
+      vi.restoreAllMocks();
+      expect(await row(r.requestId)).toMatchObject({ status: "CONFIRMED", calendarSync: "SYNCED" });
+      expect(ours()[0].summary).toContain("Konfirmuar");
+    });
+
+    it("a job sheet that cannot be created does not stop the customer's acceptance", async () => {
+      const r = await submitHeld();
+      await req.sendRevision(r.requestId, "arbri", { priceLek: 30000, included: ["Kuzhina"], excluded: [], clarify: [] });
+      const p = await prisma.proposal.findFirstOrThrow({ where: { requestId: r.requestId, version: 2 } });
+      vi.spyOn(prisma.serviceRequest, "findUniqueOrThrow").mockRejectedValue(dbError());
+      await req.customerAccept(r.token, p.id);
+      vi.restoreAllMocks();
+      expect(await row(r.requestId)).toMatchObject({ status: "CONFIRMED", calendarSync: "SYNCED" });
+    });
+
+    it("a completed cleaning keeps its block when it is synced again", async () => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { feasibilityOk: true } });
+      google!.fail.write = 1;
+      await req.approveOriginal(r.requestId, "arbri", {});
+      google!.fail.write = 0;
+      await req.closeRequest(r.requestId, "arbri", "COMPLETED");
+      expect((await row(r.requestId)).calendarSync).toBe("NOT_NEEDED");
+      expect(await sync.syncCalendar(r.requestId)).toBe("not-needed");
+      expect(ours()).toHaveLength(1);
+    });
+
+    it("returns a working link for a repeated submission whose stored link cannot be read", async () => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { publicTokenEnc: "unreadable" } });
+      const again = await req.submitRequest(base({ clientRequestId: "sync-fail-0001" }));
+      if (!again.ok) throw new Error(again.code);
+      expect(again).toMatchObject({ duplicate: true, requestId: r.requestId });
+      expect((await req.findByToken(again.token))?.id).toBe(r.requestId);
+      expect(await prisma.serviceRequest.count()).toBe(1);
+    });
+  });
+
+  describe("a request that changes while a background step is working on it", () => {
+    beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+    afterEach(() => {
+      google!.hook.onCall = null;
+      vi.restoreAllMocks();
+    });
+    const submitHeld = async () => {
+      const r = await req.submitRequest(base());
+      if (!r.ok) throw new Error(r.code);
+      return r;
+    };
+    const row = (id: string) => prisma.serviceRequest.findUniqueOrThrow({ where: { id }, include: { reservations: { where: { status: { not: "released" } } } } });
+    const once = (method: string, change: () => Promise<unknown>) => {
+      google!.hook.onCall = async (called) => {
+        if (called !== method) return;
+        google!.hook.onCall = null;
+        await change();
+      };
+    };
+
+    it("a cancellation during an older sync leaves no block behind", async () => {
+      const r = await submitHeld();
+      once("PUT", () => req.customerCancel(r.token));
+      await sync.syncCalendar(r.requestId);
+      expect(await row(r.requestId)).toMatchObject({ status: "CANCELLED", calendarSync: "NOT_NEEDED" });
+      expect(ours()).toHaveLength(0);
+    });
+
+    it("an approval during an older sync ends with the confirmed block", async () => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { feasibilityOk: true } });
+      once("PUT", () => req.approveOriginal(r.requestId, "arbri", {}));
+      await sync.syncCalendar(r.requestId);
+      expect((await row(r.requestId)).calendarSync).toBe("SYNCED");
+      expect(ours().map((e) => e.summary)).toEqual([expect.stringContaining("Konfirmuar")]);
+    });
+
+    it("a request that never stops changing is recorded as failed and retried later", async () => {
+      const r = await submitHeld();
+      google!.hook.onCall = () => prisma.serviceRequest.update({ where: { id: r.requestId }, data: { plannedMinutes: { increment: 1 } } });
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { plannedMinutes: 1 } });
+      expect(await sync.syncCalendar(r.requestId)).toBe("failed");
+      expect(await row(r.requestId)).toMatchObject({ calendarSync: "FAILED", calendarAttempts: 1 });
+      google!.hook.onCall = null;
+      await maint.runMaintenance();
+      expect((await row(r.requestId)).calendarSync).toBe("SYNCED");
+    });
+
+    it("the drift check does not overwrite a change that is still waiting for its sync", async () => {
+      const r = await submitHeld();
+      google!.events.delete(ours()[0].id);
+      once("GET", () => prisma.serviceRequest.update({ where: { id: r.requestId }, data: { calendarSync: "PENDING" } }));
+      expect(await sync.checkDrift(r.requestId)).toBe("skipped");
+      expect((await row(r.requestId)).calendarSync).toBe("PENDING");
+      expect(await prisma.requestEvent.count({ where: { action: "calendar_drift" } })).toBe(0);
+    });
+
+    it("an offer accepted while its hold is expiring stays confirmed with its time reserved", async () => {
+      const r = await submitHeld();
+      await req.sendRevision(r.requestId, "arbri", { priceLek: 30000, included: ["Kuzhina"], excluded: [], clarify: [] });
+      const p = await prisma.proposal.findFirstOrThrow({ where: { requestId: r.requestId, version: 2 } });
+      await ageHold(r.requestId);
+      const real = prisma.serviceRequest.findMany.bind(prisma.serviceRequest);
+      vi.spyOn(prisma.serviceRequest, "findMany").mockImplementation((async (args: Parameters<typeof real>[0]) => {
+        const found = await real(args);
+        if (args?.where?.dateMode === "HELD") await req.customerAccept(r.token, p.id);
+        return found;
+      }) as never);
+      const saved = process.env.BOOKING_SETTINGS!;
+      process.env.BOOKING_SETTINGS = JSON.stringify({ ...JSON.parse(saved), holdHours: 48 });
+      try {
+        expect((await maint.runMaintenance()).expired).toBe(0);
+      } finally {
+        process.env.BOOKING_SETTINGS = saved;
+      }
+      const after = await row(r.requestId);
+      expect(after).toMatchObject({ status: "CONFIRMED", dateMode: "HELD", calendarSync: "SYNCED" });
+      expect(after.reservations.map((x) => x.status)).toEqual(["confirmed"]);
+      expect(ours()[0].summary).toContain("Konfirmuar");
+    });
+
+    const priceOnly = { priceLek: 30000, included: ["Kuzhina"], excluded: [], clarify: [] };
+
+    it.each(["accept", "decline"] as const)("a customer cannot %s an offer the owner has just replaced", async (answer) => {
+      const r = await submitHeld();
+      await req.sendRevision(r.requestId, "arbri", priceOnly);
+      const old = await prisma.proposal.findFirstOrThrow({ where: { requestId: r.requestId, version: 2 } });
+      const real = prisma.serviceRequest.findUnique.bind(prisma.serviceRequest);
+      let replaced = false;
+      vi.spyOn(prisma.serviceRequest, "findUnique").mockImplementation((async (args: Parameters<typeof real>[0]) => {
+        const found = await real(args);
+        if (!replaced && args.where.publicTokenHash) {
+          replaced = true;
+          await req.sendRevision(r.requestId, "arbri", { ...priceOnly, priceLek: 35000 });
+        }
+        return found;
+      }) as never);
+      await expect(answer === "accept" ? req.customerAccept(r.token, old.id) : req.customerDecline(r.token, old.id)).rejects.toThrow(req.WorkflowError);
+      expect(replaced).toBe(true);
+      const after = await row(r.requestId);
+      expect(after.status).toBe("AWAITING_CUSTOMER");
+      expect(after.reservations.map((x) => x.status)).toEqual(["held"]);
+      const versions = await prisma.proposal.findMany({ where: { requestId: r.requestId }, orderBy: { version: "asc" } });
+      expect(versions.map((v) => v.status)).toEqual(["SUPERSEDED", "SUPERSEDED", "PROPOSED"]);
+    });
+
+    const submitAndExpire = async () => {
+      const r = await submitHeld();
+      await ageHold(r.requestId);
+      const saved = process.env.BOOKING_SETTINGS!;
+      process.env.BOOKING_SETTINGS = JSON.stringify({ ...JSON.parse(saved), holdHours: 48 });
+      try {
+        expect((await maint.runMaintenance()).expired).toBe(1);
+      } finally {
+        process.env.BOOKING_SETTINGS = saved;
+      }
+      return r;
+    };
+
+    it("a price-only offer after the hold expired holds the time again", async () => {
+      const r = await submitAndExpire();
+      await req.sendRevision(r.requestId, "arbri", priceOnly);
+      const after = await row(r.requestId);
+      expect(after).toMatchObject({ status: "AWAITING_CUSTOMER", dateMode: "HELD", calendarSync: "SYNCED" });
+      expect(after.reservations.map((x) => x.status)).toEqual(["held"]);
+      expect(ours()).toHaveLength(1);
+    });
+
+    it.each([["is still active", false], ["had expired", true]] as const)("a new offer keeps its time for the full holdHours when the first hold %s", async (_, expired) => {
+      const r = expired ? await submitAndExpire() : await submitHeld();
+      if (!expired) await ageHold(r.requestId);
+      await req.sendRevision(r.requestId, "arbri", priceOnly);
+      const saved = process.env.BOOKING_SETTINGS!;
+      process.env.BOOKING_SETTINGS = JSON.stringify({ ...JSON.parse(saved), holdHours: 48 });
+      try {
+        expect((await maint.runMaintenance()).expired).toBe(0);
+        await ageHold(r.requestId);
+        expect((await maint.runMaintenance()).expired).toBe(1);
+      } finally {
+        process.env.BOOKING_SETTINGS = saved;
+      }
+    });
+
+    it("completing a job clears a calendar warning that no longer matters", async () => {
+      const r = await submitHeld();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { status: "CONFIRMED", calendarSync: "DRIFT", calendarSyncError: "x" } });
+      await req.closeRequest(r.requestId, "arbri", "COMPLETED");
+      expect(await row(r.requestId)).toMatchObject({ status: "COMPLETED", calendarSync: "NOT_NEEDED", calendarSyncError: null });
+      expect((await maint.runMaintenance()).attention).toBe(0);
+      expect(ours()).toHaveLength(1);
+    });
+
+    it("a cancellation while the calendar is not connected removes the block once it is again", async () => {
+      const r = await submitHeld();
+      const saved = process.env.GOOGLE_CALENDAR_ID;
+      delete process.env.GOOGLE_CALENDAR_ID;
+      try {
+        await req.customerCancel(r.token, "");
+      } finally {
+        process.env.GOOGLE_CALENDAR_ID = saved;
+      }
+      expect(await row(r.requestId)).toMatchObject({ status: "CANCELLED", calendarSync: "FAILED" });
+      expect(ours()).toHaveLength(1);
+      await maint.runMaintenance();
+      expect(await row(r.requestId)).toMatchObject({ calendarSync: "NOT_NEEDED", calendarEventId: null });
+      expect(ours()).toHaveLength(0);
+    });
+
+    it("daily retries while the calendar is not connected leave the closing date of the request alone", async () => {
+      const r = await submitHeld();
+      const saved = process.env.GOOGLE_CALENDAR_ID;
+      delete process.env.GOOGLE_CALENDAR_ID;
+      try {
+        await req.customerCancel(r.token, "");
+        const { updatedAt } = await row(r.requestId);
+        await maint.runMaintenance();
+        expect(await row(r.requestId)).toMatchObject({ calendarSync: "FAILED", updatedAt });
+      } finally {
+        process.env.GOOGLE_CALENDAR_ID = saved;
+      }
+    });
+
+    it("a price-only offer is refused, with the reason, when the expired time was taken by someone else", async () => {
+      const r = await submitAndExpire();
+      await submitHeld();
+      await expect(req.sendRevision(r.requestId, "arbri", priceOnly)).rejects.toThrow(req.WorkflowError);
+      expect(await row(r.requestId)).toMatchObject({ status: "PENDING_REVIEW", dateMode: "PREFERRED", reservations: [] });
+    });
+  });
+
+  describe("the owner alert goes out once per saved request", () => {
+    beforeEach(() => {
+      sendEmail.mockReset().mockResolvedValue({ error: null });
+      vi.stubEnv("RESEND_API_KEY", "test");
+      vi.stubEnv("EMAIL_TO", "owner@example.test");
+      vi.stubEnv("EMAIL_FROM", "site@example.test");
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    });
+    const submit = async () => {
+      const r = await req.submitRequest(base({ clientRequestId: "alert-once-0001" }));
+      if (!r.ok) throw new Error(r.code);
+      return r;
+    };
+    const status = async (id: string) => (await prisma.serviceRequest.findUniqueOrThrow({ where: { id } })).notifyStatus;
+
+    it("sends one alert however many times the same request is announced", async () => {
+      const first = await submit();
+      const retry = await submit();
+      expect(retry).toMatchObject({ duplicate: true, requestId: first.requestId });
+      await Promise.all([first, retry, retry].map((r) => m!.notify.notifyOwnerNewRequest(r.requestId)));
+      await m!.notify.notifyOwnerNewRequest(retry.requestId);
+      expect(sendEmail).toHaveBeenCalledOnce();
+      expect(await status(first.requestId)).toBe("email:sent; whatsapp:skipped");
+    });
+
+    it("still alerts, with the link only, when the request cannot be read", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const r = await submit();
+      vi.spyOn(prisma.serviceRequest, "findUnique").mockRejectedValue(new Error("down"));
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      vi.restoreAllMocks();
+      expect(sendEmail).toHaveBeenCalledOnce();
+      expect(sendEmail.mock.calls[0][0].text).toContain(`/admin/kerkesa/${r.requestId}`);
+      expect(await status(r.requestId)).toContain("email:sent");
+    });
+
+    it("still alerts, with the link only, when the saved offer cannot be read", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const r = await submit();
+      await prisma.proposal.updateMany({ where: { requestId: r.requestId }, data: { snapshot: {} } });
+      expect(await m!.notify.notifyOwnerNewRequest(r.requestId)).toBe(true);
+      expect(sendEmail).toHaveBeenCalledOnce();
+      expect(sendEmail.mock.calls[0][0].text).toContain(`/admin/kerkesa/${r.requestId}`);
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/35569|Klient/);
+    });
+
+    it("maintenance does not alert for a demo request", async () => {
+      const r = await req.submitRequest(base({ demo: true }));
+      if (!r.ok) throw new Error(r.code);
+      await maint.runMaintenance(new Date(Date.now() + 11 * 60000));
+      expect(sendEmail.mock.calls.filter(([mail]) => mail.text.includes(`/admin/kerkesa/${r.requestId}`))).toEqual([]);
+      expect(await status(r.requestId)).toBe("skipped (demo)");
+    });
+
+    it("still alerts when the claim cannot be written: a possible second alert beats a missing one", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const r = await submit();
+      vi.spyOn(prisma.serviceRequest, "updateMany").mockRejectedValue(new Error("down"));
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      expect(sendEmail).toHaveBeenCalledOnce();
+    });
+
+    const later = () => new Date(Date.now() + 11 * 60000);
+
+    it("sends a failed alert again, from a retry or from maintenance, and stops once it is delivered", async () => {
+      const r = await submit();
+      sendEmail.mockResolvedValue({ error: { name: "application_error", message: "down" } });
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      expect(await status(r.requestId)).toContain("email:failed");
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      expect(sendEmail).toHaveBeenCalledTimes(2);
+      sendEmail.mockResolvedValue({ error: null });
+      expect((await maint.runMaintenance(later())).alerted).toBe(1);
+      expect(sendEmail).toHaveBeenCalledTimes(3);
+      expect(await status(r.requestId)).toContain("email:sent");
+      expect((await maint.runMaintenance(later())).alerted).toBe(0);
+      await m!.notify.notifyOwnerNewRequest(r.requestId, later());
+      expect(sendEmail).toHaveBeenCalledTimes(3);
+      // Same key each time, so Resend drops a repeat of an email it already accepted.
+      const keys = new Set(sendEmail.mock.calls.map((c) => c[1]?.idempotencyKey));
+      expect([...keys]).toEqual([expect.stringMatching(new RegExp(`^request-alert/${r.requestId}/[0-9a-f]{16}$`))]);
+    });
+
+    it("sends an alert that was interrupted, but not one that is still being sent", async () => {
+      const r = await submit();
+      await prisma.serviceRequest.update({ where: { id: r.requestId }, data: { notifyStatus: "sending" } });
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      expect(sendEmail).not.toHaveBeenCalled();
+      expect((await maint.runMaintenance(later())).alerted).toBe(1);
+      expect(sendEmail).toHaveBeenCalledOnce();
+    });
+
+    it("maintenance alerts for a request whose alert never started, but leaves a new one to its own request", async () => {
+      await submit();
+      expect((await maint.runMaintenance()).alerted).toBe(0);
+      expect(sendEmail).not.toHaveBeenCalled();
+      expect((await maint.runMaintenance(later())).alerted).toBe(1);
+      expect(sendEmail).toHaveBeenCalledOnce();
+    });
+
+    it("does not repeat alerts when no channel is set up", async () => {
+      vi.stubEnv("RESEND_API_KEY", "");
+      const r = await submit();
+      await m!.notify.notifyOwnerNewRequest(r.requestId);
+      expect((await maint.runMaintenance(later())).alerted).toBe(0);
+    });
+
+    it("logs only the kind of error when an update email fails", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const r = await submit();
+      sendEmail.mockResolvedValue({ error: { name: "validation_error", message: "bad: Klient Test +355690000001" } });
+      await m!.notify.notifyOwnerUpdate(r.requestId, "Klienti anuloi");
+      expect(JSON.stringify(log.mock.calls)).toContain("validation_error");
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/35569|Klient/);
+    });
+
+    it("sends nothing for a request that does not exist", async () => {
+      await m!.notify.notifyOwnerNewRequest("missing");
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
   });
 
   it("services without configured capacity collect a preferred date, explicitly not held", async () => {

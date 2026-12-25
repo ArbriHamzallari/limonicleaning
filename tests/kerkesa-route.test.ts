@@ -61,7 +61,7 @@ describe("POST /api/kerkesa: catalogue version", () => {
     expect(await res.json()).toEqual({ ok: true, statusUrl: "/kerkesa/t1", held: true });
     expect(findSubmitted).toHaveBeenLastCalledWith("client-req-0001");
     expect(submitRequest).not.toHaveBeenCalled();
-    expect(notifyOwnerNewRequest).not.toHaveBeenCalled();
+    expect(notifyOwnerNewRequest.mock.calls).toEqual([["r1"]]);
   });
 
   it.each(["lookup", "save"])("a database failure during the %s returns the failure message and logs no personal data", async (step) => {
@@ -76,14 +76,11 @@ describe("POST /api/kerkesa: catalogue version", () => {
     log.mockRestore();
   });
 
-  it.each([
-    [false, [["r1"]]],
-    [true, []],
-  ])("alerts the owner once per saved request (duplicate: %s)", async (duplicate, calls) => {
+  it.each([false, true])("announces every saved request to the owner alert, which sends once (duplicate: %s)", async (duplicate) => {
     notifyOwnerNewRequest.mockReset();
     submitRequest.mockResolvedValue({ ok: true, requestId: "r1", token: "t1", held: true, duplicate });
     expect((await post()).status).toBe(200);
-    expect(notifyOwnerNewRequest.mock.calls).toEqual(calls);
+    expect(notifyOwnerNewRequest.mock.calls).toEqual([["r1"]]);
   });
 
   it("does not alert for a demo request or one that was not saved", async () => {

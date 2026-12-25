@@ -5,7 +5,7 @@
 // CONFIRMED | DECLINED; CANCELLED from any open state; COMPLETED after the job.
 // A material change (price, scope, date) is a new Proposal that the customer must accept.
 import { isPreferredDateInRange, preferredTimeForClock, preferredTimeLabel } from "./preferred-time";
-import { Prisma } from "@prisma/client";
+import { Prisma, type RequestStatus } from "@prisma/client";
 import { prisma } from "../prisma";
 import {
   CATALOG_VERSION,
@@ -23,7 +23,7 @@ import { slotWindow } from "./slots";
 import { formatDateSq, formatTimeSq, tzDate, tzWeekday, zonedToUtc } from "./time";
 import { reserveCrews, releaseReservations, confirmReservations, SlotTakenError } from "./reservations";
 import { isCalendarConfigured, listManualBusy } from "./google-calendar";
-import { syncCalendar } from "./calendar-sync";
+import { calendarPending, syncCalendar } from "./calendar-sync";
 import { decryptToken, encryptToken, hashToken, newToken } from "./tokens";
 import { formatLek } from "../quote";
 
@@ -116,6 +116,8 @@ export interface SubmitInput {
   pagePath: string;
   utmSource?: string;
   utmCampaign?: string;
+  /** Development-only demo availability: saved, but the owner is never alerted about it. */
+  demo?: boolean;
 }
 
 export type SubmitResult =
@@ -229,6 +231,7 @@ export async function submitRequest(input: SubmitInput, now = new Date()): Promi
           utmSource: input.utmSource,
           utmCampaign: input.utmCampaign,
           calendarSync: decision.mode === "HELD" ? "PENDING" : "NOT_NEEDED",
+          notifyStatus: input.demo ? "skipped (demo)" : undefined,
           proposals: {
             create: { version: 1, kind: "submitted", createdBy: "klienti", snapshot: snapshot as unknown as Prisma.InputJsonValue },
           },
@@ -307,6 +310,33 @@ async function log(tx: Prisma.TransactionClient, requestId: string, actor: strin
   await tx.requestEvent.create({ data: { requestId, actor, action, detail: detail as Prisma.InputJsonValue } });
 }
 
+/**
+ * The first statement of every status change: locks the request row before its reservations are
+ * touched (one lock order, so no deadlocks) and applies only if the status is still the one the
+ * decision was based on. Otherwise a parallel cancel or approval would be overwritten. Two parallel
+ * changes that keep the same status are not caught here: an answer to an offer also goes through
+ * `answerProposal`. A hold expiry keeps the status too; it backs off by itself when the request
+ * has changed, and every step that needs the time calls `ensureReservation`.
+ */
+async function changeStatus(tx: Prisma.TransactionClient, r: { id: string; status: RequestStatus }, data: Prisma.ServiceRequestUpdateManyMutationInput) {
+  const { count } = await tx.serviceRequest.updateMany({ where: { id: r.id, status: r.status }, data });
+  if (!count) throw new WorkflowError("Kërkesa ndryshoi ndërkohë. Rifreskoni faqen dhe provoni përsëri.");
+}
+
+/** Record the answer to an offer, only while that offer is still the open one. */
+async function answerProposal(tx: Prisma.TransactionClient, proposalId: string, status: "ACCEPTED" | "REJECTED", by: string) {
+  const { count } = await tx.proposal.updateMany({ where: { id: proposalId, status: "PROPOSED" }, data: { status, respondedAt: new Date(), respondedBy: by } });
+  if (!count) throw new WorkflowError("Oferta ndryshoi ndërkohë. Rifreskoni faqen dhe provoni përsëri.");
+}
+
+/** After an approval is saved: neither step may turn it into an error for whoever approved. */
+async function afterConfirmed(requestId: string) {
+  await syncCalendar(requestId);
+  await ensureJobSheet(requestId).catch((e) =>
+    console.error(`[booking] job sheet not created for ${requestId}: ${e instanceof Error ? e.name : "unknown"}`),
+  );
+}
+
 /** Make sure the reservation for a proposal exists (re-reserve if it was released). */
 async function ensureReservation(tx: Prisma.TransactionClient, requestId: string, date: ProposalDate, status: "held" | "confirmed") {
   if (!date.startsAt || !date.endsAt) return;
@@ -318,7 +348,12 @@ async function ensureReservation(tx: Prisma.TransactionClient, requestId: string
   const holdEndsAt = new Date(jobEndsAt.getTime() + (s.bufferMinutes ?? 0) * 60000);
   const req = await tx.serviceRequest.findUniqueOrThrow({ where: { id: requestId } });
   if (s.crews && !holdBlocker(req.service as ServiceKey, s)) {
-    await reserveCrews(tx, { requestId, startsAt, holdEndsAt, jobEndsAt, crewsNeeded: req.plannedCrews ?? s.services[req.service as ServiceKey]!.crewsNeeded, crews: s.crews, status });
+    try {
+      await reserveCrews(tx, { requestId, startsAt, holdEndsAt, jobEndsAt, crewsNeeded: req.plannedCrews ?? s.services[req.service as ServiceKey]!.crewsNeeded, crews: s.crews, status });
+    } catch (error) {
+      if (error instanceof SlotTakenError) throw new WorkflowError("Ky orar u zu ndërkohë. Duhet caktuar një orar tjetër.");
+      throw error;
+    }
   } else {
     // Capacity not configured: an untracked row (crew NULL) only so the calendar shows the job.
     await tx.slotReservation.create({ data: { requestId, crew: null, startsAt, endsAt: holdEndsAt, jobEndsAt, status } });
@@ -332,14 +367,13 @@ export async function customerAccept(token: string, proposalId: string): Promise
   if (r.status !== "AWAITING_CUSTOMER" || p.id !== proposalId || p.status !== "PROPOSED" || p.kind !== "revised")
     throw new WorkflowError("Kjo ofertë nuk pret më përgjigje.");
   await prisma.$transaction(async (tx) => {
+    await changeStatus(tx, r, { status: "CONFIRMED", dateMode: "HELD", ...calendarPending });
     await ensureReservation(tx, r.id, snapshotOf(p).date, "confirmed");
     await confirmReservations(tx, r.id);
-    await tx.proposal.update({ where: { id: p.id }, data: { status: "ACCEPTED", respondedAt: new Date(), respondedBy: "klienti" } });
-    await tx.serviceRequest.update({ where: { id: r.id }, data: { status: "CONFIRMED", dateMode: "HELD" } });
+    await answerProposal(tx, p.id, "ACCEPTED", "klienti");
     await log(tx, r.id, "klienti", "accepted_proposal", { version: p.version });
   });
-  await ensureJobSheet(r.id);
-  await syncCalendar(r.id);
+  await afterConfirmed(r.id);
 }
 
 export async function customerDecline(token: string, proposalId: string, reason?: string): Promise<void> {
@@ -348,9 +382,9 @@ export async function customerDecline(token: string, proposalId: string, reason?
   const p = latestProposal(r);
   if (r.status !== "AWAITING_CUSTOMER" || p.id !== proposalId || p.status !== "PROPOSED") throw new WorkflowError("Kjo ofertë nuk pret më përgjigje.");
   await prisma.$transaction(async (tx) => {
-    await tx.proposal.update({ where: { id: p.id }, data: { status: "REJECTED", respondedAt: new Date(), respondedBy: "klienti" } });
+    await changeStatus(tx, r, { status: "DECLINED", ...calendarPending });
+    await answerProposal(tx, p.id, "REJECTED", "klienti");
     await releaseReservations(tx, r.id);
-    await tx.serviceRequest.update({ where: { id: r.id }, data: { status: "DECLINED" } });
     await log(tx, r.id, "klienti", "declined_proposal", { version: p.version, reason: reason?.slice(0, 500) });
   });
   await syncCalendar(r.id);
@@ -361,8 +395,8 @@ export async function customerCancel(token: string, reason?: string): Promise<vo
   if (!r) throw new WorkflowError("not-found");
   if (!["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER", "CONFIRMED"].includes(r.status)) throw new WorkflowError("Kjo kërkesë nuk mund të anulohet më.");
   await prisma.$transaction(async (tx) => {
+    await changeStatus(tx, r, { status: "CANCELLED", ...calendarPending });
     await releaseReservations(tx, r.id);
-    await tx.serviceRequest.update({ where: { id: r.id }, data: { status: "CANCELLED" } });
     await log(tx, r.id, "klienti", "cancelled", { reason: reason?.slice(0, 500) });
   });
   await syncCalendar(r.id);
@@ -373,8 +407,8 @@ export async function customerReply(token: string, message: string): Promise<voi
   if (!r) throw new WorkflowError("not-found");
   if (!OPEN_STATUSES.includes(r.status as (typeof OPEN_STATUSES)[number])) throw new WorkflowError("Kjo kërkesë është mbyllur.");
   await prisma.$transaction(async (tx) => {
+    if (r.status === "AWAITING_INFO") await changeStatus(tx, r, { status: "PENDING_REVIEW" });
     await log(tx, r.id, "klienti", "customer_message", { message: message.slice(0, 1500) });
-    if (r.status === "AWAITING_INFO") await tx.serviceRequest.update({ where: { id: r.id }, data: { status: "PENDING_REVIEW" } });
   });
 }
 
@@ -455,9 +489,10 @@ export async function approveOriginal(id: string, actor: string, opts: { time?: 
   const check = await recheckConflicts(id, date);
   if (check.conflict && !opts.override) throw new WorkflowError(`${check.message} Zgjidhni “Mirato gjithsesi” vetëm nëse e keni kontrolluar.`);
   await prisma.$transaction(async (tx) => {
+    await changeStatus(tx, r, { status: "CONFIRMED", dateMode: "HELD", ...calendarPending });
     await ensureReservation(tx, id, date, "confirmed");
     await confirmReservations(tx, id);
-    await tx.proposal.update({ where: { id: p.id }, data: { status: "ACCEPTED", respondedAt: new Date(), respondedBy: actor } });
+    await answerProposal(tx, p.id, "ACCEPTED", actor);
     if (date !== snap.date) {
       // The time was set on the customer's own date: recorded as an approved version (same price/scope).
       await tx.proposal.update({ where: { id: p.id }, data: { status: "SUPERSEDED" } });
@@ -474,11 +509,9 @@ export async function approveOriginal(id: string, actor: string, opts: { time?: 
         },
       });
     }
-    await tx.serviceRequest.update({ where: { id }, data: { status: "CONFIRMED", dateMode: "HELD" } });
     await log(tx, id, actor, "approved", { conflictChecked: check.checked, override: !!(check.conflict && opts.override) });
   });
-  await ensureJobSheet(id);
-  await syncCalendar(id);
+  await afterConfirmed(id);
 }
 
 export interface RevisionInput {
@@ -523,15 +556,14 @@ export async function sendRevision(id: string, actor: string, input: RevisionInp
   };
   const dateChanged = date.startsAt !== prev.date.startsAt;
   await prisma.$transaction(async (tx) => {
+    await changeStatus(tx, r, { status: "AWAITING_CUSTOMER", dateMode: date.startsAt ? "HELD" : r.dateMode, plannedMinutes: minutes, ...calendarPending });
     await tx.proposal.updateMany({ where: { requestId: id, status: "PROPOSED" }, data: { status: "SUPERSEDED" } });
     await tx.proposal.create({
       data: { requestId: id, version: latestProposal(r).version + 1, kind: "revised", createdBy: actor, snapshot: snapshot as unknown as Prisma.InputJsonValue },
     });
-    if (dateChanged) {
-      await releaseReservations(tx, id);
-      await ensureReservation(tx, id, date, "held");
-    }
-    await tx.serviceRequest.update({ where: { id }, data: { status: "AWAITING_CUSTOMER", dateMode: date.startsAt ? "HELD" : r.dateMode, plannedMinutes: minutes } });
+    if (dateChanged) await releaseReservations(tx, id);
+    // Also when the date is unchanged: its hold may have expired, and the offer says it is held.
+    if (date.startsAt) await ensureReservation(tx, id, date, "held");
     await log(tx, id, actor, "revised_proposal", { version: latestProposal(r).version + 1, dateChanged });
   });
   await syncCalendar(id);
@@ -541,7 +573,7 @@ export async function askForInfo(id: string, actor: string, message: string) {
   const r = await getOpen(id);
   if (!["PENDING_REVIEW", "AWAITING_INFO"].includes(r.status)) throw new WorkflowError("Kjo kërkesë nuk është në shqyrtim.");
   await prisma.$transaction(async (tx) => {
-    await tx.serviceRequest.update({ where: { id }, data: { status: "AWAITING_INFO" } });
+    await changeStatus(tx, r, { status: "AWAITING_INFO", ...calendarPending });
     await log(tx, id, actor, "asked_for_info", { message: message.slice(0, 1500) });
   });
   await syncCalendar(id);
@@ -552,8 +584,9 @@ export async function closeRequest(id: string, actor: string, to: "DECLINED" | "
   if (to === "COMPLETED" && r.status !== "CONFIRMED") throw new WorkflowError("Vetëm një pastrim i konfirmuar shënohet si i kryer.");
   if (to !== "COMPLETED" && ["DECLINED", "CANCELLED", "COMPLETED"].includes(r.status)) throw new WorkflowError("Kjo kërkesë është mbyllur.");
   await prisma.$transaction(async (tx) => {
+    // A finished job keeps its block as a record, and an old calendar warning no longer matters.
+    await changeStatus(tx, r, { status: to, ...(to === "COMPLETED" ? { calendarSync: "NOT_NEEDED", calendarSyncError: null } : calendarPending) });
     if (to !== "COMPLETED") await releaseReservations(tx, id);
-    await tx.serviceRequest.update({ where: { id }, data: { status: to } });
     await log(tx, id, actor, to.toLowerCase(), { reason: reason?.slice(0, 500) });
   });
   if (to !== "COMPLETED") await syncCalendar(id);

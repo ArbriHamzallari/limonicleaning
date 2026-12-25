@@ -16,7 +16,7 @@ by hand.
 | Live holds with database concurrency protection | **Works with test settings.** **Off in production** until the operating settings below exist (`BOOKING_SETTINGS`). Until then customers choose a preferred date, shown as "nuk mbahet". |
 | Google Calendar blocks, busy-time checks, retries, drift detection | **Works against a local fake of the Google API** (including token signing). **Not tested against real Google**: needs a service account and a calendar. |
 | Photo/video uploads | **Works with the local driver** (development). **Production needs a private S3-compatible bucket** (e.g. Cloudflare R2): not purchased, not configured. Without it, the photo step says uploads are off and offers WhatsApp or "vazhdo pa foto". |
-| Owner email / WhatsApp alerts for requests | Uses the existing Resend / WhatsApp Cloud API setup; delivery status stored apart from booking status. **Not tested with real delivery** (no keys locally). Customers get **no** automatic message. |
+| Owner email / WhatsApp alerts for requests | Uses the existing Resend / WhatsApp Cloud API setup; delivery status stored apart from booking status. One new-request alert per saved request: if it failed, was cut off or never started, the customer's retry or the daily job sends it (the daily job only while the request is still waiting for a first review). **Not tested with real delivery** (no keys locally). Customers get **no** automatic message. |
 | Daily maintenance (`/api/cron/kerkesa`, Vercel Cron 06:00 UTC) | **Works locally.** Needs `CRON_SECRET` in Vercel. |
 
 ## 2. States
@@ -94,8 +94,15 @@ placeholders, not Limoni's real settings):
   simultaneous requests for the last crew can't both succeed (tested), and the loser's request
   isn't saved at all ("Ky orar sapo u zu").
 - **Idempotency**: the browser sends one `clientRequestId` per form; a retry or double tap returns
-  the same request and link.
-- **Holds don't expire by themselves** unless `holdHours` is set (no promise is published).
+  the same request and link. The lookup runs before every other check, so a saved request is never
+  answered with "not sent" because its date passed or the prices changed in the meantime.
+- **Status changes are conditional**: each one applies only if the request still has the status the
+  decision was based on, and an answer to an offer only while that offer is still the open one. If a
+  cancellation, an approval and a new offer overlap, the first one wins and the other is told to
+  refresh. A hold expiry applies only to a request that has not changed since it was read; an offer
+  or an approval after an expiry holds the time again, or says that it was taken.
+- **Holds don't expire by themselves** unless `holdHours` is set (no promise is published). The hours
+  count from when the time was held or the newest offer was sent, whichever is later.
   Holds older than `staleHoldAlertHours` are highlighted in the inbox and listed in the daily
   digest email, so they can't sit unnoticed.
 - Services without a duration, or Google unavailable at submit: the date is saved as
@@ -125,7 +132,16 @@ Sync rules:
 - After every state change the event is created/updated/removed to match the database.
   Approval updates the **same** event; release/cancel/decline deletes it.
 - A failed Google call never undoes a database hold; the request shows "Kalendari: Dështoi" in
-  the inbox, the daily job retries (max 20 times), and the owner can press "Provo sërish".
+  the inbox, the daily job retries (max 20 times; without a limit while the calendar is not connected), and the owner can press "Provo sërish".
+- `syncCalendar` never throws. A database error before, during or after the Google call is
+  reported as "failed" and the saved request, its link and the owner alert are unaffected.
+- A sync saves its result only if the request has not changed since it was read; otherwise it runs
+  again from the current state, up to three times, then reports "failed" for the daily job.
+- A completed job keeps its calendar block as a record.
+- Every change that affects the event sets `calendarSync` to PENDING in the same transaction
+  (`calendarPending`), so the daily job retries even when the failure itself could not be recorded.
+  If an event was created but its id was not saved, a later release still deletes it, because the
+  id is derived from the request.
 - Busy time is read with `events.list` and our own events are excluded by their private property.
 - **Manual edits**: if our event is deleted or moved by hand in Google, the daily job flags the
   request "Ndryshuar me dorë" (DRIFT). The booking and the customer's offer are **not** changed.
@@ -176,14 +192,18 @@ Sync rules:
 
 - `npm test`: 78 unit tests (time zone/DST, catalogue, pricing, checklists, availability, upload
   rules, owner login) + the earlier site tests.
-- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 15 tests against a real local
+- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 60 tests against a real local
   Postgres and the fake Google API: hold + single private event without personal data; duplicate
   submit; **two simultaneous requests for the last crew (one wins)**; manual busy time blocks;
   **Google outage → preferred date, no hold**; calendar write failure → hold kept, FAILED, retried
   without duplicates; approve updates the same event; conflict re-check before approval
   (override recorded); revised proposal → customer acceptance, versions kept; decline/cancel
   release the slot; manual deletion → DRIFT, booking unchanged, restore; hold expiry only when
-  configured; preferred date for unconfigured services; no-photo submit + notification status;
+  configured; **database errors before, during and after the calendar call** (request kept, retried by
+  the daily job, no orphan block); **changes that overlap a sync, a drift check or a hold expiry**
+  (the newest state wins); **an offer replaced while the customer answers it** (the answer is
+  refused); an offer after an expired hold; one owner alert per saved request, resent after a
+  failure or an interruption, also when the saved offer can't be read; preferred date for unconfigured services; no-photo submit + notification status;
   uploads (real JPG accepted, fake rejected, other draft keys refused, customers can't open
   others' media).
 - Browser run (headless Chrome, 390 × 844, local dev server, fake Google, local media):

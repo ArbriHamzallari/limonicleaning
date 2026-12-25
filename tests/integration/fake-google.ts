@@ -23,6 +23,8 @@ export async function startFakeGoogle() {
   const events = new Map<string, FakeEvent>();
   const fail = { list: 0, write: 0, token: 0 };
   const calls: string[] = [];
+  /** Runs before a calendar call is answered, so a test can change the request mid-sync. */
+  const hook: { onCall: null | ((method: string) => Promise<unknown>) } = { onCall: null };
 
   const server: Server = createServer(async (req, res) => {
     const url = new URL(req.url!, "http://x");
@@ -47,6 +49,7 @@ export async function startFakeGoogle() {
     const m = url.pathname.match(/^\/calendars\/([^/]+)\/events(?:\/([^/]+))?$/);
     if (!m) return send(404);
     const id = m[2];
+    await hook.onCall?.(req.method!);
     const body = raw ? (JSON.parse(raw) as FakeEvent) : undefined;
 
     if (req.method === "GET" && !id) {
@@ -92,6 +95,7 @@ export async function startFakeGoogle() {
     events,
     fail,
     calls,
+    hook,
     /** A busy appointment typed into the calendar by hand. */
     addManual(start: Date, end: Date) {
       const id = `manual${events.size + 1}`;

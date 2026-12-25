@@ -324,12 +324,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
             <>
               <p className="mt-4 text-text-muted">Ndajeni vetëm me ekipin e këtij pastrimi. Nuk përmban foto ose video.</p>
               <CopyLink link={`${siteUrl}/flete-pune/${jobSheet}`} whatsappText={`Fleta e punës: ${siteUrl}/flete-pune/${jobSheet}`} />
-              <form action={rotateJobSheetAction} className="mt-3">
-                <Hidden id={r.id} />
-                <button className={ghost}>Lidhje e re (e vjetra nuk punon më)</button>
-              </form>
             </>
           )}
+          <form action={rotateJobSheetAction} className="mt-3">
+            <Hidden id={r.id} />
+            <button className={ghost}>{jobSheet ? "Lidhje e re (e vjetra nuk punon më)" : "Krijo lidhjen e fletës"}</button>
+          </form>
         </section>
       )}
 
