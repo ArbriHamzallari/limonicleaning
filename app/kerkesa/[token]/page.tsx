@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Section } from "@/components/Section";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { PhoneButton } from "@/components/PhoneButton";
 import { ProposalView } from "@/components/booking/ProposalView";
@@ -89,7 +88,7 @@ export default async function RequestStatusPage({
   }
 
   return (
-    <Section className="pt-8 sm:pt-12">
+    <section className="px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
       <div className="mx-auto max-w-3xl">
         {q.u && notices[q.u] && (
           <p role="status" className="mb-6 bg-bg-warm p-4 font-semibold">
@@ -247,6 +246,6 @@ export default async function RequestStatusPage({
           </details>
         )}
       </div>
-    </Section>
+    </section>
   );
 }

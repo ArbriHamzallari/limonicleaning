@@ -83,14 +83,6 @@ export function leadServiceLabel(value: string): string {
   return serviceIndex[value as ServiceSlug]?.navLabel ?? value;
 }
 
-export function isServiceSlug(value: string | null | undefined): value is ServiceSlug {
-  return !!value && (serviceSlugs as readonly string[]).includes(value);
-}
-
-export function isPageKey(value: string | null | undefined): value is PageKey {
-  return value === "biznese" || isServiceSlug(value);
-}
-
 /** Which page a route belongs to, so WhatsApp messages and form preselection follow the page. */
 export function pageKeyForPath(pathname: string): PageKey | undefined {
   if (pathname === businessPath) return "biznese";
@@ -156,14 +148,9 @@ export function formPreset(page?: PageKey): { service?: LeadService; propertyTyp
   }
 }
 
-/** The three groups on /sherbime, in order. Also the label above each service page's heading. */
+/** The three groups on /sherbime, in order. */
 export const serviceGroups: { title: string; slugs: ServiceSlug[] }[] = [
   { title: "Për shtëpinë", slugs: ["apartamente", "vila", "divane"] },
   { title: "Për biznesin", slugs: ["zyra", "airbnb", "hotele", "ambiente"] },
   { title: "Pastrime të veçanta", slugs: ["me-themel", "pas-ndertimit"] },
 ];
-
-export function pageGroupTitle(key: PageKey): string {
-  if (key === "biznese") return "Për biznesin";
-  return serviceGroups.find((g) => g.slugs.includes(key))?.title ?? "Shërbimet";
-}

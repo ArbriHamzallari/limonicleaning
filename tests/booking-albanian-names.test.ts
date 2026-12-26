@@ -7,7 +7,7 @@ import { monthLabelSq } from "@/lib/booking/calendar";
 // Chrome while Node prints Albanian. The names must not come from Intl at all.
 describe("Albanian date names without locale data", () => {
   it("does not ask Intl for Albanian names in client-side booking code", () => {
-    for (const file of ["lib/booking/time.ts", "lib/booking/calendar.ts", "components/booking/BookingSection.tsx", "components/booking/BookingWizard.tsx"]) {
+    for (const file of ["lib/booking/time.ts", "lib/booking/calendar.ts", "components/booking/BookingWizard.tsx"]) {
       expect(readFileSync(file, "utf8"), file).not.toMatch(/(DateTimeFormat|toLocale\w*String)\(\s*["'`]sq/);
     }
   });

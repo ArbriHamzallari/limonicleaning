@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
@@ -10,7 +10,6 @@ import { PhoneButton } from "./PhoneButton";
 import { InstallShortcut } from "./InstallShortcut";
 import { trackEvent } from "@/lib/analytics";
 import { mainNav, mobileMenuExtraLinks, offerCtaLabel, offerHrefFor } from "@/lib/nav";
-import { jumpToLeadForm } from "@/lib/jump-to-form";
 import { pageKeyForPath } from "@/lib/service-index";
 
 // The dialog sits outside the body's own safe-area padding, so the open menu adds it back.
@@ -49,11 +48,9 @@ export function Header() {
   const close = () => menu.current?.close();
   const href = offerHrefFor(service);
 
-  // The main button lands on the page's own form when there is one.
-  function onOffer(e: MouseEvent<HTMLAnchorElement>, placement: string) {
+  function onOffer(placement: string) {
     trackEvent("quote_cta_click", { service: service ?? "pergjithshem", placement });
     close();
-    if (jumpToLeadForm()) e.preventDefault();
   }
 
   return (
@@ -87,7 +84,7 @@ export function Header() {
           </PhoneButton>
           {/* Between 1024 and 1279px the number does not fit beside the links; the icon stays. */}
           <PhoneButton placement="header" variant="link" iconOnly className="xl:hidden!" />
-          <Button href={href} variant="secondary" className="whitespace-nowrap" onClick={(e) => onOffer(e, "header")}>
+          <Button href={href} variant="secondary" className="whitespace-nowrap" onClick={() => onOffer("header")}>
             {offerCtaLabel}
           </Button>
         </div>
@@ -143,7 +140,7 @@ export function Header() {
             </nav>
 
             <div className="mt-8 grid gap-3">
-              <Button href={href} variant="secondary" size="lg" onClick={(e) => onOffer(e, "mobile_menu")}>
+              <Button href={href} variant="secondary" size="lg" onClick={() => onOffer("mobile_menu")}>
                 {offerCtaLabel}
               </Button>
               <WhatsAppButton service={service} placement="mobile_menu" size="lg" />

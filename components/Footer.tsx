@@ -7,7 +7,7 @@ import { business, socialLinks } from "@/lib/business";
 import { serviceAreaLine } from "@/lib/content";
 import { footerServiceLinks, footerCompanyLinks, footerLegalLinks } from "@/lib/nav";
 
-const linkClasses = "inline-flex min-h-12 items-center py-1.5 leading-snug text-text-on-dark-muted hover:text-paper";
+const linkClasses = "inline-flex min-h-12 items-center py-1.5 leading-snug text-paper/85 hover:text-paper";
 const headingClasses = "text-lg font-bold";
 
 function LinkColumn({ title, links }: { title: string; links: readonly { label: string; href: string }[] }) {
@@ -39,7 +39,7 @@ export function Footer() {
           <div className="space-y-8">
             <div>
               <h2 className={headingClasses}>Ku punojmë</h2>
-              <p className="mt-2 max-w-[34ch] text-text-on-dark-muted">{serviceAreaLine}</p>
+              <p className="mt-2 max-w-[34ch] text-paper/85">{serviceAreaLine}</p>
               <a href={business.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={linkClasses}>
                 Na gjeni në Google Maps
               </a>
@@ -56,7 +56,7 @@ export function Footer() {
                   />
                 </li>
                 <li>
-                  <WhatsAppButton placement="footer" variant="link" className="font-normal! text-text-on-dark-muted! no-underline! hover:text-paper!">
+                  <WhatsAppButton placement="footer" variant="link" className="font-normal! text-paper/85! no-underline! hover:text-paper!">
                     WhatsApp
                   </WhatsAppButton>
                 </li>
@@ -83,7 +83,7 @@ export function Footer() {
           <Link href="/" className="inline-flex min-h-12 items-center justify-self-start" aria-label="Limoni Cleaning, kryefaqja">
             <Logo />
           </Link>
-          <p className="text-sm text-text-on-dark-muted sm:text-center">
+          <p className="text-sm text-paper/85 sm:text-center">
             © {year} {business.name}. Të gjitha të drejtat e rezervuara.
           </p>
           {socialLinks.length > 0 && (

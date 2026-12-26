@@ -14,26 +14,17 @@
   --control-inverse: var(--color-paper);
   --focus-ring: var(--color-ink);
 
-  /* Older token names, kept only for pages prompt 09 has not rebuilt yet. Do not use them in
-     new code; delete each one with its last caller. */
+  /* Older token names, still used by the internal screens (/admin, /flete-pune) and the
+     private request page (/kerkesa). Do not use them in new code; delete each one with its
+     last caller. */
   --color-primary: var(--color-ink);
-  --color-primary-hover: var(--color-ink);
-  --color-primary-soft: var(--color-ink);
-  --color-primary-deep: var(--color-ink);
-  --color-primary-mid: #3a3a3a;
-  --color-primary-light: #c9c9c9;
-  --color-primary-wash: #c9c9c9;
   --color-accent: var(--color-lemon);
   --color-bg: var(--color-paper);
   --color-bg-muted: #f4f4f4;
   --color-bg-warm: var(--color-paper);
-  --color-bg-warm-strong: var(--color-paper);
   --color-text: var(--color-ink);
   --color-text-muted: #4a4a4a;
-  --color-text-on-dark: var(--color-paper);
-  --color-text-on-dark-muted: #d9d9d9;
   --color-border: #c9c9c9;
-  --color-border-on-dark: #3a3a3a;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -78,23 +69,13 @@
   --color-line: var(--color-line);
 
   --color-primary: var(--color-primary);
-  --color-primary-hover: var(--color-primary-hover);
-  --color-primary-soft: var(--color-primary-soft);
-  --color-primary-deep: var(--color-primary-deep);
-  --color-primary-mid: var(--color-primary-mid);
-  --color-primary-light: var(--color-primary-light);
-  --color-primary-wash: var(--color-primary-wash);
   --color-accent: var(--color-accent);
   --color-bg: var(--color-bg);
   --color-bg-muted: var(--color-bg-muted);
   --color-bg-warm: var(--color-bg-warm);
-  --color-bg-warm-strong: var(--color-bg-warm-strong);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);
-  --color-text-on-dark: var(--color-text-on-dark);
-  --color-text-on-dark-muted: var(--color-text-on-dark-muted);
   --color-border: var(--color-border);
-  --color-border-on-dark: var(--color-border-on-dark);
 
   /* The Latin Extended file comes first: its unicode-range limits it to its own letters, and
      behind the Latin family it would lose them to that family's Arial fallback. */
@@ -127,15 +108,6 @@ body {
     outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
   }
-}
-
-/* Headings on pages not rebuilt yet (components/DisplayHeading.tsx). New ones use
-   components/SplitHeading.tsx. */
-.display {
-  font-family: var(--font-newsreader-ext), var(--font-newsreader), "Times New Roman", serif;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.025em;
 }
 
 ::selection {

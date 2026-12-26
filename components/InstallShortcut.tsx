@@ -151,7 +151,7 @@ export function InstallShortcut({
         {label}
       </button>
       {open && (
-        <div className="mt-1 text-base text-text-on-dark-muted">
+        <div className="mt-1 text-base text-paper/85">
           <p>{help}</p>
           <Instructions mode={mode!} />
         </div>

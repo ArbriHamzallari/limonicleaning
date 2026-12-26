@@ -42,9 +42,9 @@ export function FounderVideoPlayer({
 
   return (
     <figure className={className}>
-      <div className="relative aspect-video w-full overflow-hidden border border-border bg-text">
+      <div className="relative aspect-video w-full overflow-hidden border border-line bg-ink">
         {failed ? (
-          <div className="flex h-full items-center justify-center p-6 text-center text-text-on-dark">
+          <div className="flex h-full items-center justify-center p-6 text-center text-paper">
             <p>Videoja nuk u ngarkua. Teksti i plotë është më poshtë.</p>
           </div>
         ) : (
@@ -65,15 +65,15 @@ export function FounderVideoPlayer({
           </video>
         )}
       </div>
-      <figcaption className="mt-3 text-base text-text-muted">
+      <figcaption className="mt-3 text-base text-ink">
         {video.title}
         {video.durationSeconds ? ` (${formatDuration(video.durationSeconds)})` : ""}. Me titra në shqip.
       </figcaption>
       <details className="mt-2">
-        <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-primary">
+        <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-ink">
           Lexoni tekstin e videos
         </summary>
-        <div className="mt-2 space-y-3 text-text-muted">
+        <div className="mt-2 space-y-3 text-ink">
           {video.transcript.map((p) => (
             <p key={p}>{p}</p>
           ))}
