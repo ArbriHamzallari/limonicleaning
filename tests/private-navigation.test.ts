@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { isPrivatePath } from "@/lib/analytics";
 
 // Guards the analytics privacy invariant in lib/analytics.ts: public code never navigates into a
 // private route on the client (next/link, router.push/replace, redirect), because a document
@@ -34,5 +35,22 @@ describe("private routes", () => {
     expect(clientNav.test('<Link href="/admin/kerkesa">')).toBe(true);
     expect(clientNav.test("router.push(`/kerkesa/${t}`)")).toBe(true);
     expect(clientNav.test('<Link href="/kerko-oferte">')).toBe(false);
+  });
+
+  // tests/analytics.test.ts checks that this file does nothing on private paths. A second place that
+  // loads or calls Google or Meta would not have that protection.
+  it("are measured nowhere: only lib/analytics.ts talks to Google or Meta", () => {
+    const measuring = /googletagmanager|google-analytics|connect\.facebook\.net|facebook\.com\/tr|\b(gtag|fbq)\b\s*(\?\.)?\(/;
+    const code = (f: string) => readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "");
+    expect(ROOTS.flatMap(files).filter((f) => measuring.test(code(f)))).toEqual(["lib/analytics.ts"]);
+  });
+
+  it("are all known to the measurement code", () => {
+    for (const path of PRIVATE) {
+      expect(isPrivatePath(path)).toBe(true);
+      expect(isPrivatePath(`${path}/x`)).toBe(true);
+    }
+    expect(isPrivatePath("/kerko-oferte")).toBe(false);
+    expect(isPrivatePath("/oferta")).toBe(false);
   });
 });

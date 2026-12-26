@@ -10,6 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 import { offerCtaLabel, offerHrefFor } from "@/lib/nav";
 import { opensKeyboard } from "@/lib/opens-keyboard";
 import { popupOpenSelector, showsPhoneBar } from "@/lib/phone-bar";
+import { consentBarSelector } from "@/lib/popup-rules";
 
 /** The bar's two actions: the offer, with the page's service chosen, and WhatsApp. */
 export function PhoneBarActions({ service }: { service?: PageKey }) {
@@ -39,7 +40,7 @@ export function PhoneBarActions({ service }: { service?: PageKey }) {
 
 // Phones only. lib/phone-bar.ts decides when it shows; here the page is measured: a field with
 // focus (on-screen keyboard), a form ([data-lead-form]) or hero ([data-hero]) in view, and an open
-// pop-up. Body padding in the layout keeps the bar from covering content.
+// pop-up or the consent bar, which would lie on top of it. Body padding in the layout keeps the bar from covering content.
 export function MobileStickyCta() {
   const pathname = usePathname();
   const [typing, setTyping] = useState(false);
@@ -60,7 +61,7 @@ export function MobileStickyCta() {
       const covers = document.querySelectorAll("[data-lead-form], [data-hero]");
       covers.forEach((el) => observer.observe(el));
       if (covers.length === 0) setCovered(false);
-      setPopupOpen(document.querySelector(popupOpenSelector) !== null);
+      setPopupOpen(document.querySelector(`${popupOpenSelector}, ${consentBarSelector}`) !== null);
     };
     look();
     // Forms swap for their success message after sending, and a pop-up opens at any time.

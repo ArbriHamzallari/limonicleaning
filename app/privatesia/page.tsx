@@ -1,3 +1,4 @@
+import { MeasurementChoice } from "@/components/MeasurementChoice";
 import { gutter } from "@/components/PageParts";
 import { SplitHeading } from "@/components/SplitHeading";
 import { splitTitle } from "@/lib/split-title";
@@ -82,8 +83,9 @@ export default function PrivatesiaPage() {
           <h2 className="mt-10 text-2xl font-extrabold">Si i përdorim</h2>
           <p className="mt-3">
             Numrin e përdorim vetëm për t&apos;ju kontaktuar për këtë kërkesë, në telefon ose në
-            WhatsApp, dhe për të organizuar pastrimin nëse bini dakord. Nuk i shesim dhe nuk i ndajmë
-            të dhënat tuaja me palë të treta për qëllime marketingu.
+            WhatsApp, dhe për të organizuar pastrimin nëse bini dakord. Nuk i shesim të dhënat tuaja dhe
+            nuk ua japim emrin, numrin, email-in, përgjigjet ose fotot tuaja palëve të treta për qëllime
+            marketingu. Çfarë marrin Google dhe Meta, vetëm nëse e lejoni, shkruhet te “Cookies dhe matja”.
           </p>
 
           <h2 className="mt-10 text-2xl font-extrabold">Ku ruhen të dhënat</h2>
@@ -101,18 +103,32 @@ export default function PrivatesiaPage() {
             videot që na keni dhënë, duke na kontaktuar në {business.phoneDisplay} ose në WhatsApp.
           </p>
 
-          <h2 className="mt-10 text-2xl font-extrabold">Cookies</h2>
+          <h2 className="mt-10 text-2xl font-extrabold">Cookies dhe matja</h2>
           <p className="mt-3">
-            Kjo faqe nuk përdor cookies reklamimi dhe vetë nuk vendos cookies. Në shfletuesin tuaj ruan
-            vetëm tri gjëra, pa emër, telefon ose email: të dhënat e reklamës (UTM dhe fbclid) dhe
-            përgjigjet tuaja te faqja e ofertës, të dyja deri sa të mbyllni skedën, si dhe një shënim
+            Pa lejen tuaj kjo faqe nuk vendos cookies. Në shfletuesin tuaj ruan
+            vetëm katër gjëra, pa emër, telefon ose email: të dhënat e reklamës (UTM dhe fbclid) dhe
+            përgjigjet tuaja te faqja e ofertës bashkë me numrin e pyetjeve që keni kaluar, të dyja deri sa të mbyllni skedën, zgjedhjen tuaj për matjen (Pranoj ose Refuzoj), si dhe një shënim
             për dritaren e listës falas: nëse e keni parë, nëse zgjodhët “Jo tani” dhe kur, ose nëse
             na keni dërguar tashmë email-in ose një kërkesë. Ky shënim shërben që dritarja të mos
             hapet shumë shpesh. Pjesa që tregon se e keni parë dritaren fshihet kur mbyllni skedën; pjesët
-            për “Jo tani” dhe për email-in ose kërkesën mbeten derisa të fshini të dhënat e shfletuesit.
-            Nëse aktivizohet Google Analytics, ai përdor cookies për të matur vizitat; nuk i dërgojmë
-            emra, numra ose mesazhe.
+            për “Jo tani” dhe për email-in ose kërkesën, si dhe zgjedhja për matjen, mbeten derisa të fshini
+            të dhënat e shfletuesit.
           </p>
+          <p className="mt-3">
+            Kur matja është aktive, ju pyesim nëse e lejoni. Vetëm pasi shtypni “Pranoj” ngarkohen Google
+            Analytics dhe Meta Pixel. Ata vendosin cookies dhe marrin faqet publike që hapni, bashkë me të
+            dhënat e reklamës në lidhje, adresën IP, të dhëna për pajisjen dhe shfletuesin, dhe disa veprime:
+            për shembull, që hapët një shërbim, që nisët formularin dhe në cilën pyetje jeni, që dërguat një
+            kërkesë ose që kërkuat listën falas. Kur dërgoni një kërkesë, Meta merr njërin nga dy emra, sipas
+            asaj se kur dhe ku e doni pastrimin; vetë përgjigjet nuk i merr. Google dhe Meta i përdorin këto
+            të dhëna edhe sipas kushteve të tyre; Meta mund t&apos;i lidhë me llogarinë tuaj në Facebook ose Instagram.
+          </p>
+          <p className="mt-3">
+            Nuk u dërgojmë emrin, numrin, email-in, adresën, mesazhet, fotot ose përgjigjet tuaja, dhe matja
+            nuk punon te faqja private e kërkesës suaj. Nëse refuzoni, asgjë prej tyre nuk ngarkohet dhe faqja
+            punon njësoj.
+          </p>
+          <MeasurementChoice />
 
           <h2 className="mt-10 text-2xl font-extrabold">Kontakt</h2>
           <p className="mt-3">

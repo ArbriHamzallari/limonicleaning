@@ -96,6 +96,40 @@ body {
   line-height: 1.6;
 }
 
+/* The consent bar lies over the bottom of the page. The room it needs is added below the footer, in
+   the footer's black, so everything can be scrolled clear of it. */
+body:has([data-consent-bar]) {
+  padding-bottom: 0;
+  border-bottom: calc(11rem + env(safe-area-inset-bottom)) solid var(--color-ink);
+}
+html:has([data-consent-bar]) {
+  scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  body:has([data-consent-bar]) {
+    border-bottom-width: 6rem;
+  }
+  html:has([data-consent-bar]) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+/* On phones the bar would hide the homepage's main button, so the hero text stands higher while it is
+   on screen. `translate` moves it without moving the rest of the page. */
+@media (max-width: 819px) {
+  [data-hero-text] {
+    transition: translate 200ms ease-out;
+  }
+  html:has([data-consent-bar]) [data-hero-text] {
+    translate: 0 -9.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-text] {
+    transition: none;
+  }
+}
+
 /* In the base layer, so a component's own focus-visible utilities can override it. */
 @layer base {
   a:focus-visible,

@@ -40,7 +40,7 @@ export function Hero({ phone, desktop }: { phone: HeroMedia; desktop: HeroMedia 
         className={media}
       />
       <div className={shade} />
-      <div className="relative flex grow flex-col items-start justify-end gap-5 px-5 pt-20 pb-7 min-[820px]:items-center min-[820px]:justify-center min-[820px]:pb-20 min-[820px]:text-center">
+      <div data-hero-text className="relative flex grow flex-col items-start justify-end gap-5 px-5 pt-20 pb-7 min-[820px]:items-center min-[820px]:justify-center min-[820px]:pb-20 min-[820px]:text-center">
         <SplitHeading
           as="h1"
           light="Shtëpia juaj, e pastër"
