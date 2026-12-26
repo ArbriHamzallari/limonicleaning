@@ -76,6 +76,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <Link href="/admin/lista" className="inline-flex min-h-12 items-center px-4 font-semibold underline underline-offset-4">
           Lista me email
         </Link>
+        <Link href="/admin/burimet" className="inline-flex min-h-12 items-center px-4 font-semibold underline underline-offset-4">
+          Burimet
+        </Link>
       </nav>
       {sorted.length === 0 && <p className="mt-8 text-text-muted">Asnjë kërkesë këtu.</p>}
       <ul className="mt-6 grid gap-3">
