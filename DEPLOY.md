@@ -59,7 +59,8 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
    | `RESEND_API_KEY` | from resend.com (step 5) |
    | `EMAIL_FROM` | `Limoni Cleaning <kerkesa@limonicleaning.com>` (after step 5) |
    | `EMAIL_TO` | your Hostinger mailbox, e.g. `info@limonicleaning.com` |
-   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional, GA4 ID |
+   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional, GA4 ID, **Production only** (`docs/measurement.md`) |
+   | `NEXT_PUBLIC_META_PIXEL_ID` | optional, Meta Pixel ID, **Production only** |
    | `WHATSAPP_*`, `OWNER_WHATSAPP` | optional, see `.env.example` |
 
 3. Deploy. Test on the `*.vercel.app` address first: send yourself a request from

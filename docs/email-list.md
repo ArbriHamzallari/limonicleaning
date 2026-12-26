@@ -52,8 +52,8 @@ the Commissioner's 2025 instruction. This is not legal advice: a lawyer should r
   phone menu) or a full-screen video is open. Full screen in the iPhone's own video player is not visible
   to the page.
 - The yellow bar opens it at any time. The bar is not shown on the two offer forms and private pages.
-- `components/ConsentBar.tsx` is written but not mounted: Task 7 mounts it together with the consent it
-  controls. While an element with `data-consent-bar` is on the page the pop-up waits.
+- The pop-up waits while the consent bar (`components/ConsentBar.tsx`, `docs/measurement.md`) is on the
+  page: it looks for an element with `data-consent-bar`.
 
 ## 3. Sending
 

@@ -29,7 +29,8 @@ WhatsApp Cloud API (optional owner alerts) · Zod.
      `WHATSAPP_TEMPLATE_NEW_LEAD`: optional owner alert on WhatsApp (see comments in
      `.env.example` and `lib/notify.ts`).
    - `NEXT_PUBLIC_SITE_URL`: canonical URLs, sitemap, OG tags, JSON-LD.
-   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional. Unset means no analytics script at all.
+   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_META_PIXEL_ID`: optional. Each loads only after
+     "Pranoj" in the consent bar. Unset means no script at all (`docs/measurement.md`).
 
 4. **Run migrations**
 
