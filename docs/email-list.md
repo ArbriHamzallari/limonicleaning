@@ -35,6 +35,26 @@ the Commissioner's 2025 instruction. This is not legal advice: a lawyer should r
   (Resend contacts), `after.ts` (work after the response), `admin.ts` and `csv.ts` (owner panel).
 - `/admin/lista`: totals, sources and ads, CSV, delete a person.
 
+### The pop-up
+
+- `lib/popup-rules.ts`: `shouldOffer(state, now)`, the only place that decides whether the pop-up opens
+  by itself. The numbers (35 s, 25%, 50%, 15 s, 21 days) are there and in `tests/popup-rules.test.ts`.
+- `lib/popup-memory.ts`: what the browser remembers. `limoni.lista.pare` (this visit, sessionStorage),
+  `limoni.lista.jotani` (time of "Jo tani") and `limoni.lista.mbyllur` (signed up or sent a request), both
+  localStorage. Flags and one time only, never a name, phone or email. If storage can't be read and
+  written, the pop-up does not open by itself.
+- `components/ListPopup.tsx`: the yellow bar and the rules, on every page through `app/layout.tsx`.
+  `components/ListPopupDialog.tsx`: the `<dialog>`, loaded when the page is idle or the bar is pressed.
+- "Jo tani" and "Ma dërgoni në WhatsApp" keep it closed for 21 days. X, Escape and a click outside count
+  for this visit only. Sign-up (any form) and a saved request (`/oferta`, `/kerko-oferte`) close it for good.
+- Scroll is the distance moved by hand. A `#` link, Back and a restored position do not count
+  (`scrollMeter`), and neither does time in a background tab. It also waits while another dialog (the
+  phone menu) or a full-screen video is open. Full screen in the iPhone's own video player is not visible
+  to the page.
+- The yellow bar opens it at any time. The bar is not shown on the two offer forms and private pages.
+- `components/ConsentBar.tsx` is written but not mounted: Task 7 mounts it together with the consent it
+  controls. While an element with `data-consent-bar` is on the page the pop-up waits.
+
 ## 3. Sending
 
 - Email 1 goes out right after the sign-up, for the first 30 lists of a day (`LIST_INSTANT_LIMIT`, UTC
