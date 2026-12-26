@@ -13,7 +13,8 @@ const now = new Date("2026-12-26T15:00:00Z");
 const daysAgo = (n: number) => new Date(now.getTime() - n * 24 * 60 * 60 * 1000);
 
 describe.skipIf(!m)("results per ad", () => {
-  const { prisma, sources } = m!;
+  // Vitest still collects a skipped suite, so don't touch the modules when they weren't loaded.
+  const { prisma, sources } = m ?? ({} as NonNullable<typeof m>);
   let n = 0;
   const request = (over: object) =>
     prisma.serviceRequest.create({

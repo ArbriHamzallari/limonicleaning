@@ -37,7 +37,8 @@ const address = "Ana.Test@Example.com ";
 const REQUEST = { service: "me-themel", catalogVersion: "test", answers: {}, name: "Test", phone: "+355690000001", publicTokenEnc: "x" };
 
 describe.skipIf(!m)("email list with a real database", () => {
-  const { prisma, subs, send, contacts, tokens, admin, after, maint } = m!;
+  // Vitest still collects a skipped suite, so don't touch the modules when they weren't loaded.
+  const { prisma, subs, send, contacts, tokens, admin, after, maint } = m ?? ({} as NonNullable<typeof m>);
   const fast = { pauseMs: 0, retryMs: 0 };
   const row = () => prisma.subscriber.findUniqueOrThrow({ where: { email: "ana.test@example.com" } });
   const run = (now: Date) => send.sendDueListEmails(now, fast);
