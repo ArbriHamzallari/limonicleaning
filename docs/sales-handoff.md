@@ -51,7 +51,7 @@ Keep it short: most people want a price range, a date and to know who is coming.
 
 ### 1. First reply, size unknown
 
-> Përshëndetje! Jam Arbri nga Limoni Cleaning. Për apartamente dhe vila, pastrimi me themel nis nga 300 lekë të reja/m². Larja e divanëve, dyshekëve dhe tapeteve shtohet sipas kërkesës, me çmim të veçantë. Totalin e konfirmojmë në ofertën me shkrim. Është apartament apo vilë, sa m² është dhe në cilën zonë ndodhet?
+> Përshëndetje! Jemi ekipi i Limoni Cleaning. Për apartamente dhe vila, pastrimi me themel nis nga 300 lekë të reja/m². Larja e divanëve, dyshekëve dhe tapeteve shtohet sipas kërkesës, me çmim të veçantë. Totalin e konfirmojmë në ofertën me shkrim. Është apartament apo vilë, sa m² është dhe në cilën zonë ndodhet?
 
 ### 1b. It's a house or a villa
 
@@ -63,7 +63,7 @@ Keep it short: most people want a price range, a date and to know who is coming.
 
 ### 3. Website form arrived (first contact)
 
-> Përshëndetje [emri], ju shkruan Arbri nga Limoni Cleaning për kërkesën që na dërguat për [shërbimi]. [Nëse e pa: Në faqe patë një çmim fillestar prej [X] lekë të reja.] Që t'ju përgatisim planin dhe ofertën me shkrim, më tregoni vetëm: [pyetja që mungon, p.sh. sa banjo ka banesa?]
+> Përshëndetje [emri], ju shkruajmë nga Limoni Cleaning për kërkesën që na dërguat për [shërbimi]. [Nëse e pa: Në faqe patë një çmim fillestar prej [X] lekë të reja.] Që t'ju përgatisim planin dhe ofertën me shkrim, na tregoni vetëm: [pyetja që mungon, p.sh. sa banjo ka banesa?]
 
 ### 4. Purpose and date
 
