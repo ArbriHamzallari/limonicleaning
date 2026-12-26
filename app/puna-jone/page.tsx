@@ -1,14 +1,13 @@
 import { TextLink } from "@/components/TextLink";
-import { Section } from "@/components/Section";
 import { PageHero, HeroJumpLinks } from "@/components/PageHero";
-import { Eyebrow } from "@/components/Eyebrow";
+import { PageBand, PageBlock } from "@/components/PageParts";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
-import { PortfolioVideo, framedVideo } from "@/components/PortfolioVideo";
-import { BookingSection } from "@/components/booking/BookingSection";
-import { Photo } from "@/components/Photo";
+import { MediaColumns } from "@/components/ServicePage";
 import { BeforeAfterPair } from "@/components/home/BeforeAfterPair";
+import { Closing } from "@/components/home/Closing";
 import { JsonLd, breadcrumbJsonLd, videoJsonLd, pageMetadata } from "@/lib/seo";
-import { beforeAfter, naturalAspect } from "@/lib/photos";
+import { offerCtaLabel } from "@/lib/nav";
+import { beforeAfter } from "@/lib/photos";
 import { portfolioProjects } from "@/lib/portfolio";
 import { proofPairs } from "@/lib/proof";
 import { pageLink } from "@/lib/services";
@@ -24,9 +23,6 @@ export const metadata = pageMetadata({
     "Foto dhe video reale nga pastrimet e Limoni Cleaning në Tiranë: apartamente, pas ndërtimit, zyra dhe dhoma për mysafirë. Na lini numrin për ofertë.",
   path: "/puna-jone",
 });
-
-/** White frame around real photos and videos, as on the service pages. */
-const frame = "bg-bg p-2.5 ring-1 ring-border";
 
 const allVideos = portfolioProjects.flatMap((p) => p.videos);
 
@@ -50,7 +46,6 @@ export default function PunaJonePage() {
 
       <PageHero
         breadcrumbs={breadcrumbItems}
-        eyebrow="Puna jonë"
         title="Puna jonë: para dhe pas pastrimit"
         intro="Foto dhe video nga celulari i ekipit, gjatë pastrimeve në Tiranë."
       >
@@ -63,69 +58,47 @@ export default function PunaJonePage() {
         />
       </PageHero>
 
-      <Section id="para-pas" className="scroll-mt-6">
-        <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]">
-          Para dhe pas
-        </h2>
-        <div className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-2">
+      <PageBand tone="white" id="para-pas" title="Para dhe pas" titleId="para-pas-titulli">
+        <div className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-2">
           {proofPairs.map((pair) => (
-            <BeforeAfterPair key={pair.id} pair={pair} />
+            <BeforeAfterPair key={pair.id} pair={pair} layout="small" />
           ))}
         </div>
-      </Section>
+      </PageBand>
 
-      {portfolioProjects.map((project, i) => {
-        const muted = i % 2 === 0;
-        return (
-          <Section
-            key={project.id}
-            id={project.id}
-            tone={muted ? "muted" : "default"}
-            className="scroll-mt-6"
-          >
-            <div className="mb-10 max-w-3xl">
-              <Eyebrow className={muted ? "bg-bg!" : ""}>{pageLink(project.service).label}</Eyebrow>
-              <h2 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]">
-                {project.title}
-              </h2>
-              <p className="mt-4 text-xl text-text-muted">{project.text}</p>
-            </div>
-
-            {project.beforeAfter && (
-              <div className={`${frame} mb-8`}>
-                <BeforeAfterSlider {...beforeAfter} />
-              </div>
-            )}
-
-            {(project.photos.length > 0 || project.videos.length > 0) && (
-              <div className="-mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
-                {project.photos.map((photo) => (
-                  <div key={photo.src} className={frame}>
-                    <Photo
-                      src={photo.src}
-                      alt={photo.alt}
-                      caption={photo.caption}
-                      aspect={naturalAspect(photo)}
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    />
+      <PageBand tone="black" title="Foto dhe video nga punët" titleId="punet-titulli">
+        <div className="mt-12 grid gap-[clamp(56px,6vw,96px)]">
+          {portfolioProjects.map((project) => {
+            const service = pageLink(project.service);
+            return (
+              <PageBlock
+                key={project.id}
+                id={project.id}
+                title={project.title}
+                wide={
+                  <div className="grid gap-8">
+                    {project.beforeAfter && <BeforeAfterSlider {...beforeAfter} />}
+                    {(project.photos.length > 0 || project.videos.length > 0) && (
+                      <MediaColumns photos={project.photos} videos={project.videos} />
+                    )}
                   </div>
-                ))}
-                {project.videos.map((v) => (
-                  <div key={v.src} className={`${frame} ${framedVideo}`}>
-                    <PortfolioVideo src={v.src} poster={v.poster} caption={v.caption} label={v.label} />
-                  </div>
-                ))}
-              </div>
-            )}
+                }
+              >
+                <p className="max-w-[640px] text-xl text-pretty">{project.text}</p>
+                <TextLink href={service.href} className="mt-3">
+                  Më shumë për shërbimin: {service.label}
+                </TextLink>
+              </PageBlock>
+            );
+          })}
+        </div>
+      </PageBand>
 
-            <TextLink href={pageLink(project.service).href} className="mt-8 text-primary">
-              {`Më shumë për shërbimin: ${pageLink(project.service).label}`}
-            </TextLink>
-          </Section>
-        );
-      })}
-
-      <BookingSection intro="Ju pëlqen si punojmë? Zgjidhni shërbimin dhe datën që ju përshtatet, dhe ju kontaktojmë për ta konfirmuar bashkë." />
+      <Closing
+        text="Ju pëlqen si punojmë? Na tregoni për pronën tuaj dhe ju kontaktojmë së shpejti."
+        label={offerCtaLabel}
+        placement="puna_jone_closing"
+      />
     </>
   );
 }

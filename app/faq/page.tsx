@@ -1,11 +1,12 @@
-import { Section } from "@/components/Section";
+import { Closing } from "@/components/home/Closing";
 import { FaqItem } from "@/components/FaqItem";
 import { PageHero } from "@/components/PageHero";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { gutter } from "@/components/PageParts";
 import { PhoneButton } from "@/components/PhoneButton";
-import { BookingSection } from "@/components/booking/BookingSection";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { JsonLd, breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 import { faqEntries } from "@/lib/content";
+import { offerCtaLabel } from "@/lib/nav";
 
 const breadcrumbItems = [
   { name: "Kryefaqja", path: "/" },
@@ -24,28 +25,30 @@ export default function FaqPage() {
     <>
       <JsonLd data={faqJsonLd(faqEntries)} />
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
-
       <PageHero
         breadcrumbs={breadcrumbItems}
-        eyebrow="Pyetje"
         title="Pyetje të shpeshta"
-        intro="Nuk e gjeni përgjigjen? Na shkruani në WhatsApp ose na lini numrin."
+        intro="Nuk e gjeni përgjigjen? Na shkruani në WhatsApp ose na telefononi."
       >
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3">
           <WhatsAppButton placement="faq_hero" size="lg" />
           <PhoneButton placement="faq_hero" size="lg" />
         </div>
       </PageHero>
 
-      <Section tone="muted">
-        <div className="mx-auto max-w-3xl bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
-          {faqEntries.map((entry) => (
-            <FaqItem key={entry.question} question={entry.question} answer={entry.answer} />
+      <section aria-labelledby="faqja-titulli" className={`bg-paper ${gutter} py-[clamp(56px,6vw,88px)] text-ink`}>
+        <div className="mx-auto max-w-[1240px] border-t-2 border-ink">
+          {faqEntries.map((item, i) => (
+            <FaqItem key={item.question} {...item} large defaultOpen={i === 0} />
           ))}
         </div>
-      </Section>
+      </section>
 
-      <BookingSection intro="Keni një pyetje tjetër? Na shkruani në WhatsApp ose na telefononi. Ose zgjidhni shërbimin dhe datën, dhe ju kontaktojmë ne." />
+      <Closing
+        text="Keni një pyetje tjetër? Na shkruani në WhatsApp ose na telefononi. Ose na tregoni për pronën dhe ju kontaktojmë ne."
+        label={offerCtaLabel}
+        placement="faq_closing"
+      />
     </>
   );
 }

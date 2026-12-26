@@ -17,6 +17,8 @@ export const syncLabel: Record<string, string> = {
 };
 
 export const actionLabel: Record<string, string> = {
+  replaced_by_newer: "Klienti e dërgoi formularin përsëri, me ndryshime. Fotot kaluan te kërkesa e re",
+  replaces_older: "Version i ndryshuar i një kërkese të mëparshme nga i njëjti formular",
   submitted: "Kërkesa u dërgua",
   feasibility_confirmed: "Vendndodhja dhe shërbimi u konfirmuan",
   feasibility_unconfirmed: "Konfirmimi i vendndodhjes u hoq",

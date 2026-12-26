@@ -1,4 +1,6 @@
-import { Section } from "@/components/Section";
+import { gutter } from "@/components/PageParts";
+import { SplitHeading } from "@/components/SplitHeading";
+import { splitTitle } from "@/lib/split-title";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { business } from "@/lib/business";
@@ -16,23 +18,23 @@ export default function KushtetPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
-      <Section className="pt-6 sm:pt-10">
+      <section className={`bg-paper ${gutter} pt-6 pb-[clamp(72px,8vw,120px)] text-ink sm:pt-10`}>
         <div className="mx-auto max-w-3xl">
           <Breadcrumbs items={breadcrumbItems} />
         </div>
         <article className="mx-auto mt-6 max-w-3xl">
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">Kushtet e Shërbimit</h1>
-          <p className="mt-3 text-sm text-text-muted">Përditësuar së fundmi: dhjetor 2026.</p>
+          <SplitHeading as="h1" {...splitTitle("Kushtet e Shërbimit")} className="text-[clamp(42px,4.4vw,68px)]! wrap-break-word" />
+          <p className="mt-3 text-sm">Përditësuar së fundmi: dhjetor 2026.</p>
 
-          <h2 className="mt-10 text-2xl font-bold">Kërkesat për ofertë</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Kërkesat për ofertë</h2>
+          <p className="mt-3">
             Një kërkesë e dërguar nga faqja nuk është rezervim. Pasi e marrim, ju kontaktojmë në
             telefon ose në WhatsApp, pyesim për pronën dhe ju japim ofertën. Pastrimi caktohet vetëm
             kur bini dakord për ofertën, ditën dhe orën.
           </p>
 
-          <h2 className="mt-10 text-2xl font-bold">Kërkesa, data dhe konfirmimi</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Kërkesa, data dhe konfirmimi</h2>
+          <p className="mt-3">
             Çmimi dhe lista e punëve që shihni kur dërgoni kërkesën janë paraprake. Nëse faqja ju tregon
             se një orar është mbajtur, ai mbahet përkohësisht vetëm ndërsa e shqyrtojmë kërkesën; nuk është
             pastrim i konfirmuar. Nëse zgjidhni një datë të preferuar, ajo nuk mbahet. Kur pas shqyrtimit
@@ -41,9 +43,9 @@ export default function KushtetPage() {
             punët, çmimin dhe datën. Kërkesën mund ta anuloni nga lidhja juaj private ose duke na shkruar.
           </p>
 
-          <h2 className="mt-10 text-2xl font-bold">Oferta</h2>
-          <p className="mt-3 text-text-muted">
-            Për pastrimin me themel të apartamenteve dhe vilave, faqja tregon një çmim fillestar për metër katror
+          <h2 className="mt-10 text-2xl font-extrabold">Oferta</h2>
+          <p className="mt-3">
+            Për pastrimin me themel të apartamenteve, shtëpive dhe vilave, faqja tregon një çmim fillestar për metër katror
             në lekë të reja. Ai nuk është ofertë përfundimtare dhe nuk vlen për shërbime të tjera ose
             shërbime shtesë. Për të gjitha shërbimet, oferta varet nga
             madhësia dhe gjendja e pronës, lloji i pastrimit dhe punët që përfshihen, dhe totali
@@ -51,41 +53,41 @@ export default function KushtetPage() {
             transportit i sqarojmë paraprakisht.
           </p>
 
-          <h2 className="mt-10 text-2xl font-bold">Plani i pastrimit dhe oferta me shkrim</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Plani i pastrimit dhe oferta me shkrim</h2>
+          <p className="mt-3">
             Pas vlerësimit (me telefon, me foto nëse dëshironi, ose me vizitë kur duhet) ju dërgojmë
             pa pagesë planin e pastrimit dhe ofertën me shkrim. Marrja e ofertës nuk ju detyron të
             rezervoni pastrimin. Nëse një vizitë vlerësimi ka ndonjë kosto, jua themi përpara dhe vijmë
             vetëm pasi të bini dakord.
           </p>
 
-          <h2 id="garancia" className="mt-10 scroll-mt-6 text-2xl font-bold">
+          <h2 id="garancia" className="mt-10 scroll-mt-6 text-2xl font-extrabold">
             Garancia
           </h2>
           {guarantee.terms.map((term) => (
-            <p key={term} className="mt-3 text-text-muted">
+            <p key={term} className="mt-3">
               {term}
             </p>
           ))}
 
-          <h2 className="mt-10 text-2xl font-bold">Shtyrja dhe anulimi</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Shtyrja dhe anulimi</h2>
+          <p className="mt-3">
             Nëse duhet ta shtyni ose ta anuloni pastrimin, na njoftoni sa më shpejt në telefon ose
             në WhatsApp.
           </p>
 
-          <h2 className="mt-10 text-2xl font-bold">Përgjegjësia</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Përgjegjësia</h2>
+          <p className="mt-3">
             Ekipi ynë trajton çdo pronë me kujdes. Nëse keni ndonjë shqetësim për punën e kryer, na
             njoftoni në telefon ose në WhatsApp dhe e shqyrtojmë bashkë.
           </p>
 
-          <h2 className="mt-10 text-2xl font-bold">Kontakt</h2>
-          <p className="mt-3 text-text-muted">
+          <h2 className="mt-10 text-2xl font-extrabold">Kontakt</h2>
+          <p className="mt-3">
             Për çdo pyetje rreth këtyre kushteve, na kontaktoni në {business.phoneDisplay}.
           </p>
         </article>
-      </Section>
+      </section>
     </>
   );
 }

@@ -5,9 +5,9 @@
 import type { AnswerValue, Question } from "@/lib/booking/catalog";
 
 export const chip =
-  "inline-flex min-h-12 cursor-pointer items-center border-2 border-border bg-bg px-4 text-base font-medium text-text hover:border-ink has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  "inline-flex min-h-12 cursor-pointer items-center border-2 border-line bg-paper px-4 text-base font-medium text-ink hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
 export const input =
-  "mt-2 block min-h-12 w-full border-2 border-border bg-bg px-4 py-2 text-lg text-text focus:border-primary aria-[invalid=true]:border-red-700";
+  "mt-2 block min-h-12 w-full border-2 border-ink bg-paper px-4 py-2 text-lg text-ink focus:border-ink aria-[invalid=true]:border-red-700";
 export const label = "block text-lg font-semibold";
 export const primaryBtn =
   "inline-flex min-h-14 items-center justify-center bg-ink px-7 text-lg font-semibold text-paper transition-colors duration-150 hover:bg-lemon hover:text-ink disabled:opacity-50";
@@ -17,7 +17,7 @@ export function QuestionField({ q, value, onChange, error }: { q: Question; valu
   const id = `q-${q.id}`;
   const hintId = q.hint ? `${id}-hint` : undefined;
   const hint = q.hint && (
-    <p id={hintId} className="mt-1 text-base text-text-muted">
+    <p id={hintId} className="mt-1 text-base">
       {q.hint}
     </p>
   );

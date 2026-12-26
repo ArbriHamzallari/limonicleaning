@@ -95,7 +95,7 @@ export function BeforeAfterSlider({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (gesture.current = null)}
-        className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden border-border ${bleed ? "-mx-4 border-y sm:mx-0 sm:border" : "border"} ${aspect}`}
+        className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden border-line ${bleed ? "-mx-4 border-y sm:mx-0 sm:border" : "border"} ${aspect}`}
       >
         {/* After: full frame, base layer */}
         <Image
@@ -119,10 +119,10 @@ export function BeforeAfterSlider({
           />
         </div>
 
-        <span className="pointer-events-none absolute top-3 left-3 bg-text/80 px-3 py-1 text-sm font-semibold text-white">
+        <span className="pointer-events-none absolute top-3 left-3 bg-ink px-3 py-1 text-sm font-semibold text-white">
           Para
         </span>
-        <span className="pointer-events-none absolute top-3 right-3 bg-primary px-3 py-1 text-sm font-semibold text-white">
+        <span className="pointer-events-none absolute top-3 right-3 bg-ink px-3 py-1 text-sm font-semibold text-white">
           Pas
         </span>
 
@@ -140,7 +140,7 @@ export function BeforeAfterSlider({
             aria-valuenow={rounded}
             aria-orientation="horizontal"
             onKeyDown={onKeyDown}
-            className="pointer-events-auto absolute top-1/2 left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-white text-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="pointer-events-auto absolute top-1/2 left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-white text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7 4 12l4 5M16 7l4 5-4 5" />
@@ -148,9 +148,9 @@ export function BeforeAfterSlider({
           </div>
         </div>
       </div>
-      <p className="mt-3 text-sm text-(--fg-muted)">
+      <p className="mt-3 text-sm">
         {caption ? `${caption}. ` : ""}
-        <span className="font-semibold text-(--fg-muted)">Tërhiqni vijën për të krahasuar</span>
+        <span className="font-semibold">Tërhiqni vijën për të krahasuar</span>
       </p>
     </div>
   );

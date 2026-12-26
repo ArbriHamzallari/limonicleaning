@@ -1,14 +1,13 @@
-import type { ComponentType, ReactNode } from "react";
-import { Section } from "@/components/Section";
+import type { ReactNode } from "react";
+import { Closing } from "@/components/home/Closing";
 import { PageHero } from "@/components/PageHero";
-import { IconTile } from "@/components/IconTile";
-import { ChatIcon, MapPinIcon, PhoneIcon, UsersIcon } from "@/components/icons";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { gutter } from "@/components/PageParts";
 import { PhoneButton } from "@/components/PhoneButton";
-import { BookingSection } from "@/components/booking/BookingSection";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { business, socialLinks } from "@/lib/business";
 import { serviceAreaLine } from "@/lib/content";
+import { offerCtaLabel } from "@/lib/nav";
 
 const breadcrumbItems = [
   { name: "Kryefaqja", path: "/" },
@@ -22,30 +21,28 @@ export const metadata = pageMetadata({
   path: "/kontakt",
 });
 
-function ContactCard({ icon, title, children }: { icon: ComponentType<{ className?: string }>; title: string; children: ReactNode }) {
+const contactLink =
+  "inline-flex min-h-12 items-center text-xl font-bold underline decoration-2 underline-offset-4";
+
+function ContactItem({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex h-full flex-col border border-border bg-bg p-6">
-      <IconTile icon={icon} />
-      <h2 className="mt-5 text-lg font-semibold text-text-muted">{title}</h2>
-      <div className="mt-1">{children}</div>
+    <div className="border-t-2 border-ink pt-5">
+      <h2 className="text-2xl font-extrabold">{title}</h2>
+      <div className="mt-2">{children}</div>
     </div>
   );
 }
 
-const linkClass = "inline-flex min-h-12 items-center text-xl font-bold underline decoration-2 underline-offset-4";
-
-// Only confirmed details from lib/business.ts (email, social profiles); no hours or street address yet.
 export default function KontaktPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
       <PageHero
         breadcrumbs={breadcrumbItems}
-        eyebrow="Kontakt"
         title="Na kontaktoni"
-        intro="Na telefononi, na shkruani në WhatsApp, ose zgjidhni më poshtë shërbimin dhe datën që ju përshtatet."
+        intro="Na telefononi, na shkruani në WhatsApp, ose kërkoni ofertën tuaj të personalizuar dhe ju kontaktojmë ne."
       >
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3">
           <WhatsAppButton placement="kontakt" size="lg" />
           <PhoneButton placement="kontakt" size="lg">
             Telefononi
@@ -53,46 +50,45 @@ export default function KontaktPage() {
         </div>
       </PageHero>
 
-      <Section tone="muted">
-        <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
-          <ContactCard icon={PhoneIcon} title="Telefon dhe WhatsApp">
+      {/* Only confirmed details from lib/business.ts (email, social profiles); no hours or street address yet. */}
+      <div className={`bg-paper ${gutter} py-[clamp(56px,6vw,88px)] text-ink`}>
+        <div className="mx-auto grid max-w-[1240px] gap-x-20 gap-y-12 md:grid-cols-2">
+          <ContactItem title="Telefon dhe WhatsApp">
             <PhoneButton placement="kontakt_card" variant="link" showIcon={false} className="text-xl">
               {business.phoneDisplay}
             </PhoneButton>
-          </ContactCard>
-          <ContactCard icon={MapPinIcon} title="Zona">
-            <p className="text-xl font-bold">{serviceAreaLine}</p>
-            <p className="mt-1 text-lg text-text-muted">Baza jonë është në Komunën e Parisit.</p>
-            <a
-              href={business.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center font-semibold text-primary underline decoration-2 underline-offset-4"
-            >
+          </ContactItem>
+          <ContactItem title="Zona">
+            <p>{serviceAreaLine}</p>
+            <p className="mt-1">Baza jonë është në Komunën e Parisit.</p>
+            <a href={business.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={contactLink}>
               Na gjeni në Google Maps
             </a>
-          </ContactCard>
+          </ContactItem>
           {business.email && (
-            <ContactCard icon={ChatIcon} title="Email">
-              <a href={`mailto:${business.email}`} className={`${linkClass} [overflow-wrap:anywhere]`}>
+            <ContactItem title="Email">
+              <a href={`mailto:${business.email}`} className={`${contactLink} [overflow-wrap:anywhere]`}>
                 {business.email}
               </a>
-            </ContactCard>
+            </ContactItem>
           )}
           {socialLinks.length > 0 && (
-            <ContactCard icon={UsersIcon} title="Rrjetet sociale">
-              <div className="flex flex-wrap gap-x-6">
-                {socialLinks.map((link) => (
-                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                    {link.label}
-                  </a>
+            <ContactItem title="Rrjetet sociale">
+              <ul className="flex flex-wrap gap-x-7">
+                {socialLinks.map(({ href, label }) => (
+                  <li key={href}>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className={contactLink}>
+                      {label}
+                    </a>
+                  </li>
                 ))}
-              </div>
-            </ContactCard>
+              </ul>
+            </ContactItem>
           )}
         </div>
-      </Section>
-      <BookingSection />
+      </div>
+
+      <Closing label={offerCtaLabel} text="Na tregoni për pronën tuaj dhe ju kontaktojmë së shpejti." placement="kontakt_closing" />
     </>
   );
 }

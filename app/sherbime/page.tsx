@@ -1,24 +1,14 @@
-import type { ComponentType } from "react";
-import { Section } from "@/components/Section";
+import Image from "next/image";
+import Link from "next/link";
+import { Closing } from "@/components/home/Closing";
 import { PageHero, HeroJumpLinks } from "@/components/PageHero";
-import { Eyebrow } from "@/components/Eyebrow";
-import { IconTile } from "@/components/IconTile";
-import { FeatureCard } from "@/components/FeatureCard";
-import {
-  BedIcon,
-  BucketIcon,
-  BuildingIcon,
-  HammerIcon,
-  HomeIcon,
-  KeyIcon,
-  SofaIcon,
-  UsersIcon,
-} from "@/components/icons";
-import { BookingSection } from "@/components/booking/BookingSection";
+import { PageBand, PageBlock } from "@/components/PageParts";
 import { TextLink } from "@/components/TextLink";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { offerCtaLabel } from "@/lib/nav";
 import { cardImage, getService, type ServiceSlug } from "@/lib/services";
 import { businessPath, serviceGroups, serviceIndex } from "@/lib/service-index";
+import { proofPairs } from "@/lib/proof";
 import { DEEP_CLEAN_RATE_LEK } from "@/lib/quote";
 
 const breadcrumbItems = [
@@ -36,20 +26,6 @@ export const metadata = pageMetadata({
 const groups = serviceGroups.map((g) =>
   g.title === "Për biznesin" ? { ...g, link: { href: businessPath, label: "Pastrimi për biznese" } } : g,
 ) as { title: string; slugs: ServiceSlug[]; link?: { href: string; label: string } }[];
-
-const h2 = "mt-5 text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]";
-
-const serviceIcon: Record<ServiceSlug, ComponentType<{ className?: string }>> = {
-  apartamente: HomeIcon,
-  vila: HomeIcon,
-  divane: SofaIcon,
-  zyra: BuildingIcon,
-  airbnb: KeyIcon,
-  hotele: BedIcon,
-  ambiente: UsersIcon,
-  "me-themel": BucketIcon,
-  "pas-ndertimit": HammerIcon,
-};
 
 // The visitor's situation in their own words, and the service it points to.
 const situations: { text: string; slug: ServiceSlug }[] = [
@@ -75,9 +51,14 @@ const comparison: { label: string; regular: string; deep: string }[] = [
   {
     label: "Çmimi",
     regular: "Pas vlerësimit",
-    deep: `Apartamente dhe vila: nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², çmim fillestar`,
+    deep: `Apartamente, shtëpi dhe vila: nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m², çmim fillestar`,
   },
 ];
+
+const types = [
+  { key: "regular", title: "Pastrim i rregullt" },
+  { key: "deep", title: "Pastrim me themel" },
+] as const;
 
 export default function SherbimePage() {
   return (
@@ -85,7 +66,6 @@ export default function SherbimePage() {
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
       <PageHero
         breadcrumbs={breadcrumbItems}
-        eyebrow="Shërbimet"
         title="Shërbime pastrimi në Tiranë"
         intro="Shtëpi, zyra, pallate, vila dhe hotele. Zgjidhni shërbimin që ju nevojitet."
       >
@@ -95,127 +75,123 @@ export default function SherbimePage() {
         />
       </PageHero>
 
-      <Section tone="muted" id="cili-ju-duhet">
-        <div className="text-center">
-          <Eyebrow className="bg-bg!">Si të zgjidhni</Eyebrow>
-          <h2 className={h2}>Cili pastrim ju duhet?</h2>
-        </div>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <PageBand tone="white" id="cili-ju-duhet" title="Cili pastrim ju duhet?" titleId="cili-titulli">
+        <ul className="mt-10 border-t-2 border-ink">
           {situations.map((item) => (
-            <li key={item.text}>
-              <a
+            <li key={item.slug} className="border-b border-line">
+              <Link
                 href={serviceIndex[item.slug].path}
-                className="group flex h-full flex-col border border-border bg-bg p-6 transition-colors duration-150 hover:border-ink"
+                className="group grid min-h-12 gap-x-10 gap-y-1 py-5 min-[820px]:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] min-[820px]:items-baseline"
               >
-                <IconTile icon={serviceIcon[item.slug]} />
-                <span className="mt-5 flex-1 text-lg">{item.text}</span>
-                <span className="mt-4 font-semibold text-primary underline decoration-2 underline-offset-4">
+                <span className="text-xl text-pretty">{item.text}</span>
+                <span className="text-xl font-extrabold underline decoration-1 underline-offset-[6px] group-hover:decoration-2">
                   {serviceIndex[item.slug].navLabel}
                 </span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
-      </Section>
+      </PageBand>
 
-      <Section id="rregullt-apo-me-themel">
-        <div className="text-center">
-          <Eyebrow>Krahasim</Eyebrow>
-          <h2 className={h2}>Pastrim i rregullt apo me themel?</h2>
-        </div>
+      <PageBand
+        tone="black"
+        id="rregullt-apo-me-themel"
+        title="Pastrim i rregullt apo me themel?"
+        titleId="rregullt-titulli"
+      >
         {/* Phones: one card per type, so neither column hides behind a sideways scroll. */}
-        <div className="mt-10 grid gap-4 md:hidden">
-          {(
-            [
-              { title: "Pastrim i rregullt", key: "regular", tone: "bg-bg-muted" },
-              { title: "Pastrim me themel", key: "deep", tone: "bg-bg-warm ring-1 ring-line" },
-            ] as const
-          ).map((col) => (
-            <div key={col.key} className={`p-6 ${col.tone}`}>
-              <h3 className="text-xl font-bold">{col.title}</h3>
-              <dl className="mt-2 divide-y divide-border">
+        <div className="mt-10 grid gap-12 md:hidden">
+          {types.map((type) => (
+            <div key={type.key} className="border-t-2 border-current pt-5">
+              <h3 className="text-2xl leading-tight font-extrabold">{type.title}</h3>
+              <dl className="mt-2">
                 {comparison.map((row) => (
-                  <div key={row.label} className="py-3">
-                    <dt className="font-semibold">{row.label}</dt>
-                    <dd className="mt-1 text-text-muted">{row[col.key]}</dd>
+                  <div key={row.label} className="border-b border-line py-4">
+                    <dt className="font-extrabold">{row.label}</dt>
+                    <dd className="mt-1">{row[type.key]}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           ))}
         </div>
-        <div className="mx-auto mt-10 hidden max-w-4xl overflow-hidden border border-border md:block">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-primary-deep text-white">
-                <td className="px-6 py-4" />
-                <th scope="col" className="px-6 py-4 text-lg font-bold">
-                  Pastrim i rregullt
+        <table className="mt-12 hidden w-full border-collapse text-left align-top md:table">
+          <thead>
+            <tr className="border-b-2 border-current">
+              <td className="w-1/5" />
+              {types.map((type) => (
+                <th key={type.key} scope="col" className="w-2/5 py-5 pr-8 text-2xl font-extrabold">
+                  {type.title}
                 </th>
-                <th scope="col" className="px-6 py-4 text-lg font-bold">
-                  Pastrim me themel
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map((row) => (
-                <tr key={row.label} className="border-t border-border align-top">
-                  <th scope="row" className="bg-bg-muted px-6 py-4 font-semibold">
-                    {row.label}
-                  </th>
-                  <td className="px-6 py-4 text-text-muted">{row.regular}</td>
-                  <td className="bg-bg-warm/60 px-6 py-4 text-text-muted">{row.deep}</td>
-                </tr>
               ))}
-            </tbody>
-          </table>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.map((row) => (
+              <tr key={row.label} className="border-b border-line align-top">
+                <th scope="row" className="py-5 pr-8 font-extrabold">
+                  {row.label}
+                </th>
+                <td className="py-5 pr-8">{row.regular}</td>
+                <td className="py-5 pr-8">{row.deep}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-8 flex flex-wrap gap-x-8">
+          <TextLink href={serviceIndex.apartamente.path}>Pastrim i rregullt</TextLink>
+          <TextLink href={serviceIndex["me-themel"].path}>Pastrim me themel</TextLink>
         </div>
-        <p className="mt-6 flex flex-wrap justify-center gap-x-6">
-          <TextLink href={serviceIndex.apartamente.path} className="text-primary">
-            Pastrim i rregullt
-          </TextLink>
-          <TextLink href={serviceIndex["me-themel"].path} className="text-primary">
-            Pastrim me themel
-          </TextLink>
-        </p>
-      </Section>
+      </PageBand>
 
-      {groups.map((group, i) => (
-        <Section
-          key={group.title}
-          id={`grupi-${i + 1}`}
-          tone={i % 2 === 0 ? "muted" : "default"}
-          className="scroll-mt-6"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <h2 className={`${h2} mt-0!`}>{group.title}</h2>
-            {group.link && (
-              <TextLink href={group.link.href} className="text-primary">
-                {group.link.label}
-              </TextLink>
-            )}
-          </div>
-          <ul className={`mt-10 grid gap-5 sm:grid-cols-2 ${group.slugs.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-            {group.slugs.map(getService).map((s) => {
-              const img = cardImage(s);
-              return (
-                <li key={s.slug}>
-                  <FeatureCard
-                    href={s.path}
-                    title={s.navLabel}
-                    text={s.summary}
-                    src={img?.src}
-                    alt={img?.alt}
-                    icon={serviceIcon[s.slug]}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
-      ))}
+      <PageBand tone="white" title="Të gjitha shërbimet" titleId="sherbimet-titulli">
+        <div className="mt-12 grid gap-[clamp(56px,6vw,96px)]">
+          {groups.map((group, i) => (
+            <PageBlock
+              key={group.title}
+              id={`grupi-${i + 1}`}
+              title={group.title}
+              wide={
+                <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.slugs.map(getService).map((service) => {
+                    // The office has no single photo of its own, only the before and after pair.
+                    const image = cardImage(service) ?? proofPairs.find((pair) => pair.service === service.slug)?.after;
+                    return (
+                      <li key={service.path}>
+                        <Link href={service.path} className="group flex h-full flex-col">
+                          {image && (
+                            <span className="relative mb-5 block aspect-4/3">
+                              <Image
+                                src={image.src}
+                                alt={image.alt}
+                                fill
+                                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                                className="object-cover"
+                              />
+                            </span>
+                          )}
+                          <h4 className="text-2xl leading-tight font-extrabold underline decoration-1 underline-offset-[6px] group-hover:decoration-2">
+                            {service.navLabel}
+                          </h4>
+                          <p className="mt-2 text-pretty">{service.summary}</p>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              }
+            >
+              {group.link && <TextLink href={group.link.href}>{group.link.label}</TextLink>}
+            </PageBlock>
+          ))}
+        </div>
+      </PageBand>
 
-      <BookingSection intro={'Nuk e dini cili ju duhet? Zgjidhni "Tjetër" dhe na tregoni për pronën; ju sugjerojmë ne.'} />
+      <Closing
+        text="Nuk e dini cili ju duhet? Na tregoni për pronën dhe ju sugjerojmë ne."
+        label={offerCtaLabel}
+        placement="sherbime_closing"
+      />
     </>
   );
 }

@@ -240,11 +240,32 @@ export async function submitRequest(input: SubmitInput, now = new Date()): Promi
       });
       if (input.mediaIds.length) {
         if (!draftKeyHash) throw new MediaClaimError();
+        // The same open form may send an edited version after the answer to the first one was lost:
+        // its photos move to the newer request, as long as the older one still waits for a decision.
+        // Both histories say so, because the owner sees two requests from the same person.
+        const older = await tx.requestMedia.findMany({
+          where: { id: { in: input.mediaIds }, draftKeyHash, requestId: { not: null } },
+          select: { requestId: true },
+          distinct: ["requestId"],
+        });
         const claimed = await tx.requestMedia.updateMany({
-          where: { id: { in: input.mediaIds }, draftKeyHash, requestId: null, status: "ready" },
+          where: {
+            id: { in: input.mediaIds },
+            draftKeyHash,
+            status: "ready",
+            OR: [{ requestId: null }, { request: { status: "PENDING_REVIEW" } }],
+          },
           data: { requestId: req.id },
         });
         if (claimed.count !== input.mediaIds.length) throw new MediaClaimError();
+        if (older.length) {
+          await tx.requestEvent.createMany({
+            data: [
+              ...older.map((m) => ({ requestId: m.requestId!, actor: "sistemi", action: "replaced_by_newer" })),
+              { requestId: req.id, actor: "sistemi", action: "replaces_older" },
+            ],
+          });
+        }
       }
       if (decision.mode === "HELD") {
         await reserveCrews(tx, {

@@ -874,4 +874,31 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     const steal = await req.submitRequest(base({ slot: undefined, draftKey: stranger.draftKey, mediaIds: [c.id] }));
     expect(steal).toMatchObject({ ok: false, code: "media" });
   });
+
+  it("an edited form sent again after a lost answer keeps its photos, and nobody else can take them", async () => {
+    const { hashToken } = await import("@/lib/booking/tokens");
+    const draftKey = "k".repeat(43);
+    const photo = await prisma.requestMedia.create({
+      data: { draftKeyHash: hashToken(draftKey), storageKey: "test/moved.jpg", originalName: "moved.jpg", contentType: "image/jpeg", sizeBytes: 10, kind: "photo", status: "ready" },
+    });
+    const send = (clientRequestId: string, over = {}) => req.submitRequest(base({ slot: undefined, draftKey, mediaIds: [photo.id], clientRequestId, ...over }));
+    const owner = async () => (await prisma.requestMedia.findUniqueOrThrow({ where: { id: photo.id } })).requestId;
+
+    const first = await send("lost-answer-0001");
+    const edited = await send("lost-answer-0002", { note: "Kati i tretë" });
+    if (!first.ok || !edited.ok) throw new Error("both versions must be saved");
+    expect(edited.requestId).not.toBe(first.requestId);
+    expect(await owner()).toBe(edited.requestId);
+    const actions = async (requestId: string) => (await prisma.requestEvent.findMany({ where: { requestId } })).map((e) => e.action);
+    expect(await actions(first.requestId)).toContain("replaced_by_newer");
+    expect(await actions(edited.requestId)).toContain("replaces_older");
+
+    expect(await send("lost-answer-0003", { draftKey: "s".repeat(43) })).toMatchObject({ ok: false, code: "media" });
+    expect(await owner()).toBe(edited.requestId);
+
+    // Once the owner has acted on a request, its photos stay with it.
+    await prisma.serviceRequest.update({ where: { id: edited.requestId }, data: { status: "CONFIRMED" } });
+    expect(await send("lost-answer-0004")).toMatchObject({ ok: false, code: "media" });
+    expect(await owner()).toBe(edited.requestId);
+  });
 });
