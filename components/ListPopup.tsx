@@ -6,7 +6,7 @@ import { TopBar } from "@/components/TopBar";
 import type { ListPopupDialog } from "@/components/ListPopupDialog";
 import { popupMemory, rememberSeen } from "@/lib/popup-memory";
 import { popupOpenSelector } from "@/lib/phone-bar";
-import { consentBarSelector, scrollMeter, shouldOffer, showsTopBar } from "@/lib/popup-rules";
+import { consentBarSelector, listFormBusySelector, scrollMeter, shouldOffer, showsTopBar } from "@/lib/popup-rules";
 
 const load = () => import("@/components/ListPopupDialog").then((module) => module.ListPopupDialog);
 
@@ -70,7 +70,9 @@ export function ListPopup() {
         arrivedAt,
         scrolled: meter.share(),
         leftThroughTop,
-        typing: document.activeElement?.matches("input, select, textarea, [contenteditable]") ?? false,
+        typing:
+          (document.activeElement?.matches("input, select, textarea, [contenteditable]") ?? false) ||
+          document.querySelector(listFormBusySelector) !== null,
         consentOpen: document.querySelector(consentBarSelector) !== null,
         dialogOpen: document.querySelector(popupOpenSelector) !== null || Boolean(document.fullscreenElement),
       };
