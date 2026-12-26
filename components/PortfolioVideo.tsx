@@ -23,11 +23,11 @@ export function PortfolioVideo({ src, poster, caption, label, className = "" }: 
         poster={optimizedPoster}
         playsInline
         aria-label={label ?? caption}
-        className="aspect-[9/16] w-full border border-border bg-text object-cover"
+        className="aspect-[9/16] w-full bg-ink object-cover"
       >
         <source src={src} type="video/mp4" />
       </video>
-      <figcaption className="mt-3 text-sm text-(--fg-muted)">{caption}</figcaption>
+      <figcaption className="mt-3 text-sm">{caption}</figcaption>
     </figure>
   );
 }

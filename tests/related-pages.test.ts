@@ -48,7 +48,7 @@ describe("/per-biznese", () => {
   });
 
   it("says where the reviews come from, with a link to the listing", () => {
-    const section = html(PerBiznesePage).split("Çfarë thonë klientët tanë")[1].split("</section>")[0];
+    const section = html(PerBiznesePage).split('id="klientet-titulli"')[1].split("</section>")[0];
     expect(section.replace(/<[^>]+>/g, "")).toContain(escaped(googleRatingText(googleRating)));
     expect(section).toContain(`href="${googleRatingUrl}"`);
   });

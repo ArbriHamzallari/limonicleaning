@@ -55,7 +55,7 @@ export const priceFactors = [
 
 const faqPrice: FaqEntry = {
   question: "Sa kushton pastrimi?",
-  answer: `Pastrimi me themel për apartamente dhe vila nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Për shërbimet e tjera, çmimi varet nga madhësia, gjendja, lloji i pastrimit dhe shpeshtësia. Na dërgoni një video, sipërfaqen në m² dhe detajet në WhatsApp, dhe ju dërgojmë ofertën falas.`,
+  answer: `Pastrimi me themel për apartamente, shtëpi dhe vila nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Për shërbimet e tjera, çmimi varet nga madhësia, gjendja, lloji i pastrimit dhe shpeshtësia. Na dërgoni një video, sipërfaqen në m² dhe detajet në WhatsApp, dhe ju dërgojmë ofertën falas.`,
 };
 
 const unitsQuestion = "Çmimet janë në lekë të reja apo të vjetra?";
@@ -138,7 +138,7 @@ export const deepCleanFaq: FaqEntry[] = [
   {
     question: "Cili është ndryshimi nga pastrimi pas ndërtimit?",
     answer:
-      `Çmimi fillestar vlen për apartamente dhe vila ku jetohet ose që janë bosh. Pas punimeve ka pluhur, mbetje ngjitësi ose boje që kërkojnë më shumë kohë, prandaj ai pastrim vlerësohet veçmas dhe nuk llogaritet automatikisht me ${DEEP_CLEAN_RATE_LEK} lekë të reja/m².`,
+      `Çmimi fillestar vlen për apartamente, shtëpi dhe vila ku jetohet ose që janë bosh. Pas punimeve ka pluhur, mbetje ngjitësi ose boje që kërkojnë më shumë kohë, prandaj ai pastrim vlerësohet veçmas dhe nuk llogaritet automatikisht me ${DEEP_CLEAN_RATE_LEK} lekë të reja/m².`,
   },
   {
     question: "A vlen ky çmim edhe për shtëpi dhe vila?",

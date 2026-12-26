@@ -1,22 +1,20 @@
-import { publishableReviews, type Review } from "@/lib/reviews";
+import { PageBand } from "./PageParts";
 import { GoogleRating } from "./home/GoogleRating";
 import { ReviewQuote } from "./home/ReviewQuote";
-import { Section } from "./Section";
+import { publishableReviews, type Review } from "@/lib/reviews";
 
-/** Reviews from business clients, for /per-biznese. Renders nothing, heading included, without any. */
-export function BusinessReviews({ reviews, headingClass }: { reviews: Review[]; headingClass?: string }) {
+/** Reviews written by businesses, on /per-biznese. Renders nothing without an approved review. */
+export function BusinessReviews({ reviews }: { reviews: Review[] }) {
   const shown = publishableReviews(reviews);
   if (shown.length === 0) return null;
-
   return (
-    <Section>
-      <h2 className={headingClass}>Çfarë thonë klientët tanë</h2>
-      <GoogleRating className="mt-4" />
-      <div className="mt-8 grid gap-10 md:grid-cols-2">
+    <PageBand title="Çfarë thonë klientët tanë" titleId="klientet-titulli">
+      <GoogleRating className="mt-6" />
+      <div className="mt-9 grid items-start gap-x-20 gap-y-10 min-[960px]:grid-cols-2">
         {shown.map((review) => (
           <ReviewQuote key={review.author} review={review} />
         ))}
       </div>
-    </Section>
+    </PageBand>
   );
 }

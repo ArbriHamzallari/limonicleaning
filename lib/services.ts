@@ -19,7 +19,7 @@ export const priceAnswer =
   "Çmimi varet nga madhësia dhe gjendja e pronës, lloji i pastrimit dhe sa shpesh ju nevojitet. Na dërgoni në WhatsApp një video, sipërfaqen në m² dhe detajet, dhe ju përgatisim planin e pastrimit dhe ofertën me shkrim, pa pagesë.";
 
 export const deepCleanPriceAnswer =
-  `Nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² për apartamente dhe vila. Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Totali varet nga gjendja, vendndodhja dhe shërbimet shtesë, dhe konfirmohet me shkrim para rezervimit.`;
+  `Nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² për apartamente, shtëpi dhe vila. Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Totali varet nga gjendja, vendndodhja dhe shërbimet shtesë, dhe konfirmohet me shkrim para rezervimit.`;
 
 const vilaPriceAnswer =
   `Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Totali varet nga gjendja, numri i kateve dhe banjove, dhe shërbimet shtesë. Për pastrim të rregullt përgatisim ofertë sipas shpeshtësisë. Na dërgoni një video dhe sipërfaqen në WhatsApp.`;
@@ -28,6 +28,8 @@ const vilaPriceAnswer =
 export interface PracticalInfo {
   audience?: string[];
   excluded?: string[];
+  /** Heading of the price section, when "Çmimi përcaktohet pas vlerësimit" is not the whole story. */
+  priceTitle?: string;
   pricing: string;
   preparation?: string[];
 }
@@ -73,11 +75,11 @@ export interface ServicePageContent {
   /** Shown right after the hero: what the service is, and how it differs from the nearest
    *  other kind of cleaning, with links to those pages. What is included stays in `sections`. */
   overview: { what: string; differsTitle: string; differs: string; compare: PageKey[] };
-  /** Hero photo. Omitted = text-only hero (or the video below). Never the homepage hero. */
+  /** Hero photo, also the share image. Omitted = the template picks one (`lib/service-proof.ts`). Never the homepage hero. */
   hero?: PhotoAsset;
   /** Hero clip instead of a photo (portrait, with controls). */
   heroVideo?: VideoAsset;
-  /** The hero's main button; defaults to the site-wide "Merrni ofertën tuaj". */
+  /** The hero's main button; defaults to `offerCtaLabel` in `lib/nav.ts`. */
   ctaLabel?: string;
   sections: ServiceSection[];
   /** Rendered only when there are 3 or more. */
@@ -170,7 +172,7 @@ const data: Record<ServiceSlug, ServiceData> = {
     h1: "Pastrim me themel në Tiranë",
     intro:
       "Pastrim i detajuar për apartamente, shtëpi dhe vila që kanë nevojë për më shumë se pastrimi i përditshëm: kuzhina, banja, xhamat dhe vendet që zakonisht harrohen. Divanët, dyshekët dhe tapetet shtohen sipas kërkesës.",
-    summary: `Pastrim i detajuar për apartamente dhe vila, nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Divanët dhe dyshekët shtohen sipas kërkesës.`,
+    summary: `Pastrim i detajuar për apartamente, shtëpi dhe vila, nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Divanët dhe dyshekët shtohen sipas kërkesës.`,
     overview: {
       what:
         "Pastrim i detajuar për një apartament, shtëpi ose vilë që ka nevojë për më shumë se pastrimi i përditshëm. Zakonisht bëhet një ose dy herë në vit, ose kur hyni në një pronë të re.",
@@ -274,6 +276,7 @@ const data: Record<ServiceSlug, ServiceData> = {
     practical: {
       audience: ["Vila dhe shtëpi private me disa kate", "Pronarë që e përgatisin vilën para ose pas sezonit"],
       excluded: ["Larja dhe hekurosja e rrobave dhe e çarçafëve", "Rimbushja e produkteve të konsumit"],
+      priceTitle: "Çmimi varet nga lloji i pastrimit",
       pricing:
         `Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Pastrimi i rregullt bëhet me ofertë. Pas vlerësimit, zakonisht me një vizitë, ju japim planin dhe ofertën me shkrim pa pagesë. Nëse vizita ka ndonjë kosto, jua themi dhe biem dakord përpara.`,
       preparation: ["Na tregoni numrin e kateve, dhomave dhe banjove", "Na thoni datën kur duhet të jetë gati vila"],
@@ -874,22 +877,6 @@ export function getService(slug: ServiceSlug): Service {
 export function pageLink(key: PageKey): { label: string; href: string } {
   if (key === "biznese") return { label: businessPage.navLabel, href: businessPage.path };
   return { label: serviceIndex[key].navLabel, href: serviceIndex[key].path };
-}
-
-/** Every image and poster path a page's own content shows (hero, sections, media), so cards
- * that link elsewhere can avoid repeating one of them (`npm run check:images`). */
-export function pageImageSrcs(page: ServicePageContent): Set<string> {
-  const found = new Set<string>();
-  const walk = (value: unknown) => {
-    if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object")
-      for (const [key, v] of Object.entries(value)) {
-        if ((key === "src" || key === "poster") && typeof v === "string") found.add(v);
-        else if (key !== "related") walk(v);
-      }
-  };
-  walk(page);
-  return found;
 }
 
 /** A photo for list rows and social previews: the hero (or the hero clip's poster) if sharp. */

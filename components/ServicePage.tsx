@@ -1,64 +1,200 @@
-import { Section } from "./Section";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { Breadcrumbs } from "./Breadcrumbs";
-import { LeadActions } from "./LeadActions";
-import { Photo } from "./Photo";
-import { PortfolioVideo, framedVideo } from "./PortfolioVideo";
-import { FaqItem } from "./FaqItem";
-import { BookingSection } from "./booking/BookingSection";
-import { TextLink } from "./TextLink";
-import { Checklist } from "./Checklist";
-import { PracticalInfo } from "./PracticalInfo";
-import { TrackView } from "./TrackView";
-import { Eyebrow } from "./Eyebrow";
-import { IconTile } from "./IconTile";
-import { FeatureCard } from "./FeatureCard";
 import { BusinessReviews } from "./BusinessReviews";
-import { Skyline } from "./Skyline";
-import { BuildingIcon, CameraIcon, CheckIcon, ClipboardIcon, HomeIcon, InfoIcon } from "./icons";
-import {
-  businessPage,
-  cardImage,
-  pageImageSrcs,
-  getService,
-  pageLink,
-  type ServicePageContent,
-  type ServiceSection,
-  type ServiceSlug,
-} from "@/lib/services";
-import { pageGroupTitle, type PageKey } from "@/lib/service-index";
-import { naturalAspect } from "@/lib/photos";
+import { Checklist } from "./Checklist";
+import { FaqItem } from "./FaqItem";
+import { BeforeAfterPair } from "./home/BeforeAfterPair";
+import { Closing } from "./home/Closing";
+import { GoogleRating } from "./home/GoogleRating";
+import { CheckIcon, MinusIcon } from "./icons";
+import { PageBand, PageBlock, PhotoHero } from "./PageParts";
+import { Photo } from "./Photo";
+import { framedVideo, PortfolioVideo } from "./PortfolioVideo";
+import { QuoteButton } from "./QuoteButton";
+import { TextLink } from "./TextLink";
+import { TrackView } from "./TrackView";
+import { WhatsAppButton } from "./WhatsAppButton";
+import { assessmentBenefit } from "@/lib/assessment";
 import { latestApartmentPhotos, latestApartmentVideos } from "@/lib/latest-project-media";
+import { businessCtaLabel, offerCtaLabel, offerHrefFor } from "@/lib/nav";
+import { naturalAspect, type PhotoAsset, type VideoAsset } from "@/lib/photos";
 import { businessReviews } from "@/lib/reviews";
 import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
+import type { PageKey } from "@/lib/service-index";
+import { serviceParts, type IncludedSection, type ProofSection } from "@/lib/service-proof";
+import { splitTitle } from "@/lib/split-title";
+import { businessPage, getService, pageLink, type ServicePageContent, type ServiceSlug } from "@/lib/services";
+
+const proofTitle = "Nga puna jonë";
+
+export const pageFor = (key: PageKey) => (key === "biznese" ? businessPage : getService(key));
+
+/** The homepage's second action, repeated in every page opening. */
+export function HeroWhatsApp({ service, placement }: { service?: PageKey; placement: string }) {
+  return (
+    <WhatsAppButton
+      service={service}
+      placement={placement}
+      variant="link"
+      className="text-[17px]! font-normal! decoration-current! decoration-1! underline-offset-[5px]!"
+    >
+      Ose na shkruani në WhatsApp
+    </WhatsAppButton>
+  );
+}
+
+export function PlainList({ items, excluded = false }: { items: string[]; excluded?: boolean }) {
+  const Icon = excluded ? MinusIcon : CheckIcon;
+  return (
+    <ul className="border-t border-line">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 border-b border-line py-4">
+          <Icon className="mt-1 h-5 w-5 shrink-0" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Included({ section }: { section: IncludedSection }) {
+  switch (section.kind) {
+    case "checklist":
+      return (
+        <PageBlock id={section.id} title={section.title}>
+          <Checklist items={section.items} />
+          {section.note && <p className="mt-6 max-w-[640px]">{section.note}</p>}
+        </PageBlock>
+      );
+    case "steps":
+      return (
+        <PageBlock id={section.id} title={section.title}>
+          {section.intro && <p className="mb-6 max-w-[640px]">{section.intro}</p>}
+          <ol className="border-t border-line">
+            {section.steps.map((step) => (
+              <li key={step.title} className="border-b border-line py-5">
+                <h4 className="text-xl font-extrabold">{step.title}</h4>
+                <p className="mt-1.5 max-w-[640px]">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </PageBlock>
+      );
+    case "text":
+      return (
+        <PageBlock id={section.id} title={section.title}>
+          <div className="max-w-[640px] space-y-4">
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {section.link && <TextLink href={section.link.href}>{section.link.label}</TextLink>}
+          </div>
+        </PageBlock>
+      );
+    case "note":
+      return (
+        <div id={section.id} className="border-t-2 border-current pt-[clamp(28px,3vw,40px)]">
+          <p className="max-w-[760px] text-xl text-pretty">{section.text}</p>
+          {section.link && <TextLink href={section.link.href}>{section.link.label}</TextLink>}
+        </div>
+      );
+  }
+}
+
+/** Photos and clips of any shape, each at its own proportions. */
+export function MediaColumns({
+  photos = [],
+  videos = [],
+}: {
+  photos?: PhotoAsset[];
+  videos?: (Omit<VideoAsset, "label"> & { label?: string })[];
+}) {
+  const three = photos.length + videos.length > 2;
+  return (
+    <div
+      className={`-mb-8 gap-6 sm:columns-2 ${three ? "lg:columns-3" : ""} [&>*]:mb-8 [&>*]:break-inside-avoid`}
+    >
+      {photos.map((photo) => (
+        <Photo
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt}
+          caption={photo.caption}
+          aspect={naturalAspect(photo)}
+          sizes={photo.lowRes ? "320px" : `${three ? "(min-width: 1024px) 33vw, " : ""}(min-width: 640px) 50vw, 100vw`}
+          className={photo.lowRes ? "max-w-xs" : ""}
+        />
+      ))}
+      {videos.map((video) => (
+        <PortfolioVideo key={video.src} {...video} className={framedVideo} />
+      ))}
+    </div>
+  );
+}
+
+function Proof({ section }: { section: ProofSection }) {
+  switch (section.kind) {
+    case "photoStory":
+      return (
+        <PageBlock id={section.id} title={section.title} wide={<MediaColumns photos={section.photos} />}>
+          <p className="max-w-[640px]">{section.text}</p>
+        </PageBlock>
+      );
+    case "pair":
+      return (
+        <PageBlock
+          id={section.id}
+          title={section.title}
+          wide={<MediaColumns photos={[section.left, section.right]} />}
+        >
+          {section.text && <p className="max-w-[640px]">{section.text}</p>}
+        </PageBlock>
+      );
+    case "media":
+      return (
+        <PageBlock
+          id={section.id}
+          title={section.title ?? ""}
+          wide={<MediaColumns photos={section.photos} videos={section.videos} />}
+        />
+      );
+  }
+}
+
+export const Stack = ({ children }: { children: ReactNode }) => (
+  <div className="mt-[clamp(48px,5vw,72px)] space-y-[clamp(48px,5vw,72px)]">{children}</div>
+);
 
 export function ServicePage({ slug }: { slug: ServiceSlug }) {
   return <ServicePageView page={getService(slug)} />;
 }
 
-const h2 = "text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]";
-const businessKeys: PageKey[] = ["biznese", "zyra", "airbnb", "hotele", "ambiente"];
-/** White frame around real photos, as on the homepage. */
-const frame = "bg-bg p-2.5 ring-1 ring-border";
-
-function pageFor(key: PageKey): ServicePageContent {
-  return key === "biznese" ? businessPage : getService(key);
-}
-
-// Fixed parts: breadcrumbs, hero, the overview (what the service is and how it differs from the
-// nearest other kind of cleaning), the page's own sections in its own order, the related pages as
-// cards, the FAQ (only with 3+ entries) and the booking section.
-// Used by every service page and by /per-biznese (which sits outside "Shërbimet").
+/**
+ * Every service page and /per-biznese: a photo and one button, what is included, proof, price,
+ * questions. The content comes from lib/services.ts, the photos per part from lib/service-proof.ts.
+ */
 export function ServicePageView({ page }: { page: ServicePageContent }) {
+  const { hero, heroPair, included, pairs, proof, extraPhotos } = serviceParts(page);
+  const { overview, practical, closer } = page;
+  const isBusiness = page.key === "biznese";
+  const isPostConstruction = page.key === "pas-ndertimit";
+  const ctaLabel = isBusiness ? businessCtaLabel : offerCtaLabel;
+  const offer = offerHrefFor(page.key);
   const breadcrumbItems = [
     { name: "Kryefaqja", path: "/" },
-    ...(page.key === "biznese" ? [] : [{ name: "Shërbimet", path: "/sherbime" }]),
+    ...(isBusiness ? [] : [{ name: "Shërbimet", path: "/sherbime" }]),
     { name: page.navLabel, path: page.path },
   ];
   const related = page.related.map(pageFor);
-  const shownImages = pageImageSrcs(page);
-  const compare = page.overview.compare.map(pageLink);
-  const { hero, heroVideo } = page;
-  const hasMedia = !!(hero || heroVideo);
+
+  // Media without a heading of its own (or with the band's) goes into one group, not one row each.
+  const isLoose = (section: ProofSection) =>
+    section.kind === "media" && (!section.title || section.title === proofTitle);
+  const titledProof = proof.filter((section) => !isLoose(section));
+  const loose = proof.flatMap((section) => (section.kind === "media" && isLoose(section) ? [section] : []));
+  const loosePhotos = [...loose.flatMap((section) => section.photos ?? []), ...extraPhotos];
+  const looseVideos = [...(page.heroVideo ? [page.heroVideo] : []), ...loose.flatMap((section) => section.videos ?? [])];
 
   return (
     <>
@@ -66,347 +202,151 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
       <TrackView service={page.key} />
 
-      {/* Hero: the Tirana skyline as the street line under it. */}
-      <section className="relative overflow-hidden">
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
-          <Breadcrumbs items={breadcrumbItems} />
-          <div className={hasMedia ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-14" : "max-w-3xl"}>
-            <div className={hasMedia ? "lg:col-span-7" : ""}>
-              <Eyebrow>{pageGroupTitle(page.key)}</Eyebrow>
-              <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]">
-                {page.h1}
-              </h1>
-              <p className="mt-5 max-w-xl text-xl text-text-muted">{page.intro}</p>
-              <LeadActions service={page.key} label={page.ctaLabel} placement={`service_${page.key}_hero`} className="mt-8" />
-            </div>
-            {hero && (
-              <div
-                className={`${frame} p-3! lg:col-span-5 ${
-                  hero.ratio === "4/3" ? "" : "mx-auto w-full max-w-sm lg:max-w-none"
-                }`}
-              >
-                <Photo
-                  src={hero.src}
-                  alt={hero.alt}
-                  aspect={naturalAspect(hero)}
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="overflow-hidden"
-                  priority
-                />
-              </div>
-            )}
-            {!hero && heroVideo && (
-              <PortfolioVideo
-                src={heroVideo.src}
-                poster={heroVideo.poster}
-                caption={heroVideo.caption}
-                label={heroVideo.label}
-                className="mx-auto w-full max-w-xs lg:col-span-5"
-              />
-            )}
-          </div>
-        </div>
-        <Skyline variant="band" className="mt-10 h-24 w-full sm:mt-12 sm:h-36" />
-      </section>
+      <PhotoHero
+        breadcrumbs={<Breadcrumbs items={breadcrumbItems} />}
+        title={page.h1}
+        photo={hero}
+        media={heroPair && <BeforeAfterPair pair={heroPair} layout="hero" />}
+      >
+        <p className="max-w-[560px] text-[clamp(18px,1.5vw,21px)] leading-[1.5] text-pretty">{page.intro}</p>
+        <QuoteButton href={offer} service={page.key} placement={`service_${page.key}_hero`} size="xl">
+          {page.ctaLabel ?? ctaLabel}
+        </QuoteButton>
+        <HeroWhatsApp service={page.key} placement={`service_${page.key}_hero`} />
+      </PhotoHero>
 
-      <Section id="cfare-eshte">
-        {/* The longer text gets the wider column, so neither card is left half empty. */}
-        <div
-          className={`grid gap-5 ${
-            page.overview.what.length > page.overview.differs.length ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]"
-          }`}
-        >
-          <div className="bg-bg-muted p-6 sm:p-8">
-            <IconTile icon={ClipboardIcon} />
-            <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
-            <p className="mt-3 text-lg text-text-muted">{page.overview.what}</p>
-          </div>
-          <div className="bg-bg-warm p-6 ring-1 ring-line sm:p-8">
-            <IconTile icon={businessKeys.includes(page.key) ? BuildingIcon : HomeIcon} />
-            <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">{page.overview.differsTitle}</h2>
-            <p className="mt-3 text-lg text-text-muted">{page.overview.differs}</p>
-            {compare.length > 0 && (
-              <p className="mt-3 flex flex-wrap gap-x-6">
-                {compare.map((link) => (
-                  <TextLink key={link.href} href={link.href} className="text-primary">
-                    {link.label}
-                  </TextLink>
-                ))}
-              </p>
-            )}
-          </div>
-        </div>
-      </Section>
-
-      {page.sections.map((section, i) => (
-        <SectionBlock key={`${section.kind}-${i}`} section={section} />
-      ))}
-
-      {page.key === "pas-ndertimit" && (latestApartmentPhotos.length > 0 || latestApartmentVideos.length > 0) && (
-        <Section tone="muted" id="apartament-i-ri-tetor-2026">
-          <div className="max-w-3xl">
-            <Eyebrow className="bg-bg!">Puna jonë</Eyebrow>
-            <h2 className={`mt-5 ${h2}`}>Pastrimi i një apartamenti të ri në Tiranë</h2>
-            <p className="mt-4 text-lg text-text-muted">
-              Në fotot dhe videot e tetorit shikoni ekipin gjatë pastrimit të pjesëve të larta,
-              pllakave dhe detajeve të banjës. Pamjet janë gjatë punës, jo foto të rezultatit final.
-            </p>
-          </div>
-          {/* Columns, not a grid: portrait clips and landscape photos keep their own shape without leaving holes. */}
-          <div className="mt-9 -mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
-            {latestApartmentPhotos.map((photo) => (
-              <div key={photo.src} className={frame}>
-                <Photo
-                  src={photo.src}
-                  alt={photo.alt}
-                  caption={photo.caption}
-                  aspect={naturalAspect(photo)}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
-                />
-              </div>
-            ))}
-            {latestApartmentVideos.map((video) => (
-              <div key={video.src} className={`${frame} ${framedVideo}`}>
-                <PortfolioVideo src={video.src} poster={video.poster} caption={video.caption} label={video.label} />
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {page.practical && <PracticalInfo info={page.practical} />}
-
-      <Section>
-        <div className="text-center">
-          <Eyebrow>Shërbime të tjera</Eyebrow>
-          <h2 className={`mt-5 ${h2}`}>Mund t&apos;ju interesojë edhe</h2>
-        </div>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((other) => {
-            const card = cardImage(other);
-            // A photo the page already shows would repeat; the card falls back to its icon panel.
-            const img = card && !shownImages.has(card.src) ? card : undefined;
-            return (
-              <li key={other.path}>
-                <FeatureCard
-                  href={other.path}
-                  title={other.navLabel}
-                  text={other.summary}
-                  src={img?.src}
-                  alt={img?.alt}
-                  icon={businessKeys.includes(other.key) ? BuildingIcon : HomeIcon}
-                />
-              </li>
-            );
-          })}
-          <li>
-            <FeatureCard
-              href="/puna-jone"
-              icon={CameraIcon}
-              tint="warm"
-              title="Puna jonë"
-              text="Foto dhe video nga punët tona në Tiranë."
-            />
-          </li>
-        </ul>
-      </Section>
-
-      {page.faq.length >= 3 && (
-        <Section tone="muted">
-          <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <Eyebrow className="bg-bg!">Pyetje</Eyebrow>
-              <h2 className={`mt-5 ${h2}`}>Pyetje për këtë shërbim</h2>
-            </div>
-            <div className="mt-8 bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
-              {page.faq.map((entry) => (
-                <FaqItem key={entry.question} question={entry.question} answer={entry.answer} />
+      <PageBand id="cfare-eshte" title="Çfarë bëjmë" titleId="perfshihet-titulli">
+        <p className="mt-6 max-w-[760px] text-xl text-pretty">{overview.what}</p>
+        <Stack>
+          <PageBlock title={overview.differsTitle}>
+            <p className="max-w-[640px]">{overview.differs}</p>
+            <div className="mt-3 flex flex-wrap gap-x-8">
+              {overview.compare.map(pageLink).map((link) => (
+                <TextLink key={link.href} href={link.href}>
+                  {link.label}
+                </TextLink>
               ))}
             </div>
-            <div className="mt-6 text-center">
-              <TextLink href="/faq" className="text-primary">
-                Të gjitha pyetjet
-              </TextLink>
-            </div>
+          </PageBlock>
+          {included.map((section, i) => (
+            <Included key={section.id ?? `${section.kind}-${i}`} section={section} />
+          ))}
+          {!!practical?.audience?.length && (
+            <PageBlock title="Për kë është">
+              <PlainList items={practical.audience} />
+            </PageBlock>
+          )}
+          {!!practical?.excluded?.length && (
+            <PageBlock title="Çfarë nuk përfshihet">
+              <span className="sr-only">Këto nuk përfshihen:</span>
+              <PlainList items={practical.excluded} excluded />
+            </PageBlock>
+          )}
+        </Stack>
+      </PageBand>
+
+      <PageBand tone="black" title={proofTitle} titleId="puna-titulli">
+        {!isBusiness && <GoogleRating className="mt-6" />}
+        <Stack>
+          {pairs.map((pair) => (
+            <BeforeAfterPair key={pair.id} pair={pair} layout="large" />
+          ))}
+          {titledProof.map((section, i) => (
+            <Proof key={section.id ?? `${section.kind}-${i}`} section={section} />
+          ))}
+          {(loosePhotos.length > 0 || looseVideos.length > 0) && (
+            <MediaColumns photos={loosePhotos} videos={looseVideos} />
+          )}
+          {isPostConstruction && (latestApartmentPhotos.length > 0 || latestApartmentVideos.length > 0) && (
+            <PageBlock
+              id="apartament-i-ri-tetor-2026"
+              title="Pastrimi i një apartamenti të ri në Tiranë"
+              wide={<MediaColumns photos={latestApartmentPhotos} videos={latestApartmentVideos} />}
+            >
+              <p className="max-w-[640px]">
+                Në fotot dhe videot e tetorit shikoni ekipin gjatë pastrimit të pjesëve të larta, pllakave dhe detajeve
+                të banjës. Pamjet janë gjatë punës, jo foto të rezultatit final.
+              </p>
+            </PageBlock>
+          )}
+        </Stack>
+        <TextLink href="/puna-jone" className="mt-10">
+          Shikoni të gjitha punët tona
+        </TextLink>
+      </PageBand>
+
+      {isBusiness && <BusinessReviews reviews={businessReviews()} />}
+
+      <PageBand tone="lemon" title={practical?.priceTitle ?? "Çmimi përcaktohet pas vlerësimit"} titleId="cmimi-titulli">
+        <div className="mt-8 grid items-start gap-x-20 gap-y-12 min-[960px]:grid-cols-2">
+          <div className="flex flex-col items-start gap-6">
+            {practical && <p className="max-w-[560px] text-xl text-pretty">{practical.pricing}</p>}
+            {/* Without its own closing text, the page says this in the closing section instead. */}
+            {closer && <p className="max-w-[560px] text-xl font-extrabold">{assessmentBenefit}</p>}
+            <QuoteButton
+              href={offer}
+              service={page.key}
+              placement={`service_${page.key}_price`}
+              variant="onLemon"
+              size="xl"
+            >
+              {ctaLabel}
+            </QuoteButton>
           </div>
-        </Section>
+          {!!practical?.preparation?.length && (
+            <div className="[--color-line:var(--color-ink)]">
+              <h3 className="mb-5 text-2xl font-extrabold">Para pastrimit</h3>
+              <PlainList items={practical.preparation} />
+            </div>
+          )}
+        </div>
+      </PageBand>
+
+      {page.faq.length >= 3 && (
+        <PageBand title="Pyetje për këtë shërbim" titleId="pyetje-titulli">
+          <div className="mt-9 border-t-2 border-ink">
+            {page.faq.map((item, i) => (
+              <FaqItem key={item.question} {...item} large defaultOpen={i === 0} />
+            ))}
+          </div>
+          <TextLink href="/faq" className="mt-6">
+            Të gjitha pyetjet
+          </TextLink>
+          <RelatedPages pages={related} />
+        </PageBand>
       )}
 
-      {page.key === "biznese" && <BusinessReviews reviews={businessReviews()} headingClass={h2} />}
-
-      <BookingSection preset={page.key === "biznese" ? undefined : page.key} intro={page.closer?.text} />
+      <Closing
+        {...(closer ? splitTitle(closer.title) : {})}
+        text={closer?.text ?? assessmentBenefit}
+        label={ctaLabel}
+        service={page.key}
+        placement={`service_${page.key}_closing`}
+      />
     </>
   );
 }
 
-function SectionBlock({ section }: { section: ServiceSection }) {
-  switch (section.kind) {
-    case "checklist":
-      return (
-        <Section id={section.id} className="pt-0! sm:pt-0!">
-          <div className="bg-bg-muted p-6 sm:p-10">
-            <h2 className={h2}>{section.title}</h2>
-            <div className="mt-7 bg-bg p-5 ring-1 ring-border sm:p-7">
-              <Checklist items={section.items} />
-            </div>
-            {section.note && <p className="mt-5 text-lg text-text-muted">{section.note}</p>}
-          </div>
-        </Section>
-      );
-
-    case "steps":
-      return (
-        <Section id={section.id}>
-          <div className="text-center">
-            <Eyebrow>Si punojmë</Eyebrow>
-            <h2 className={`mt-5 ${h2}`}>{section.title}</h2>
-            {section.intro && <p className="mx-auto mt-4 max-w-2xl text-xl text-text-muted">{section.intro}</p>}
-          </div>
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {section.steps.map((step) => (
-              <li key={step.title} className="border border-border bg-bg-muted p-6">
-                <IconTile icon={CheckIcon} />
-                <p className="mt-5 text-xl font-bold">{step.title}</p>
-                <p className="mt-2 text-lg text-text-muted">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      );
-
-    case "photoStory": {
-      const [main, ...rest] = section.photos;
-      const small = main.lowRes;
-      return (
-        <Section id={section.id}>
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <h2 className={h2}>{section.title}</h2>
-              <p className="mt-4 text-lg text-text-muted">{section.text}</p>
-            </div>
-            <div className={`grid items-start gap-5 lg:col-span-7 ${rest.length ? "sm:grid-cols-2" : ""}`}>
-              <div className={`${frame} ${small ? "mx-auto w-full max-w-xs" : ""}`}>
-                <Photo
-                  src={main.src}
-                  alt={main.alt}
-                  caption={main.caption}
-                  aspect={naturalAspect(main)}
-                  sizes={
-                    small
-                      ? "320px"
-                      : rest.length
-                        ? "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                        : "(min-width: 1024px) 55vw, 100vw"
-                  }
-                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
-                />
-              </div>
-              {rest.map((photo) => (
-                <div key={photo.src} className={frame}>
-                  <Photo
-                    src={photo.src}
-                    alt={photo.alt}
-                    caption={photo.caption}
-                    aspect={naturalAspect(photo)}
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                    className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </Section>
-      );
-    }
-
-    case "pair":
-      return (
-        <Section id={section.id}>
-          <div className="max-w-2xl">
-            <h2 className={h2}>{section.title}</h2>
-            {section.text && <p className="mt-4 text-lg text-text-muted">{section.text}</p>}
-          </div>
-          <div className="mt-8 grid items-end gap-5 sm:grid-cols-[2fr_3fr]">
-            {[section.left, section.right].map((photo) => (
-              <div key={photo.src} className={`${frame} bg-bg-muted! ring-0!`}>
-                <Photo
-                  src={photo.src}
-                  alt={photo.alt}
-                  caption={photo.caption}
-                  aspect={naturalAspect(photo)}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
-                />
-              </div>
-            ))}
-          </div>
-        </Section>
-      );
-
-    case "text":
-      return (
-        <Section id={section.id} className="scroll-mt-6">
-          <div className="max-w-3xl">
-            <h2 className={h2}>{section.title}</h2>
-            {section.paragraphs.map((p) => (
-              <p key={p} className="mt-4 text-lg text-text-muted">
-                {p}
-              </p>
-            ))}
-            {section.link && (
-              <TextLink href={section.link.href} className="mt-3 text-primary">
-                {section.link.label}
-              </TextLink>
-            )}
-          </div>
-        </Section>
-      );
-
-    case "note":
-      return (
-        <Section id={section.id} className="py-6! sm:py-8!">
-          <div className="flex flex-col gap-4 bg-bg-warm p-6 ring-1 ring-line sm:flex-row sm:items-start sm:p-8">
-            <IconTile icon={InfoIcon} />
-            <div className="max-w-3xl">
-              <p className="text-xl font-semibold">{section.text}</p>
-              {section.link && (
-                <TextLink href={section.link.href} className="text-lg text-primary">
-                  {section.link.label}
-                </TextLink>
-              )}
-            </div>
-          </div>
-        </Section>
-      );
-
-    case "media": {
-      const photos = section.photos ?? [];
-      const clips = section.videos ?? [];
-      return (
-        <Section id={section.id} className={section.title ? "" : "pt-0! sm:pt-0!"}>
-          {section.title && <h2 className={h2}>{section.title}</h2>}
-          <div className={`-mb-5 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid ${section.title ? "mt-8" : ""}`}>
-            {photos.map((photo) => (
-              <div key={photo.src} className={`${frame} ${photo.ratio === "9/16" ? "mx-auto w-full max-w-xs sm:max-w-none" : ""}`}>
-                <Photo
-                  src={photo.src}
-                  alt={photo.alt}
-                  caption={photo.caption}
-                  aspect={naturalAspect(photo)}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
-                />
-              </div>
-            ))}
-            {clips.map((clip) => (
-              <div key={clip.src} className={`${frame} ${framedVideo}`}>
-                <PortfolioVideo src={clip.src} poster={clip.poster} caption={clip.caption} label={clip.label} />
-              </div>
-            ))}
-          </div>
-        </Section>
-      );
-    }
-  }
+/** Links to neighbouring services, as a plain list. */
+export function RelatedPages({ pages }: { pages: ServicePageContent[] }) {
+  const links = [
+    ...pages.map(({ path, navLabel, summary }) => ({ path, navLabel, summary })),
+    { path: "/puna-jone", navLabel: "Puna jonë", summary: "Foto dhe video nga punët tona në Tiranë." },
+  ];
+  return (
+    <div className="mt-[clamp(56px,6vw,88px)]">
+      <PageBlock title="Mund t'ju interesojë edhe">
+        <ul className="border-t border-line">
+          {links.map((link) => (
+            <li key={link.path} className="border-b border-line">
+              <Link href={link.path} className="group block py-5">
+                <span className="text-xl font-extrabold underline-offset-4 group-hover:underline">{link.navLabel}</span>
+                <span className="mt-1 block max-w-[640px]">{link.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </PageBlock>
+    </div>
+  );
 }

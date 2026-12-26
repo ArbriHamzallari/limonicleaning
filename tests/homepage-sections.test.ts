@@ -148,8 +148,8 @@ describe("faq row", () => {
     expect(row({ defaultOpen: true })).toMatch(/<details[^>]* open/);
   });
 
-  it("keeps the text colour of its section where no muted colour is set", () => {
-    expect(row({})).toContain("text-(--fg-muted,currentColor)");
+  it("sets no text colour of its own, so it reads on every background", () => {
+    expect(row({})).not.toMatch(/text-(ink|paper|muted|primary)|fg-muted/);
   });
 });
 

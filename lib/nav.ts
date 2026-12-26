@@ -10,8 +10,6 @@ export const offerCtaLongLabel = "Merrni ofertë të personalizuar për pastrimi
 export const offerHref = "/kerko-oferte";
 /** The main button's link from a page about one service: the form opens with that service chosen. */
 export const offerHrefFor = (service?: PageKey | null) => (service ? `${offerHref}?sherbimi=${service}` : offerHref);
-/** Short form for the phone bar, where the full label does not fit. */
-export const offerCtaShortLabel = "Merrni ofertë";
 export const businessCtaLabel = "Merrni ofertë për biznesin tuaj";
 
 // Header links, on every width. The phone number and the main button sit beside them.

@@ -15,7 +15,7 @@ export function BeforeAfter({ pairs }: { pairs: ProofPair[] }) {
     >
       <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-11">
         <SplitHeading as="h2" id="para-pas-titulli" light="Para dhe pas." bold="Shikojeni vetë." />
-        {first && <BeforeAfterPair pair={first} large className="w-full" />}
+        {first && <BeforeAfterPair pair={first} layout="large" className="w-full" />}
         {rest.length > 0 && (
           <div className="grid w-full gap-x-6 gap-y-8 min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
             {rest.map((pair, i) => (
