@@ -17,6 +17,7 @@ const offerForm = (email: string) =>
       sending: false,
       busy: { current: false },
       setBusy: nothing,
+      onSaved: nothing,
     } as Parameters<typeof ContactStep>[0]),
   );
 const forms = {

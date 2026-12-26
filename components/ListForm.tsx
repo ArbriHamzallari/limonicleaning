@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { trackListSignup } from "@/lib/analytics";
 import { currentAttribution } from "@/lib/attribution";
 import { listConsentText, type ListFormSource } from "@/lib/list/consent";
 import { rememberDone } from "@/lib/popup-memory";
@@ -74,8 +75,8 @@ export function ListForm({ source, onSentChange, onWhatsApp }: ListFormProps) {
         }),
       });
       if (res.ok) {
-        // The address is saved. Task 7 of the premium funnel fires its events here and nowhere else
-        // (`list_signup`, and Meta `CompleteRegistration`), never with the address.
+        // Counted here and nowhere else, never with the address.
+        trackListSignup(source);
         rememberDone();
         setState("sent");
         onSentChange?.(true);

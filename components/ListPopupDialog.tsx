@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ListForm } from "@/components/ListForm";
 import { SplitHeading } from "@/components/SplitHeading";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { trackEvent } from "@/lib/analytics";
 import { rememberLater } from "@/lib/popup-memory";
 import { waListMessage } from "@/lib/whatsapp-messages";
 
@@ -32,6 +33,7 @@ export function ListPopupDialog({ open, onClosed }: { open: boolean; onClosed: (
   useEffect(() => {
     if (!open || dialog.current?.open) return;
     dialog.current?.showModal();
+    trackEvent("list_offer_view");
     // The heading and not the field, so the phone keyboard stays down.
     document.getElementById(titleId)?.focus();
   }, [open]);

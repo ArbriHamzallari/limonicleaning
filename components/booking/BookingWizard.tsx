@@ -19,7 +19,7 @@ import {
 import { ACCEPT_ATTR, checkFile, formatBytes, LIMITS_TEXT, MAX_FILES } from "@/lib/booking/media";
 import { normalizePhone } from "@/lib/phone";
 import { currentAttribution } from "@/lib/attribution";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackRequest } from "@/lib/analytics";
 import { rememberDone } from "@/lib/popup-memory";
 import { formatDateSq } from "@/lib/booking/time";
 import { newId, requestIdFor } from "@/lib/booking/client-id";
@@ -236,7 +236,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   function go(to: number) {
     setFormError("");
     if (to > step && !validateStep(step)) return;
-    if (to === 1 && step === 0) trackEvent("form_start", { service: service ?? "pa-zgjedhur", placement: "booking" });
+    if (to === 1 && step === 0) trackEvent("form_start", { placement: "booking" });
     setStep(to);
   }
 
@@ -272,6 +272,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       preferredDate: !slot && preferredDate ? preferredDate : undefined,
       preferredTime: !slot && preferredDate ? preferredTime : undefined,
     };
+    const clientRequestId = requestId(content);
     try {
       const res = await fetch("/api/kerkesa", {
         method: "POST",
@@ -279,7 +280,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           ...content,
-          clientRequestId: requestId(content),
+          clientRequestId,
           pagePath: window.location.pathname,
           utmSource: utm.utm_source,
           utmCampaign: utm.utm_campaign,
@@ -291,7 +292,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.statusUrl) {
-        trackEvent("lead_submitted", { service, placement: "booking" });
+        // This form does not ask when the cleaning is needed, so its requests never count as qualified.
+        trackRequest(clientRequestId, { placement: "booking" }, false);
         rememberDone();
         // Full page load, never router.push: see isPrivatePath in lib/analytics.ts.
         window.location.assign(data.statusUrl);

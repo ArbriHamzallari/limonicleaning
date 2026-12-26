@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button, buttonClasses } from "@/components/Button";
 import { SplitHeading } from "@/components/SplitHeading";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { trackEvent, trackRequest } from "@/lib/analytics";
 import { currentAttribution } from "@/lib/attribution";
 import { CATALOG_VERSION } from "@/lib/booking/catalog";
 import { requestIdFor } from "@/lib/booking/client-id";
@@ -22,6 +23,7 @@ import {
   answerTo,
   cleanSavedAnswers,
   firstOpenStep,
+  isQualified,
   offerPreset,
   questionsFor,
   toRequest,
@@ -41,18 +43,23 @@ const field =
 
 // Instagram's in-app browser can block storage. The questions then work the same, only a refresh
 // starts them again.
-function readAnswers(): OfferAnswers {
+function readSaved(): { answers: OfferAnswers; counted: number } {
   try {
-    return cleanSavedAnswers(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null"));
+    const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
+    const counted: unknown = raw?.counted;
+    return { answers: cleanSavedAnswers(raw), counted: Number.isInteger(counted) ? (counted as number) : 0 };
   } catch {
-    return {};
+    return { answers: {}, counted: 0 };
   }
 }
 
-/** Answers to the questions only. The name, phone and email are never stored. */
-function keepAnswers(answers: OfferAnswers | null) {
+/**
+ * Answers to the questions, and the last question measured. The name, phone and email are never
+ * stored.
+ */
+function keepAnswers(answers: OfferAnswers | null, counted = 0) {
   try {
-    if (answers) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+    if (answers) sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...answers, counted }));
     else sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage blocked.
@@ -101,6 +108,10 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
   const startedAt = useRef(0);
   const lastMove = useRef(0);
   const shownStep = useRef(0);
+  // The last question measured; 0 until the first event. Kept with the answers, so that Back and a
+  // refresh do not count a question again, and a "Pranoj" given halfway still counts the start.
+  const counted = useRef(0);
+  const startCounted = useRef(false);
   const top = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
 
@@ -117,7 +128,8 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
     started.current = true;
     stamp(startedAt);
     const fromPage = offerPreset(new URLSearchParams(window.location.search).get("sherbimi"));
-    const saved = readAnswers();
+    const { answers: saved, counted: measured } = readSaved();
+    counted.current = measured;
     const at: unknown = window.history.state?.offerStep;
     setPreset(fromPage?.what);
     if (typeof at === "number") {
@@ -130,7 +142,7 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
       const next: OfferAnswers = { ...saved, businessKind: undefined, ...fromPage };
       const to = fromPage ? 1 : 0;
       markStep("replace", to);
-      keepAnswers(next);
+      keepAnswers(next, measured);
       show(next, to);
     }
   }, []);
@@ -182,9 +194,23 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
     if (tooSoon(lastMove)) return;
     stamp(lastMove);
     const next = { ...latest.current, ...patch };
-    keepAnswers(next);
+    countAnswer(step + 1);
+    keepAnswers(next, counted.current);
     markStep("push", step + 1);
     show(next, step + 1);
+  }
+
+  /** The number of the question only, never the answer. */
+  function countAnswer(question: number) {
+    if (question <= counted.current) return;
+    countStart();
+    if (trackEvent("offer_step", { step: question })) counted.current = question;
+  }
+
+  /** The first event sent, whichever question it is: a service page can answer the first one. */
+  function countStart() {
+    if (counted.current > 0 || startCounted.current) return;
+    startCounted.current = trackEvent("offer_start");
   }
 
   function setBusy(value: boolean) {
@@ -253,6 +279,7 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
               sending={sending}
               busy={busy}
               setBusy={setBusy}
+              onSaved={countStart}
             />
           ) : question.id === "areaM2" ? (
             <AreaStep value={answers.areaM2} onAnswer={(areaM2) => answer({ areaM2 })} />
@@ -331,6 +358,7 @@ export function ContactStep({
   sending,
   busy,
   setBusy,
+  onSaved,
 }: {
   answers: OfferAnswers;
   startedAt: Moment;
@@ -340,6 +368,8 @@ export function ContactStep({
   sending: boolean;
   busy: { readonly current: boolean };
   setBusy: (value: boolean) => void;
+  /** The request is saved and not yet measured. */
+  onSaved: () => void;
 }) {
   const [honeypot, setHoneypot] = useState("");
   const [listConsent, setListConsent] = useState(false);
@@ -379,6 +409,7 @@ export function ContactStep({
       channel: "WHATSAPP",
       zone: answers.zone,
     };
+    const clientRequestId = requestId(content);
     setBusy(true);
     try {
       const res = await fetch("/api/kerkesa", {
@@ -387,7 +418,7 @@ export function ContactStep({
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           ...content,
-          clientRequestId: requestId(content),
+          clientRequestId,
           pagePath: "/oferta",
           listConsent: listConsent && Boolean(content.email),
           utmSource: tags.utm_source,
@@ -400,9 +431,10 @@ export function ContactStep({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.statusUrl) {
-        // The request is saved. Task 7 of the premium funnel fires its events here and nowhere
-        // else (`lead_submitted`, and Meta `Lead` for a qualified request), before leaving, so a
-        // refresh of the confirmation page cannot fire them again.
+        // The request is saved. Counted here and nowhere else, before leaving, so a refresh of the
+        // confirmation page cannot count it again.
+        onSaved();
+        trackRequest(clientRequestId, { placement: "oferta" }, isQualified(answers));
         keepAnswers(null);
         rememberDone();
         // A full page load, never router.push: see isPrivatePath in lib/analytics.ts.

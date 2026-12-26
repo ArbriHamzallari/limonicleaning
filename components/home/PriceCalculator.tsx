@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import {
   DEEP_CLEAN_EXAMPLE_M2,
   ESTIMATE_MAX_M2,
@@ -13,6 +14,7 @@ import {
 export function PriceCalculator() {
   const id = useId();
   const [sizeM2, setSizeM2] = useState(DEEP_CLEAN_EXAMPLE_M2);
+  const counted = useRef(false);
   const estimate = deepCleanEstimate({ service: "me-themel", propertyType: "apartament", sizeM2 });
   if (estimate.kind !== "indicative") return null;
 
@@ -37,7 +39,11 @@ export function PriceCalculator() {
         step={5}
         value={sizeM2}
         aria-valuetext={`${sizeM2} metra katrorë`}
-        onChange={(e) => setSizeM2(Number(e.target.value))}
+        onChange={(e) => {
+          setSizeM2(Number(e.target.value));
+          // Once, and never the size.
+          counted.current ||= trackEvent("calculator_use");
+        }}
         className="mt-3 block h-12 w-full cursor-pointer accent-ink"
       />
 
