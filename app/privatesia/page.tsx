@@ -104,9 +104,14 @@ export default function PrivatesiaPage() {
           <h2 className="mt-10 text-2xl font-extrabold">Cookies</h2>
           <p className="mt-3">
             Kjo faqe nuk përdor cookies reklamimi dhe vetë nuk vendos cookies. Në shfletuesin tuaj ruan
-            vetëm dy gjëra, pa emër, telefon ose email: të dhënat e reklamës (UTM dhe fbclid) dhe
-            përgjigjet tuaja te faqja e ofertës, të dyja deri sa të mbyllni skedën. Nëse aktivizohet Google
-            Analytics, ai përdor cookies për të matur vizitat; nuk i dërgojmë emra, numra ose mesazhe.
+            vetëm tri gjëra, pa emër, telefon ose email: të dhënat e reklamës (UTM dhe fbclid) dhe
+            përgjigjet tuaja te faqja e ofertës, të dyja deri sa të mbyllni skedën, si dhe një shënim
+            për dritaren e listës falas: nëse e keni parë, nëse zgjodhët “Jo tani” dhe kur, ose nëse
+            na keni dërguar tashmë email-in ose një kërkesë. Ky shënim shërben që dritarja të mos
+            hapet shumë shpesh. Pjesa që tregon se e keni parë dritaren fshihet kur mbyllni skedën; pjesët
+            për “Jo tani” dhe për email-in ose kërkesën mbeten derisa të fshini të dhënat e shfletuesit.
+            Nëse aktivizohet Google Analytics, ai përdor cookies për të matur vizitat; nuk i dërgojmë
+            emra, numra ose mesazhe.
           </p>
 
           <h2 className="mt-10 text-2xl font-extrabold">Kontakt</h2>

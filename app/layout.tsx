@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { ListPopup } from "@/components/ListPopup";
 import { Footer } from "@/components/Footer";
 import { MobileStickyCta } from "@/components/MobileStickyCta";
 import { Analytics } from "@/components/Analytics";
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Kalo te përmbajtja
         </a>
         <JsonLd data={siteGraphJsonLd()} />
+        <ListPopup />
         <Header />
         <main id="main-content" className="flex-1">
           {children}

@@ -12,6 +12,7 @@ import { guarantee } from "@/lib/guarantee";
 import { listConsentText } from "@/lib/list/consent";
 import { offerCtaLabel } from "@/lib/nav";
 import { normalizePhone } from "@/lib/phone";
+import { rememberDone } from "@/lib/popup-memory";
 import {
   AREA_DEFAULT_M2,
   AREA_MAX_M2,
@@ -403,6 +404,7 @@ export function ContactStep({
         // else (`lead_submitted`, and Meta `Lead` for a qualified request), before leaving, so a
         // refresh of the confirmation page cannot fire them again.
         keepAnswers(null);
+        rememberDone();
         // A full page load, never router.push: see isPrivatePath in lib/analytics.ts.
         // The button stays busy until the page is gone.
         window.location.assign(data.statusUrl);

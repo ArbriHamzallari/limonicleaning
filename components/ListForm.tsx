@@ -6,10 +6,19 @@ import { Button } from "@/components/Button";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { currentAttribution } from "@/lib/attribution";
 import { listConsentText, type ListFormSource } from "@/lib/list/consent";
+import { rememberDone } from "@/lib/popup-memory";
 import { waListMessage } from "@/lib/whatsapp-messages";
 
+interface ListFormProps {
+  source: ListFormSource;
+  /** The form gave way to the answer, or came back. */
+  onSentChange?: (sent: boolean) => void;
+  /** The person asked for the list in WhatsApp after the form failed. */
+  onWhatsApp?: () => void;
+}
+
 /** The email form for the free list, for a black section. The box starts empty and is optional. */
-export function ListForm({ source }: { source: ListFormSource }) {
+export function ListForm({ source, onSentChange, onWhatsApp }: ListFormProps) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -18,12 +27,23 @@ export function ListForm({ source }: { source: ListFormSource }) {
   const [failed, setFailed] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const done = useRef<HTMLParagraphElement>(null);
+  const returning = useRef(false);
+  const problem = useRef<HTMLDivElement>(null);
   const id = `lista-${source}`;
+  // The pop-up is at most 60% of a phone screen.
+  const height = source === "popup" ? "min-h-14 lg:min-h-16" : "min-h-16";
 
-  // The button that had focus is gone, so focus moves to the answer.
+  // The button that had focus is gone, so focus moves to the answer, or back to the field.
   useEffect(() => {
     if (state === "sent") done.current?.focus();
+    else if (returning.current) input.current?.focus();
+    returning.current = false;
   }, [state]);
+
+  // In the pop-up on a phone the message would otherwise appear below the visible part of the sheet.
+  useEffect(() => {
+    if (failed) problem.current?.scrollIntoView({ block: "nearest" });
+  }, [failed]);
 
   function refuse(message: string) {
     setInvalid(message);
@@ -56,7 +76,9 @@ export function ListForm({ source }: { source: ListFormSource }) {
       if (res.ok) {
         // The address is saved. Task 7 of the premium funnel fires its events here and nowhere else
         // (`list_signup`, and Meta `CompleteRegistration`), never with the address.
+        rememberDone();
         setState("sent");
+        onSentChange?.(true);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -82,7 +104,11 @@ export function ListForm({ source }: { source: ListFormSource }) {
         <button
           type="button"
           className="mt-2 inline-flex min-h-12 items-center text-lg underline underline-offset-[6px] hover:decoration-lemon"
-          onClick={() => setState("idle")}
+          onClick={() => {
+            returning.current = true;
+            setState("idle");
+            onSentChange?.(false);
+          }}
         >
           Kthehuni te formulari
         </button>
@@ -111,9 +137,9 @@ export function ListForm({ source }: { source: ListFormSource }) {
             aria-invalid={invalid ? true : undefined}
             aria-describedby={invalid ? `${id}-gabim` : undefined}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-h-16 min-w-0 flex-[1_1_260px] border-2 border-paper bg-paper px-5 text-[19px] text-ink placeholder:text-[#6b6b6b] aria-[invalid=true]:border-lemon"
+            className={`${height} min-w-0 flex-[1_1_260px] border-2 border-paper bg-paper px-5 text-[19px] text-ink placeholder:text-[#6b6b6b] aria-[invalid=true]:border-lemon`}
           />
-          <Button type="submit" variant="secondary" size="lg" className="min-h-16 grow sm:grow-0" aria-disabled={state === "sending"}>
+          <Button type="submit" variant="secondary" size="lg" className={`${height} grow sm:grow-0`} aria-disabled={state === "sending"}>
             {state === "sending" ? "Po dërgohet..." : "Më dërgoni listën"}
           </Button>
         </div>
@@ -140,11 +166,11 @@ export function ListForm({ source }: { source: ListFormSource }) {
         <input id={`${id}-website`} tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
       </div>
 
-      <div role="alert">
+      <div ref={problem} role="alert">
         {failed && (
           <div className="grid gap-4 border-2 border-lemon p-5">
             <p>{failed}</p>
-            <WhatsAppButton message={waListMessage} placement={`lista_${source}_gabim`} size="lg" />
+            <WhatsAppButton message={waListMessage} placement={`lista_${source}_gabim`} size="lg" onClick={onWhatsApp} />
           </div>
         )}
       </div>

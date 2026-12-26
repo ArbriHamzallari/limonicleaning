@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ConsentBar } from "@/components/ConsentBar";
@@ -208,5 +209,11 @@ describe("what the pop-up is connected to", () => {
   it("the consent bar carries the mark the rule looks for", () => {
     const html = renderToStaticMarkup(createElement(ConsentBar, { onAccept: () => {}, onReject: () => {} }));
     expect(html).toContain(consentBarSelector.slice(1, -1));
+  });
+
+  it("the layout renders it above the header", () => {
+    const layout = readFileSync("app/layout.tsx", "utf8");
+    expect(layout.indexOf("<ListPopup />")).toBeGreaterThan(0);
+    expect(layout.indexOf("<ListPopup />")).toBeLessThan(layout.indexOf("<Header />"));
   });
 });

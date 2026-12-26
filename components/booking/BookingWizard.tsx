@@ -20,6 +20,7 @@ import { ACCEPT_ATTR, checkFile, formatBytes, LIMITS_TEXT, MAX_FILES } from "@/l
 import { normalizePhone } from "@/lib/phone";
 import { currentAttribution } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
+import { rememberDone } from "@/lib/popup-memory";
 import { formatDateSq } from "@/lib/booking/time";
 import { newId, requestIdFor } from "@/lib/booking/client-id";
 import { preferredTimeLabel, preferredTimes, type PreferredTime } from "@/lib/booking/preferred-time";
@@ -291,6 +292,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.statusUrl) {
         trackEvent("lead_submitted", { service, placement: "booking" });
+        rememberDone();
         // Full page load, never router.push: see isPrivatePath in lib/analytics.ts.
         window.location.assign(data.statusUrl);
         return;
