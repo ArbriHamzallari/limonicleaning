@@ -7,6 +7,8 @@ const findSubmitted = vi.fn();
 vi.mock("@/lib/booking/requests", () => ({ submitRequest, findSubmitted }));
 const notifyOwnerNewRequest = vi.fn();
 vi.mock("@/lib/booking/notify-owner", () => ({ notifyOwnerNewRequest }));
+const noteRequest = vi.fn();
+vi.mock("@/lib/list/after", () => ({ noteRequest }));
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after: (task: () => unknown) => task() }));
 
 const { POST } = await import("@/app/api/kerkesa/route");
@@ -141,5 +143,42 @@ describe("POST /api/kerkesa: requests from /oferta", () => {
   it("refuses it for deep cleaning, where the type decides the price", async () => {
     expect((await post({ answers: { propertyType: "e-papercaktuar", areaM2: 80 } })).status).toBe(400);
     expect(submitRequest).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/kerkesa: the email list", () => {
+  beforeEach(() => {
+    submitRequest.mockReset().mockResolvedValue({ ok: true, requestId: "r1", token: "t1", held: false, duplicate: false });
+    findSubmitted.mockReset().mockResolvedValue(null);
+    noteRequest.mockReset();
+  });
+  const email = "ana@example.com";
+
+  it("passes on the ticked box with the ad that brought the request", async () => {
+    expect((await post({ email, listConsent: true, utmSource: "meta" })).status).toBe(200);
+    expect(noteRequest).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email, consent: true, utmSource: "meta" }));
+  });
+
+  it.each([undefined, false, "on", "true", 1, null])("reads %j as no consent, and still saves the request", async (listConsent) => {
+    expect((await post({ email, listConsent })).status).toBe(200);
+    expect(noteRequest).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ email, consent: false }));
+  });
+
+  it("does nothing without an email address, even with the box ticked", async () => {
+    expect((await post({ listConsent: true })).status).toBe(200);
+    expect(noteRequest).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the request was not saved", async () => {
+    submitRequest.mockResolvedValue({ ok: false, code: "failed", message: "Kërkesa nuk u dërgua." });
+    await post({ email, listConsent: true });
+    expect(noteRequest).not.toHaveBeenCalled();
+  });
+
+  it("also runs on a retry of a saved request, in case the first try stopped halfway", async () => {
+    findSubmitted.mockResolvedValue({ ok: true, requestId: "r1", token: "t1", held: false, duplicate: true });
+    expect((await post({ email, listConsent: true, clientRequestId: "client-req-0001" })).status).toBe(200);
+    expect(submitRequest).not.toHaveBeenCalled();
+    expect(noteRequest).toHaveBeenCalledOnce();
   });
 });

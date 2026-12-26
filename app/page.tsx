@@ -2,6 +2,7 @@ import { BeforeAfter } from "@/components/home/BeforeAfter";
 import { Closing } from "@/components/home/Closing";
 import { Facts } from "@/components/home/Facts";
 import { Hero } from "@/components/home/Hero";
+import { ListSignup } from "@/components/home/ListSignup";
 import { Price } from "@/components/home/Price";
 import { Questions } from "@/components/home/Questions";
 import { Reviews } from "@/components/home/Reviews";
@@ -64,6 +65,7 @@ export default function Home() {
       />
       <Questions />
       <Closing />
+      <ListSignup />
     </>
   );
 }

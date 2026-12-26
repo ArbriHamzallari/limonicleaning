@@ -43,7 +43,8 @@ export default function PrivatesiaPage() {
           <p className="mt-3">
             Kur dërgoni një kërkesë për vlerësim, ruajmë edhe përgjigjet për pronën, datën ose orën që
             zgjidhni dhe, nëse i shkruani, email-in dhe lagjen ose adresën e pronës. Email-in e
-            përdorim vetëm për t&apos;ju shkruar për këtë kërkesë. Nëse i ngarkoni, ruajmë edhe fotot
+            përdorim vetëm për t&apos;ju shkruar për këtë kërkesë, përveç kur shënoni vetë kutinë
+            për këshilla dhe oferta. Nëse i ngarkoni, ruajmë edhe fotot
             dhe videot. Fotot dhe videot ruhen privatisht, jo në
             lidhje publike: i shohim vetëm ne, kur shqyrtojmë kërkesën, dhe nuk analizohen automatikisht.
             Nuk u jepen automatikisht të gjithë punonjësve. Fotot nga telefoni mund të përmbajnë të dhëna
@@ -57,6 +58,25 @@ export default function PrivatesiaPage() {
             Calendar) shënojmë vetëm llojin e shërbimit dhe orën, pa emrin, numrin apo fotot tuaja. Faqja nuk i ruan në pajisjen tuaj emrin, numrin ose mesazhin që shkruani në
             formular: ato mbahen vetëm në memorien e faqes derisa ta dërgoni ose ta mbyllni. (Shfletuesi
             juaj mund t&apos;i mbajë mend vetë, nëse keni aktivizuar plotësimin automatik.)
+          </p>
+
+          <h2 id="lista" className="mt-10 text-2xl font-extrabold">Lista falas dhe email-et tona</h2>
+          <p className="mt-3">
+            Kur kërkoni listën falas, ruajmë adresën tuaj të email-it, ditën dhe orën, vendin në faqe ku e
+            kërkuat dhe, kur ekziston, burimin dhe emrin e reklamës (UTM). Adresën e përdorim për
+            t&apos;ju dërguar listën që kërkuat.
+          </p>
+          <p className="mt-3">
+            Këshilla dhe oferta ju dërgojmë vetëm nëse shënoni vetë kutinë përkatëse, te lista ose te
+            kërkesa për ofertë. Atëherë ruajmë edhe fjalinë që pranuat dhe kohën kur e pranuat. Shënojmë
+            edhe cilat email-e ju kemi dërguar dhe nëse na keni dërguar një kërkesë për pastrim, që të mos
+            ju shkruajmë pa nevojë.
+          </p>
+          <p className="mt-3">
+            Email-et dërgohen përmes Resend, që i përpunon të dhënat në emrin tonë. Çdo email i listës ka
+            një lidhje ku çregjistroheni me një buton. Pas çregjistrimit i ruajmë adresën dhe të dhënat e
+            mësipërme, por nuk ju shkruajmë më. Nëse doni t&apos;i fshijmë krejt, na shkruani në{" "}
+            <a href={`mailto:${business.email}`} className="underline underline-offset-4">{business.email}</a>.
           </p>
 
           <h2 className="mt-10 text-2xl font-extrabold">Si i përdorim</h2>
@@ -77,7 +97,7 @@ export default function PrivatesiaPage() {
 
           <h2 className="mt-10 text-2xl font-extrabold">Të drejtat tuaja</h2>
           <p className="mt-3">
-            Mund të kërkoni në çdo kohë të shihni, të korrigjoni ose të fshini të dhënat, fotot dhe
+            Mund të kërkoni në çdo kohë të shihni, të korrigjoni ose të fshini të dhënat, email-in, fotot dhe
             videot që na keni dhënë, duke na kontaktuar në {business.phoneDisplay} ose në WhatsApp.
           </p>
 

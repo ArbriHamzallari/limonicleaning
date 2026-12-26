@@ -9,6 +9,7 @@ import { currentAttribution } from "@/lib/attribution";
 import { CATALOG_VERSION } from "@/lib/booking/catalog";
 import { requestIdFor } from "@/lib/booking/client-id";
 import { guarantee } from "@/lib/guarantee";
+import { listConsentText } from "@/lib/list/consent";
 import { offerCtaLabel } from "@/lib/nav";
 import { normalizePhone } from "@/lib/phone";
 import {
@@ -319,7 +320,8 @@ function AreaStep({ value, onAnswer }: { value: OfferAnswers["areaM2"]; onAnswer
   );
 }
 
-function ContactStep({
+/** The last screen. Exported for its test. */
+export function ContactStep({
   answers,
   startedAt,
   contact,
@@ -339,6 +341,7 @@ function ContactStep({
   setBusy: (value: boolean) => void;
 }) {
   const [honeypot, setHoneypot] = useState("");
+  const [listConsent, setListConsent] = useState(false);
   const [errors, setErrors] = useState<Partial<Contact>>({});
   const [sendError, setSendError] = useState<SendError | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -385,6 +388,7 @@ function ContactStep({
           ...content,
           clientRequestId: requestId(content),
           pagePath: "/oferta",
+          listConsent: listConsent && Boolean(content.email),
           utmSource: tags.utm_source,
           utmCampaign: tags.utm_campaign,
           utmContent: tags.utm_content,
@@ -454,6 +458,18 @@ function ContactStep({
         placeholder: "06X XXX XXXX",
       })}
       {input("email", "Email-i, nëse doni", { type: "email", inputMode: "email", autoComplete: "email", maxLength: 120 })}
+      {contact.email.trim() && (
+        <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2 text-base">
+          <input
+            type="checkbox"
+            name="listConsent"
+            checked={listConsent}
+            onChange={(e) => setListConsent(e.target.checked)}
+            className="h-6 w-6 shrink-0 accent-lemon"
+          />
+          {listConsentText}
+        </label>
+      )}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="o-website">Mos e plotësoni</label>
         <input id="o-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />

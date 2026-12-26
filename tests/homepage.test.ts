@@ -20,6 +20,7 @@ const sectionOrder = [
   "ekipi-titulli",
   "pyetje-titulli",
   "gati-titulli",
+  "lista-titulli",
 ];
 
 describe("homepage", () => {
@@ -31,8 +32,10 @@ describe("homepage", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("has no form: every page action opens the offer or WhatsApp", () => {
-    expect(/<form|id="rezervo"/.test(html)).toBe(false);
+  it("has one form, the free list by email: every other action opens the offer or WhatsApp", () => {
+    expect(html.match(/<form/g)).toHaveLength(1);
+    expect(html.indexOf("<form")).toBeGreaterThan(html.indexOf('id="lista-titulli"'));
+    expect(html).not.toContain('id="rezervo"');
   });
 
   it("shows the first four pairs and leaves the rest to /puna-jone", () => {

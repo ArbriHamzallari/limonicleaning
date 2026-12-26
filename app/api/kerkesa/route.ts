@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/phone";
 import { CATALOG_VERSION, cleanPriorities, estimateFor, isServiceKey, validateAnswers } from "@/lib/booking/catalog";
 import { findSubmitted, submitRequest } from "@/lib/booking/requests";
 import { notifyOwnerNewRequest } from "@/lib/booking/notify-owner";
+import { noteRequest } from "@/lib/list/after";
 import { isValidYmd, tzDate } from "@/lib/booking/time";
 import { looksLikeToken } from "@/lib/booking/tokens";
 import { isPreferredDateInRange, preferredTimeValues } from "@/lib/booking/preferred-time";
@@ -21,9 +22,12 @@ const logFailure = (error: unknown) => {
   console.error("[kerkesa] request failed:", error instanceof Error ? error.name : "unknown");
   return null;
 };
-/** Alerts for a retry too: the first attempt may have died before its alert. Only one is ever sent. */
-function savedResponse(saved: { requestId: string; token: string; held: boolean }, demo: boolean) {
+/** Runs for a retry too: the first attempt may have died before its alert. Only one is ever sent.
+ *  An email on the request ends the list sequence for that address, ticked box or not. */
+function savedResponse(saved: { requestId: string; token: string; held: boolean }, demo: boolean, input: z.infer<typeof schema>) {
   if (!demo) after(() => notifyOwnerNewRequest(saved.requestId));
+  const { email, listConsent: consent, utmSource, utmCampaign, utmContent } = input;
+  if (!demo && email) after(() => noteRequest({ email, consent, utmSource, utmCampaign, utmContent }));
   return NextResponse.json({ ok: true, statusUrl: `/kerkesa/${saved.token}`, held: saved.held });
 }
 const zones = { tirane: "Tiranë", kamez: "Kamëz", durres: "Durrës", tjeter: "Tjetër" } as const;
@@ -43,6 +47,8 @@ const schema = z.object({
   }),
   channel: z.enum(["WHATSAPP", "TELEFON"]).catch("WHATSAPP"),
   email: optionalEmail,
+  /** The box for tips and offers by email. Anything but true is no, and never refuses the request. */
+  listConsent: z.unknown().optional().transform((v) => v === true),
   zone: z.enum(["tirane", "kamez", "durres", "tjeter"], "Zgjidhni zonën."),
   areaDetail: z.string().trim().max(120).optional(),
   mediaIds: z.array(z.string().max(40)).max(8).default([]),
@@ -92,7 +98,7 @@ export async function POST(request: Request) {
   // date may have passed or the prices changed since, but it must never be told "not sent".
   try {
     const saved = await findSubmitted(input.clientRequestId);
-    if (saved) return savedResponse(saved, demo);
+    if (saved) return savedResponse(saved, demo, input);
   } catch (error) {
     logFailure(error);
     return NextResponse.json({ error: FAILED }, { status: 500 });
@@ -154,5 +160,5 @@ export async function POST(request: Request) {
     const status = result.code === "slot-taken" || result.code === "slot-invalid" ? 409 : result.code === "media" ? 422 : 500;
     return NextResponse.json({ error: result.message, code: result.code }, { status });
   }
-  return savedResponse(result, demo);
+  return savedResponse(result, demo, input);
 }
