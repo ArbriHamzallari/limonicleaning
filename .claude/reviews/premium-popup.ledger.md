@@ -32,4 +32,13 @@ No P0, P1 or P2.
 | R2-3 | P3 | page-behind-scrolls | `components/ListPopupDialog.tsx` | The comment said the page behind is left alone, but it can scroll | Comment corrected. No scroll lock: it would remove the scrollbar and shift the layout. |
 | R2-4 | P3 | whatsapp-fallback-not-remembered | `components/ListForm.tsx` | WhatsApp in the failure message did not wait 21 days | Fixed: `onWhatsApp`. |
 
-State: one round in a row without a P1 or P2. The stop rule asks for two; a third review agent needs the owner's approval, so the review is open at this point. The fixes of round 2 are P3 only.
+## Round 3 (26 Dec 2026), branch `cecaf3d...34924d4`, approved by the owner
+
+No P0, P1 or P2.
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| R3-1 | P3 | opens-over-in-flight-signup | `components/ListPopup.tsx` | The pop-up could open over the list form in the page while it was being sent or held a half-typed address without focus | Reproduced, fixed in `3789304`: `data-list-form-busy`. |
+| R3-2 | P3 | hero-height-ignores-top-bar | `components/PageParts.tsx` | The photo hero ran 40 to 52px below the first screen under the new yellow bar | Reproduced, fixed in `3789304`: 132px instead of 80px. Where the text itself is taller than the window it still runs over. |
+
+State: closed. Rounds 2 and 3 in a row have no P1 or P2, which meets the stop rule. The fixes of round 3 are P3 only, tested and not reviewed again.
