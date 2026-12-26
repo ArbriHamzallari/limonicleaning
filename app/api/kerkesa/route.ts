@@ -8,6 +8,7 @@ import { findSubmitted, submitRequest } from "@/lib/booking/requests";
 import { notifyOwnerNewRequest } from "@/lib/booking/notify-owner";
 import { noteRequest } from "@/lib/list/after";
 import { isValidYmd, tzDate } from "@/lib/booking/time";
+import { areaText } from "@/lib/booking/zones";
 import { looksLikeToken } from "@/lib/booking/tokens";
 import { isPreferredDateInRange, preferredTimeValues } from "@/lib/booking/preferred-time";
 import { optionalEmail } from "@/lib/booking/contact-fields";
@@ -30,7 +31,6 @@ function savedResponse(saved: { requestId: string; token: string; held: boolean 
   if (!demo && email) after(() => noteRequest({ email, consent, utmSource, utmCampaign, utmContent }));
   return NextResponse.json({ ok: true, statusUrl: `/kerkesa/${saved.token}`, held: saved.held });
 }
-const zones = { tirane: "Tiranë", kamez: "Kamëz", durres: "Durrës", tjeter: "Tjetër" } as const;
 // Dropped, never refused, when malformed: an ad link must not cost a request.
 const adValue = (param: Parameters<typeof cleanAdValue>[0]) => z.unknown().optional().transform((v) => cleanAdValue(param, v));
 
@@ -139,7 +139,7 @@ export async function POST(request: Request) {
     channel: input.channel,
     email: input.email,
     preferredTime: preferredDate ? input.preferredTime : undefined,
-    area: [zones[input.zone], input.areaDetail].filter(Boolean).join(", "),
+    area: areaText(input.zone, input.areaDetail),
     outsideTirana,
     draftKey: looksLikeToken(input.draftKey) ? input.draftKey : undefined,
     mediaIds: input.mediaIds,

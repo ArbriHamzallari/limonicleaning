@@ -9,6 +9,7 @@ import {
   answerTo,
   cleanSavedAnswers,
   firstOpenStep,
+  isQualified,
   offerPreset,
   questionsFor,
   summaryLabel,
@@ -215,5 +216,29 @@ describe("answerTo", () => {
 
   it("touches nothing else for the other questions", () => {
     expect(answerTo("zone", "durres")).toEqual({ zone: "durres" });
+  });
+});
+
+describe("isQualified: which event Meta learns from", () => {
+  it("is true only for soon and inside the area of the ads", () => {
+    const yes: [string, string][] = [];
+    for (const timing of ["sa-me-shpejt", "kete-muaj", "me-vone", "po-shoh-cmimet"] as const) {
+      for (const zone of ["tirane", "kamez", "durres", "tjeter"] as const) {
+        if (isQualified({ timing, zone })) yes.push([timing, zone]);
+      }
+    }
+    expect(yes).toEqual([
+      ["sa-me-shpejt", "tirane"],
+      ["sa-me-shpejt", "kamez"],
+      ["sa-me-shpejt", "durres"],
+      ["kete-muaj", "tirane"],
+      ["kete-muaj", "kamez"],
+      ["kete-muaj", "durres"],
+    ]);
+  });
+
+  it("is false while an answer is missing", () => {
+    expect(isQualified({ timing: "sa-me-shpejt" })).toBe(false);
+    expect(isQualified({ zone: "tirane" })).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { zoneLabels } from "../booking/zones";
 import { services, type Answers, type ServiceKey } from "../booking/catalog";
 import { ESTIMATE_MAX_M2, ESTIMATE_MIN_M2 } from "../quote";
 
@@ -53,10 +54,10 @@ export const timingOptions = [
 ] as const;
 
 const zoneOptions = [
-  option("tirane", "Tiranë"),
-  option("kamez", "Kamëz"),
-  option("durres", "Durrës"),
-  option("tjeter", "Tjetër"),
+  option("tirane", zoneLabels.tirane),
+  option("kamez", zoneLabels.kamez),
+  option("durres", zoneLabels.durres),
+  option("tjeter", zoneLabels.tjeter),
 ] as const;
 
 export type What = ValueOf<typeof whatOptions>;
@@ -71,6 +72,17 @@ export const timings = timingOptions.map((o) => o.value) as [Timing, ...Timing[]
 /** The timing answer as the customer read it, or null for a request that has none. */
 export function timingLabel(value: string | null | undefined): string | null {
   return timingOptions.find((o) => o.value === value)?.label ?? null;
+}
+
+const SOON: readonly Timing[] = ["sa-me-shpejt", "kete-muaj"];
+const AD_ZONES: readonly Zone[] = ["tirane", "kamez", "durres"];
+
+/**
+ * Wants the cleaning soon, in the area the ads are for. It only decides which event Meta learns
+ * from: every request is saved, reaches the owner and gets the same confirmation page.
+ */
+export function isQualified({ timing, zone }: Pick<OfferAnswers, "timing" | "zone">): boolean {
+  return timing !== undefined && zone !== undefined && SOON.includes(timing) && AD_ZONES.includes(zone);
 }
 
 /** Service pages that belong to "Biznes, hotel ose pallat", as the team reads them. */
