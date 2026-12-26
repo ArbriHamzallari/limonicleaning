@@ -23,7 +23,7 @@ export default function PrivatesiaPage() {
         </div>
         <article className="mx-auto mt-6 max-w-3xl">
           <SplitHeading as="h1" {...splitTitle("Politika e Privatësisë")} className="text-[clamp(42px,4.4vw,68px)]! wrap-break-word" />
-          <p className="mt-3 text-sm">Përditësuar së fundmi: nëntor 2026.</p>
+          <p className="mt-3 text-sm">Përditësuar së fundmi: dhjetor 2026.</p>
 
           <p className="mt-8">
             Kjo faqe shpjegon çfarë të dhënash mbledh {business.name} kur përdorni faqen tonë, si i
@@ -34,10 +34,11 @@ export default function PrivatesiaPage() {
           <p className="mt-3">
             Kur plotësoni formularin e kërkesës për vlerësim, ruajmë vetëm atë që na jepni: emrin,
             numrin e telefonit, llojin e pastrimit dhe mënyrën si preferoni t&apos;ju kontaktojmë.
-            Nëse i plotësoni, ruajmë edhe zonën ose qytetin, sipërfaqen, gjendjen e pronës, kohën ose
+            Nëse i plotësoni, ruajmë edhe zonën ose qytetin, sipërfaqen, gjendjen e pronës, sa shpejt ju duhet pastrimi, kohën ose
             datën që preferoni, mënyrën e vlerësimit, zonat që ju interesojnë dhe mesazhin. Ruajmë
-            gjithashtu faqen nga u dërgua kërkesa dhe, kur ekziston, burimin e reklamës (UTM), që të
-            kuptojmë si na gjetët. Formulari nuk kërkon adresën e saktë dhe nuk ngarkon foto.
+            gjithashtu faqen nga u dërgua kërkesa dhe, kur ekziston, burimin dhe emrin e
+            reklamës (UTM) dhe numrin e klikimit që i shton lidhjes Meta (fbclid), që të
+            kuptojmë si na gjetët.
           </p>
           <p className="mt-3">
             Kur dërgoni një kërkesë për vlerësim, ruajmë edhe përgjigjet për pronën, datën ose orën që
@@ -83,8 +84,8 @@ export default function PrivatesiaPage() {
           <h2 className="mt-10 text-2xl font-extrabold">Cookies</h2>
           <p className="mt-3">
             Kjo faqe nuk përdor cookies reklamimi dhe vetë nuk vendos cookies. Në shfletuesin tuaj ruan
-            vetëm dy gjëra pa të dhëna personale: burimin e reklamës (UTM) deri sa të mbyllni skedën, dhe
-            nëse keni mbyllur sugjerimin për ta shtuar faqen në ekranin kryesor. Nëse aktivizohet Google
+            vetëm dy gjëra, pa emër, telefon ose email: të dhënat e reklamës (UTM dhe fbclid) dhe
+            përgjigjet tuaja te faqja e ofertës, të dyja deri sa të mbyllni skedën. Nëse aktivizohet Google
             Analytics, ai përdor cookies për të matur vizitat; nuk i dërgojmë emra, numra ose mesazhe.
           </p>
 

@@ -2,12 +2,13 @@ import { businessPath, serviceIndex, serviceSlugs, type PageKey } from "./servic
 
 /**
  * The main button's label and target. Set here and nowhere else.
- * The target moves to /oferta when that page exists (prompts/09-premium-funnel.md, Task 4).
+ * /kerko-oferte, the long form with a date and photos, is linked from /kontakt only;
+ * the Home Screen shortcut (app/manifest.ts) and the old /rezervo and /cmimet addresses also open it.
  */
 export const offerCtaLabel = "Merrni ofertë të personalizuar";
 /** The longer form, in the hero and the closing section of the homepage. */
 export const offerCtaLongLabel = "Merrni ofertë të personalizuar për pastrimin e shtëpisë suaj";
-export const offerHref = "/kerko-oferte";
+export const offerHref = "/oferta";
 /** The main button's link from a page about one service: the form opens with that service chosen. */
 export const offerHrefFor = (service?: PageKey | null) => (service ? `${offerHref}?sherbimi=${service}` : offerHref);
 export const businessCtaLabel = "Merrni ofertë për biznesin tuaj";

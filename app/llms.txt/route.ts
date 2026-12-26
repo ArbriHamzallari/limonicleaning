@@ -26,7 +26,7 @@ export function GET() {
     `- [Puna jonë](${siteUrl}/puna-jone): foto dhe video reale nga pastrimet`,
     `- [Rreth nesh](${siteUrl}/rreth-nesh)`,
     `- [Pyetje të shpeshta](${siteUrl}/faq)`,
-    `- [Kërko ofertë](${siteUrl}/kerko-oferte)`,
+    `- [Ofertë e personalizuar](${siteUrl}/oferta): kërkesë për ofertë me shkrim, jo rezervim`,
     `- [Kontakt](${siteUrl}/kontakt)`,
     "",
   ];

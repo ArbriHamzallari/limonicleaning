@@ -2,8 +2,11 @@ import Image from "next/image";
 import { buttonClasses } from "@/components/Button";
 import { SplitHeading } from "@/components/SplitHeading";
 
-/** The machine's tank after a wash: the shortest proof that extraction works. */
-export function WaterProof() {
+/**
+ * The machine's tank after a wash: the shortest proof that extraction works. The link leads to the
+ * homepage's services, so other pages leave it out.
+ */
+export function WaterProof({ moreLink = true }: { moreLink?: boolean }) {
   return (
     <section
       id="puna"
@@ -31,9 +34,11 @@ export function WaterProof() {
         <p className="max-w-[440px] text-xl text-pretty">
           Kjo është depozita e makinerisë sonë pas larjes. Uji i pastër futet në pëlhurë dhe del bashkë me papastërtinë.
         </p>
-        <a href="#sherbimet" className={buttonClasses({ variant: "link", size: "lg" })}>
-          Shikoni çfarë lajmë
-        </a>
+        {moreLink && (
+          <a href="#sherbimet" className={buttonClasses({ variant: "link", size: "lg" })}>
+            Shikoni çfarë lajmë
+          </a>
+        )}
       </div>
     </section>
   );

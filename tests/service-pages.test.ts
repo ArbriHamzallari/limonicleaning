@@ -100,7 +100,7 @@ describe.each(pages.map((page) => [page.key, page] as const))("service page %s",
   });
 
   it("leads to the offer form with its own service, and carries no form", () => {
-    const offers = [...html.matchAll(/href="(\/kerko-oferte[^"]*)"/g)].map((m) => m[1]);
+    const offers = [...html.matchAll(/href="(\/oferta[^"]*)"/g)].map((m) => m[1]);
     expect(offers.length).toBeGreaterThanOrEqual(3);
     expect(new Set(offers)).toEqual(new Set([offerHrefFor(key)]));
     expect(html).not.toMatch(/<form|id="rezervo"|href="#rezervo"/);

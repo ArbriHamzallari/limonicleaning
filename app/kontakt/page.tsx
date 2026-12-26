@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Closing } from "@/components/home/Closing";
 import { PageHero } from "@/components/PageHero";
@@ -48,6 +49,12 @@ export default function KontaktPage() {
             Telefononi
           </PhoneButton>
         </div>
+        <p className="mt-6">
+          Doni të zgjidhni një datë ose të ngarkoni foto?{" "}
+          <Link href="/kerko-oferte" className="inline-flex min-h-12 items-center underline decoration-lemon decoration-2 underline-offset-4">
+            Plotësoni formularin e gjatë
+          </Link>
+        </p>
       </PageHero>
 
       {/* Only confirmed details from lib/business.ts (email, social profiles); no hours or street address yet. */}

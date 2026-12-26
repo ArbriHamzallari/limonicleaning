@@ -12,6 +12,7 @@ const staticRoutes: { path: string; lastModified: string }[] = [
   { path: "", lastModified: CONTENT_UPDATED },
   { path: "/sherbime", lastModified: CONTENT_UPDATED },
   { path: "/per-biznese", lastModified: CONTENT_UPDATED },
+  { path: "/oferta", lastModified: "2026-12-26" },
   { path: "/kerko-oferte", lastModified: CONTENT_UPDATED },
   { path: "/puna-jone", lastModified: CONTENT_UPDATED },
   { path: "/rreth-nesh", lastModified: CONTENT_UPDATED },

@@ -93,7 +93,10 @@ describe("/kerko-oferte", () => {
     expect(asked.length).toBeGreaterThan(0);
     for (const q of asked) {
       expect(page).toContain(q.label);
-      if ("options" in q) for (const option of q.options) expect(page).toContain(option.label);
+      if ("options" in q) {
+        // "E papërcaktuar" is what /oferta saves when it did not ask; nobody picks it here.
+        for (const o of q.options) if (o.hidden) expect(page).not.toContain(o.label); else expect(page).toContain(o.label);
+      }
     }
   });
   it("opens a different form for every service", async () => {
