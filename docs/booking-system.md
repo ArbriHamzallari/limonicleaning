@@ -206,7 +206,7 @@ Sync rules:
 
 - `npm test`: 78 unit tests (time zone/DST, catalogue, pricing, checklists, availability, upload
   rules, owner login) + the earlier site tests.
-- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 61 tests against a real local
+- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 95 tests (32 of them for the email list, `docs/email-list.md`) against a real local
   Postgres and the fake Google API: hold + single private event without personal data; duplicate
   submit; **two simultaneous requests for the last crew (one wins)**; manual busy time blocks;
   **Google outage → preferred date, no hold**; calendar write failure → hold kept, FAILED, retried
