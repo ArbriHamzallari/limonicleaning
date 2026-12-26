@@ -64,12 +64,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
   const lastInfo = [...r.events].reverse().find((e) => e.action === "asked_for_info");
   const waText =
     r.status === "AWAITING_INFO"
-      ? `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning. Për kërkesën tuaj na duhen disa të dhëna: ${String((lastInfo?.detail as { message?: string } | null)?.message ?? "")}\nMund të përgjigjeni këtu: ${link}`
+      ? `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning. Për kërkesën tuaj na duhen disa të dhëna: ${String((lastInfo?.detail as { message?: string } | null)?.message ?? "")}\nMund të përgjigjeni këtu: ${link}`
       : r.status === "AWAITING_CUSTOMER"
-        ? `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning. Ju përgatita ofertën e rishikuar. Mund ta shihni dhe ta pranoni këtu: ${link}`
+        ? `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning. Ju përgatitëm ofertën e rishikuar. Mund ta shihni dhe ta pranoni këtu: ${link}`
         : r.status === "CONFIRMED"
           ? `Përshëndetje ${firstName}, pastrimi juaj u konfirmua: ${describeDate(snap.date)}. Detajet: ${link}`
-          : `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning për kërkesën tuaj. Mund ta shihni këtu: ${link}`;
+          : `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning për kërkesën tuaj. Mund ta shihni këtu: ${link}`;
   const minDate = tzDate(new Date());
 
   return (
