@@ -302,3 +302,32 @@ model RequestEvent {
   @@index([requestId, at])
   @@map("request_events")
 }
+
+/// Email list (docs/email-list.md): people who asked for the free list, or ticked the marketing
+/// box on /oferta. Marketing email goes only to rows with marketingConsent and no unsubscribedAt.
+model Subscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique // lower case, trimmed
+  marketingConsent Boolean   @default(false)
+  consentText      String? // the exact sentence shown next to the box
+  consentAt        DateTime?
+  consentSource    String? // where the box was ticked, which can differ from the first visit
+  source           String // first visit: "popup" | "footer" | "oferta"
+  utmSource        String?
+  utmCampaign      String?
+  utmContent       String?
+  tokenHash        String    @unique
+  tokenEnc         String
+  listRequestedAt  DateTime? // set while a requested list is still to be sent
+  listSentAt       DateTime?
+  listInstantAt    DateTime? // last list sent right after a sign-up, counted against the daily limit
+  step             Int       @default(0) // number of the last email sent
+  nextSendAt       DateTime?
+  unsubscribedAt   DateTime?
+  convertedAt      DateTime? // sent a cleaning request with the same email
+  syncPending      Boolean   @default(false) // Resend does not know the latest consent yet
+  createdAt        DateTime  @default(now())
+
+  @@index([nextSendAt])
+  @@map("subscribers")
+}

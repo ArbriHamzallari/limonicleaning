@@ -14,7 +14,7 @@
     "media:oct24": "node scripts/prepare-oct24-media.mjs",
     "test": "vitest run",
     "admin:hash": "node scripts/admin-hash.mjs",
-    "test:integration": "vitest run tests/integration"
+    "test:integration": "vitest run --no-file-parallelism tests/integration"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1162.0",

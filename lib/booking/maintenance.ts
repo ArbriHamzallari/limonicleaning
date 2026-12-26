@@ -7,12 +7,16 @@
 //  5. Delete uploads never attached to a request (24 h).
 //  6. Delete media of closed requests after MEDIA_RETENTION_DAYS, only if set.
 //  7. Email the owner a digest of anything needing attention (stale holds, sync problems).
+//  8. Send the list emails that are due and bring Resend's contacts up to date (docs/email-list.md).
+//     Last, so that owner emails are never left without a place in the daily limit.
 import { prisma } from "../prisma";
 import { getBookingSettings } from "./settings";
 import { calendarPending, checkDrift, syncCalendar } from "./calendar-sync";
 import { releaseReservations } from "./reservations";
 import { getStorage } from "./storage";
 import { tzDate } from "./time";
+import { sendDueListEmails } from "../list/send";
+import { syncPendingContacts } from "../list/contacts";
 import { ALERT_TIMEOUT_MS, alertUndelivered, notifyOwnerNewRequest, sendOwnerDigest } from "./notify-owner";
 import { services, type ServiceKey } from "./catalog";
 
@@ -20,7 +24,7 @@ const OPEN = ["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER"] as const;
 
 export async function runMaintenance(now = new Date()) {
   const s = getBookingSettings();
-  const summary = { alerted: 0, retried: 0, drift: 0, expired: 0, draftsDeleted: 0, mediaDeleted: 0, attention: 0, digest: "skipped" as string };
+  const summary = { alerted: 0, retried: 0, drift: 0, expired: 0, draftsDeleted: 0, mediaDeleted: 0, attention: 0, digest: "skipped" as string, listSent: 0, listSynced: 0 };
 
   // Only requests the owner hasn't acted on, and not the ones whose own submission is still alerting.
   for (const r of await prisma.serviceRequest.findMany({
@@ -113,5 +117,14 @@ export async function runMaintenance(now = new Date()) {
     });
     summary.digest = await sendOwnerDigest(lines).catch(() => "failed");
   }
+
+  // Apart, so an unsubscribe still reaches Resend when the emails fail. Only the name is logged: a raw
+  // database error can contain an address.
+  const failed = (what: string) => (error: unknown) => {
+    console.error(`${what} failed`, { error: error instanceof Error ? error.name : "unknown" });
+    return null;
+  };
+  summary.listSent = (await sendDueListEmails(now).catch(failed("List run")))?.sent ?? 0;
+  summary.listSynced = (await syncPendingContacts().catch(failed("List contact sync"))) ?? 0;
   return summary;
 }

@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       },
       // Private pages (owner panel, customer status links, team job sheets, private media):
       // never indexed, never cached, and the secret link never leaks in a Referer header.
-      ...["/admin/:path*", "/kerkesa/:path*", "/flete-pune/:path*"].map((source) => ({
+      ...["/admin/:path*", "/kerkesa/:path*", "/flete-pune/:path*", "/cregjistrohu/:path*"].map((source) => ({
         source,
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

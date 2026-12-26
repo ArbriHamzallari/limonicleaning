@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 // Guards the analytics privacy invariant in lib/analytics.ts: public code never navigates into a
 // private route on the client (next/link, router.push/replace, redirect), because a document
 // that already runs gtag would then show the private URL.
-const PRIVATE = ["/kerkesa", "/flete-pune", "/admin"];
+const PRIVATE = ["/kerkesa", "/flete-pune", "/cregjistrohu", "/admin"];
 // lib/admin runs only inside the owner panel (private to private).
-const PRIVATE_DIRS = ["app/admin", "app/kerkesa", "app/flete-pune", "lib/admin"];
+const PRIVATE_DIRS = ["app/admin", "app/kerkesa", "app/flete-pune", "app/cregjistrohu", "lib/admin"];
 const ROOTS = ["app", "components", "lib"];
 
 function files(dir: string): string[] {

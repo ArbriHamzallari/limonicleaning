@@ -35,7 +35,7 @@ export type AnalyticsParams = Record<string, string | number>;
 //   from outside the app), never next/link or router.push; tests/private-navigation.test.ts
 //   fails on a client navigation into a private prefix.
 // So the Back button cannot bring a private URL into a document where gtag is running.
-const PRIVATE_PREFIXES = ["/kerkesa", "/flete-pune", "/admin"];
+const PRIVATE_PREFIXES = ["/kerkesa", "/flete-pune", "/cregjistrohu", "/admin"];
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
