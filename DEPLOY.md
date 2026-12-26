@@ -63,7 +63,7 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
    | `WHATSAPP_*`, `OWNER_WHATSAPP` | optional, see `.env.example` |
 
 3. Deploy. Test on the `*.vercel.app` address first: send yourself a request from
-   `/kerko-oferte` and check it arrives (Neon console or `npx prisma studio`).
+   `/oferta` and check it arrives (Neon console or `npx prisma studio`).
 
 ## 4. Connect the domain (Vercel + Hostinger DNS)
 

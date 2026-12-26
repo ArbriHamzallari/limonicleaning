@@ -9,7 +9,8 @@ by hand.
 
 | Part | State |
 |---|---|
-| Customer flow at `/kerko-oferte` (service → questions → photos → estimate and checklist → date → contact → submit) | **Works.** Verified locally on a 390 px phone emulation. |
+| Short offer request at `/oferta` (one question per screen, no date, no photos; every main button leads here) | **Works.** Questions, answer mapping and saved labels: `lib/offer/questions.ts`. Same `POST /api/kerkesa`, plus `timing` and the ad fields below. |
+| Long customer flow at `/kerko-oferte` (service → questions → photos → estimate and checklist → date → contact → submit) | **Works.** Verified locally on a 390 px phone emulation. |
 | Private status page `/kerkesa/<link>` (pending, info request, revised proposal accept/decline, confirmed, cancel) | **Works locally.** |
 | Owner panel `/admin` (login, inbox, review, approve, revise, ask, decline, cancel, complete, job sheet) | **Works locally.** Needs `ADMIN_USERS` + `ADMIN_SESSION_SECRET` in Vercel. |
 | Service questions, pricing rule (home deep clean from 300 lekë të reja/m² only; upholstery is an add-on with its own quote), checklists, versioned snapshots | **Works.** |
@@ -18,6 +19,14 @@ by hand.
 | Photo/video uploads | **Works with the local driver** (development). **Production needs a private S3-compatible bucket** (e.g. Cloudflare R2): not purchased, not configured. Without it, the photo step says uploads are off and offers WhatsApp or "vazhdo pa foto". |
 | Owner email / WhatsApp alerts for requests | Uses the existing Resend / WhatsApp Cloud API setup; delivery status stored apart from booking status. One new-request alert per saved request: if it failed, was cut off or never started, the customer's retry or the daily job sends it (the daily job only while the request is still waiting for a first review). **Not tested with real delivery** (no keys locally). Customers get **no** automatic message. |
 | Daily maintenance (`/api/cron/kerkesa`, Vercel Cron 06:00 UTC) | **Works locally.** Needs `CRON_SECRET` in Vercel. |
+
+### The short request (`/oferta`)
+
+- `timing` (`sa-me-shpejt`, `kete-muaj`, `me-vone`, `po-shoh-cmimet`) and the ad name (`utmContent`) come first in the owner email and in `/admin`. `fbclid` is stored and never shown in an email.
+- An invalid timing, ad tag or click id is dropped; it never blocks a request (`cleanAdValue` in `lib/attribution.ts` is the only filter).
+- What `/oferta` does not ask is saved as a hidden option (`e-papercaktuar`), which the API accepts and `/kerko-oferte` does not show. Sofas chosen with a deep clean become the hidden extra `divanet`, so the checklist says they need their own price.
+- `?sherbimi=<key>` starts at step 2 when the key matches one answer; `me-themel`, `apartamente` and `vila` start at step 1.
+- Answers survive a refresh in `sessionStorage` (`limoni.oferta`); name, phone and email are never written there.
 
 ## 2. States
 

@@ -62,7 +62,8 @@ No test framework; verification is `npm run build`, `npm run lint`, and browser 
 | `/pastrim-apartamentesh-tirane` | Service page (template) |
 | `/pastrim-airbnb-tirane` | Service page + `#pronare` section (Prago partnership) |
 | `/pastrim-zyrash-tirane`, `/pastrim-vilash-tirane`, `/pastrim-me-themel-tirane`, `/pastrim-pas-ndertimit-tirane`, `/pastrim-hotelesh-tirane` | Service pages (template) |
-| `/kerko-oferte` | The lead form; `?sherbimi=<slug>` preselects the service |
+| `/oferta` | Short offer request, one question per screen; `?sherbimi=<key>` carries the service |
+| `/kerko-oferte` | The long lead form with date and photos, linked from `/kontakt`; `?sherbimi=<slug>` preselects the service |
 | `/puna-jone` | Before/after slider, photos, three phone videos |
 | `/rreth-nesh`, `/faq`, `/kontakt` | About, FAQ (only page with FAQPage schema), contact + form |
 | `/blog`, `/blog/[slug]` | No posts yet: `noindex`, not in sitemap or nav |
