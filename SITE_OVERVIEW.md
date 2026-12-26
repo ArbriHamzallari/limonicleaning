@@ -16,16 +16,18 @@ This section supersedes the older sections below where they disagree.
   `Closer` and `WorkLoop` are gone; `POST /api/lead` has no UI caller.
 - **Dates are preferences, not holds**, until live holds are configured
   (`BOOKING_SETTINGS`). Demo slots appear only outside production with `?orare-demo`.
-- **Navigation**: Kryefaqja · Shërbimet · Si funksionon · Rreth nesh; booking button
-  "Rezervoni pastrimin" in the header, on every service hero and in the mobile bar.
-- **Homepage** opens with `HeroReel`: a silent loop of real work
-  (`public/videos/puna-jone-permbledhje.mp4`, no audio stream), fetched only after the
-  load event, never with reduced motion or Save-Data, with a pause button.
+- **Navigation**: Puna jonë · Çmimi · Shërbimet · Ekipi (`mainNav` in `lib/nav.ts`); main
+  button "Merrni ofertë të personalizuar" in the header and on every service hero, short form
+  "Merrni ofertë" in the mobile bar.
+- **Homepage** is built from `components/home/` and opens with `Hero`: a silent loop of the
+  team at work (`public/videos/ekipi-ne-pune-telefon.mp4` and `-desktop.mp4`, no audio
+  stream), fetched only after the load event, never with reduced motion or Save-Data, with
+  a pause button.
 - **Service pages** carry an `overview` (what it is, how it differs, which services to
   compare) from `lib/services.ts`; `/sherbime` adds a situation picker and a regular versus
   deep-clean comparison.
-- **Display type**: Barlow Condensed 800 (`--font-barlow`, `components/DisplayHeading.tsx`)
-  for a few uppercase headings, latin subset, not preloaded. Inter and Barlow are self-hosted
+- **Type**: Newsreader for headings (`components/SplitHeading.tsx`) and Hanken Grotesk for
+  everything else, self-hosted
   through `next/font/local` (`app/fonts/`, OFL licences beside them), so the build never
   fetches from Google Fonts.
 - **Checks**: `npm test` (vitest), `npm run check:media` (every `public/` file referenced
@@ -104,22 +106,11 @@ Permanent redirects in `next.config.ts`: `/rezervo`, `/cmimet` → `/kerko-ofert
 Leads are read with `npx prisma studio` or the DB console (no admin UI by design). `status`
 (`E_RE`, `KONTAKTUAR`, `OFERTE_DERGUAR`, `FITUAR`, `HUMBUR`) is there for manual tracking.
 
-## 6. Design system (editorial, since prompt 04)
+## 6. Design system (black, white and yellow, since prompt 09)
 
-- **Feel:** editorial and photographic, not a component kit. White by default; per page at
-  most one muted block and one dark green block. Asymmetric photo + text (roughly 7/5),
-  photos at their natural aspect (`naturalAspect()` in `lib/photos.ts`), big photos bleed to
-  the screen edge on phones (`Photo bleed`, `BeforeAfterSlider bleed`).
-- **Not allowed:** gradients, glass, blobs, decorative icons, shadows, pills/badges for
-  claims, grids of 3+ identical bordered cards, a background change every section, secondary
-  actions styled as buttons. `rounded-full` only on real buttons.
-- **Type:** Inter only, body 18px, `text-sm` only for captions and legal lines.
-- **Actions:** "Kërko ofertë" only in the header and in heroes (`LeadActions`: yellow button
-  + outline WhatsApp). Elsewhere: `ContactActions` (WhatsApp button + phone as a link) or the
-  `Closer`. Secondary actions are `TextLink`s (underlined, 48px tap area).
-- **Homepage closer / service closer (`Closer`):** heading "Keni një pronë për të pastruar?",
-  WhatsApp (homepage uses the fill-in `waQuoteTemplate`), phone, three numbered steps, then
-  "Ose na lini numrin…" with `LeadForm`, then FAQ.
+- Colours, type, spacing and the rules for buttons are in `CLAUDE.md` ("Brand system" and
+  "Design rules") and `prompts/09-premium-funnel.md`. The homepage follows them; the other
+  pages are rebuilt in Task 3 and still use older components until then.
 - **Service pages:** `lib/services.ts` gives each service a `hero` and its own `sections`
   (`checklist`, `steps`, `photoStory`, `pair`, `text`, `note`) with its own headings.
   `ServicePage` adds only breadcrumbs, hero, a "Mund t'ju interesojë edhe:" link row and the
@@ -127,12 +118,11 @@ Leads are read with `npx prisma studio` or the DB console (no admin UI by design
 - **Lists:** hairline dividers (`Checklist`, `FaqItem`, `ServiceList` on `/sherbime`), no boxes.
 - **Photo rule:** a photo appears once per page. `npm run check:images` (after a build) fails
   if `/` or any service page renders the same image twice.
-- **LeadForm:** service, name, phone, optional message. `Lead.area` / `channel` keep their
-  defaults.
-- **Mobile:** sticky bar with WhatsApp · Telefono (56px), hidden on `/kerko-oferte` and while
-  typing. Header: 48px phone button + full-screen menu (includes Kontakt and FAQ).
-- **Copy:** "përvojë" (never "eksperiencë"), always the team's experience. Prago only on the
-  homepage Airbnb block and `/pastrim-airbnb-tirane#pronare`, as "Bashkëpunojmë me Prago…".
+- **Mobile:** sticky bar with WhatsApp · Merrni ofertë · Telefono (56px). It steps aside while
+  the homepage hero or a form is on screen and while a field that opens the keyboard has focus.
+  Header: logo and menu button; the full-screen menu adds Për biznese, FAQ and Kontakt.
+- **Copy:** "përvojë" (never "eksperiencë"), always the team's experience. Prago only on
+  `/pastrim-airbnb-tirane#pronare`, as "Bashkëpunojmë me Prago…".
 
 ## 7. Photos and videos
 

@@ -3,6 +3,7 @@
 // One published price only (deep cleaning of homes, lib/quote.ts); no em dashes, nothing beyond
 // the confirmed facts in CLAUDE.md.
 
+import { guarantee } from "./guarantee";
 import { deepCleanPriceAnswer } from "./services";
 import {
   DEEP_CLEAN_EXAMPLE_M2,
@@ -119,28 +120,8 @@ const faqSchedule: FaqEntry = {
   answer: "Po. Ditën dhe orën i caktojmë bashkë kur ju kontaktojmë për ofertën.",
 };
 
-/** The four shown on the homepage. */
-export const homeFaq: FaqEntry[] = [faqPrice, faqPhotos, faqRequest, faqVisit];
-
-/** Homepage "Si funksionon": what happens after a request. Never implies a held date or a free visit. */
-export const howItWorks = [
-  {
-    title: "Zgjidhni shërbimin dhe një datë",
-    text: "Data që zgjidhni është e preferuar. Nuk mbahet derisa ta konfirmojmë bashkë.",
-  },
-  {
-    title: "Ju telefonojmë",
-    text: "Sqarojmë punën. Kur duhet, caktojmë një vizitë; nëse ka kosto, jua themi që më parë.",
-  },
-  {
-    title: "Plan dhe ofertë me shkrim",
-    text: "Pa pagesë dhe pa detyrim. Në ofertë shkruhet çfarë përfshihet dhe totali.",
-  },
-  {
-    title: "Konfirmojmë ditën",
-    text: "Ditën dhe orën e caktojmë vetëm pasi të pranoni ofertën.",
-  },
-];
+/** The five shown on the homepage; the first one is open. */
+export const homeFaq: FaqEntry[] = [faqRequest, guarantee.faq, faqPhotos, faqUnits, faqArea];
 
 /** Deep-cleaning page: its own price answer plus the shared practical ones. */
 export const deepCleanFaq: FaqEntry[] = [
@@ -174,6 +155,7 @@ export const faqEntries: FaqEntry[] = [
   faqPlan,
   faqPhotos,
   faqRequest,
+  guarantee.faq,
   faqHowToAsk,
   faqArea,
   faqVisit,

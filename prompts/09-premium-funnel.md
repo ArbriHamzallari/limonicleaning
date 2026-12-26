@@ -147,7 +147,7 @@ Order, and nothing else: hero, four facts, water, before and after, price, servi
 - [ ] Facts: 50+, 10+, 7, 3, with the labels in the reference. All four are confirmed in `CLAUDE.md`.
 - [ ] Water: "Hyn ujë i pastër. / Del ky." with `uji-i-ndotur-ne-depozite-te-makines.jpg`. It stays a photo.
 - [ ] Before and after: a list in `lib/proof.ts` of `{ before, after, title, service }`. Homepage, in this order: the shower (large), then office, villa stairs and drain (small). Titles: "Dushi i një banje", "Zyrë e re", "Vilë pas punimeve", "Sifoni i banjës". Label each half "Para" and "Pas" on the picture. `/puna-jone` shows all of them. Adding a pair must be one entry and two files.
-- [ ] Don't publish yet: `divan-gri-shenja-stilolapsi` and `divan-kafe`. The two photos in each folder are taken from different angles, so ask Arbri to confirm that they show the same spot.
+- [ ] Sofas (Arbri, 26 Dec 2026): `divan-gri-shenja-stilolapsi` is one sofa from two angles and may be published. It is the fifth pair in `lib/proof.ts`, so `/puna-jone` shows it, side by side and never in a slider; Task 3 also uses it on the sofa page. The text may say the pen marks came out, never that the sofa has no marks at all. `divan-kafe` is dropped for good: don't use it on any page. The originals stay in `media-source/`.
 - [ ] Price: slider from `ESTIMATE_MIN_M2` to `ESTIMATE_MAX_M2`, step 5, starting at `DEEP_CLEAN_EXAMPLE_M2`. Use `deepCleanEstimate` and `formatLek`. Test: changing `DEEP_CLEAN_RATE_LEK` changes the text, with no number written in the component.
 - [ ] Guarantee: one constant, `lib/guarantee.ts`, used by the price section, the FAQ, `/oferta` and `/kushtet`, so the wording never differs.
   - Price section, under the calculator: "Diçka nuk u bë siç duhet? / Kthehemi pa pagesë." and "Na shkruani brenda 24 orëve nga përfundimi i pastrimit. Nëse një nga punët e shkruara në ofertë nuk është bërë siç duhet, kthehemi dhe e rregullojmë."
@@ -360,7 +360,7 @@ Change one at a time, only once `/oferta` and the homepage get at least 100 visi
 | New price, if it changes | `lib/quote.ts` | 300 lekë/m² |
 | GA4 ID: **received 26 December, `G-YW2M14JWSF`** | Task 7, `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Set it in Vercel (Production only) when the consent bar is ready, not before |
 | Meta Pixel ID (Dataset ID): **received 26 December, `1728598761974945`** | Task 7, `NEXT_PUBLIC_META_PIXEL_ID` | Same rule: Vercel Production only, when the consent bar is ready |
-| Permission for the new photos and video: the villa owner, the office, the other homes, and every team member whose face shows | `_web-ready/`, hero video | Don't publish. Build on a private preview |
+| Permission for the new photos and video: **given by Arbri, 26 December 2026**, for the villa owner, the office, the other homes, and every team member whose face shows | `_web-ready/`, hero video | May be published |
 
 ## 8. Numbers to watch every Monday
 

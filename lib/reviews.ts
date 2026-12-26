@@ -1,9 +1,9 @@
-// Customer reviews for the homepage carousel (components/ReviewsCarousel.tsx).
+// Customer reviews for the homepage and /per-biznese (components/home/Reviews.tsx).
 //
 // Only real reviews go here: copied word for word from where the customer wrote them (Google
 // Maps, Facebook, Instagram, WhatsApp with the customer's permission), with the name shown the
 // first name and initial (Arbri, 27 Nov 2026). Never write, edit or
-// translate a review, and never add a star rating or a review count (CLAUDE.md, rule 1).
+// translate a review. The Google rating and count live in lib/google-rating.ts only.
 // Word for word wins over the site's copy rules: a quote keeps the customer's own punctuation
 // (dashes included) and language; mark a non-Albanian quote with `lang`.
 //
@@ -13,7 +13,7 @@
 // Any other source, above all WhatsApp, which has no public page, needs the customer's own
 // agreement, and `approved` is the date the customer gave it.
 //
-// While this list is empty the carousel renders nothing, heading included.
+// While this list is empty the section renders nothing, heading included.
 
 import { business } from "./business";
 
@@ -88,6 +88,40 @@ export const reviews: Review[] = [
     approved: "2026-11-27",
     lang: "en",
   },
+  {
+    quote:
+      '"Shërbim jashtëzakonisht profesional dhe korrekt, i përshtatshëm për mjedise që kërkojnë seriozitet si zyra jonë e avokatisë. Stafi ishte shumë i kujdesshëm, i detajuar dhe diskret. Ambienti shkëlqen dhe prezantohet në mënyrë perfekte për klientët tanë. Rekomandim maksimal!"',
+    author: "Ilir C.",
+    source: "Google",
+    url: listing,
+    approved: "2026-12-25",
+  },
+  {
+    quote:
+      "Jam shumë e kënaqur me shërbimin e Limoni Cleaning! Ekip shumë korrekt, i sjellshëm dhe profesional. Pastrimi u bë me shumë kujdes dhe ambienti shkëlqen. I rekomandoj pa hezitim!",
+    author: "Eralda C.",
+    source: "Google",
+    url: listing,
+    approved: "2026-12-25",
+  },
+  {
+    quote:
+      "Very happy with their cleaning service! They are reliable, professional, and do their work with great care. I highly recommend them!",
+    author: "Anka P.",
+    source: "Google",
+    url: listing,
+    approved: "2026-12-25",
+    lang: "en",
+  },
+  {
+    quote:
+      "Excellent service! The cleaning team did an absolutely outstanding job. The apartment was spotless, fresh, and perfectly prepared. They were professional, reliable, attentive to every detail, and clearly take great pride in their work. Everything was handled perfectly, and we couldn't be happier with the result. Highly recommended! ⭐⭐⭐⭐⭐",
+    author: "Blue Office",
+    source: "Google",
+    url: listing,
+    approved: "2026-12-25",
+    lang: "en",
+  },
 ];
 
 /**
@@ -117,18 +151,14 @@ export function publishableReviews(list: Review[] = reviews): Review[] {
   return list.filter(isPublishable);
 }
 
-/**
- * Development only (`next dev` with ?vleresime-demo): cards that show the layout and say plainly
- * that they are samples. The text is deliberately not plausible as a real review, so it can never
- * pass for one. Returns nothing in production (tests/reviews.test.ts).
- */
-export function demoReviews(): Review[] {
-  if (process.env.NODE_ENV === "production") return [];
-  const sample = (n: number): Review => ({
-    quote: `Shembull ${n}. Këtu shfaqet teksti i vlerësimit, fjalë për fjalë siç e ka shkruar klienti.`,
-    author: "Emri i klientit",
-    source: "Google",
-    approved: "2026-11-27",
-  });
-  return [1, 2, 3, 4, 5].map(sample);
+function byAuthor(authors: string[]): Review[] {
+  return publishableReviews(reviews.filter((r) => authors.includes(r.author))).sort(
+    (a, b) => authors.indexOf(a.author) - authors.indexOf(b.author)
+  );
 }
+
+/** The long review first, then the three short ones (Arbri, 25 Dec 2026). */
+export const homeReviews = () => byAuthor(["Ilir C.", "Eralda C.", "Taulant Xh.", "Anisa M."]);
+
+/** Reviews written by businesses, for /per-biznese. */
+export const businessReviews = () => byAuthor(["Ilir C.", "Blue Office"]);

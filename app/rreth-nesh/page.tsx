@@ -51,7 +51,7 @@ export default function RrethNeshPage() {
         <div className="mt-6 max-w-xl space-y-4 text-lg text-text-muted">
           <p>
             Kompania është e re, por anëtarët e ekipit kanë mbi 10 vjet përvojë në pastrim, të fituar në kompani të
-            tjera pastrimi. Deri tani kemi pastruar mbi 50 prona. Punën e drejton themeluesi, Arbri.
+            tjera pastrimi. Deri tani kemi pastruar mbi 50 prona.
           </p>
           <p>
             Punojmë në Tiranë dhe në zonat përreth, si Kamza dhe Durrësi, një herë ose rregullisht. Pas vlerësimit ju

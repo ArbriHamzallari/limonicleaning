@@ -12,6 +12,7 @@ import { TrackView } from "./TrackView";
 import { Eyebrow } from "./Eyebrow";
 import { IconTile } from "./IconTile";
 import { FeatureCard } from "./FeatureCard";
+import { BusinessReviews } from "./BusinessReviews";
 import { Skyline } from "./Skyline";
 import { BuildingIcon, CameraIcon, CheckIcon, ClipboardIcon, HomeIcon, InfoIcon } from "./icons";
 import {
@@ -27,6 +28,7 @@ import {
 import { pageGroupTitle, type PageKey } from "@/lib/service-index";
 import { naturalAspect } from "@/lib/photos";
 import { latestApartmentPhotos, latestApartmentVideos } from "@/lib/latest-project-media";
+import { businessReviews } from "@/lib/reviews";
 import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
 
 export function ServicePage({ slug }: { slug: ServiceSlug }) {
@@ -230,6 +232,8 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
           </div>
         </Section>
       )}
+
+      {page.key === "biznese" && <BusinessReviews reviews={businessReviews()} headingClass={h2} />}
 
       <BookingSection preset={page.key === "biznese" ? undefined : page.key} intro={page.closer?.text} />
     </>

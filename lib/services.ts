@@ -431,7 +431,7 @@ const data: Record<ServiceSlug, ServiceData> = {
         "Shtëpi dhe zyra që duan vetëm larjen e divaneve, kolltuqeve ose dyshekëve",
         "Kush bën pastrim me themel dhe dëshiron të lajë edhe divanët ose dyshekët",
       ],
-      excluded: ["Garanci që çdo njollë do të hiqet plotësisht", "Tharje e menjëhershme pas larjes"],
+      excluded: ["Premtim që çdo njollë do të hiqet plotësisht", "Tharje e menjëhershme pas larjes"],
       pricing:
         "Si shërbim më vete, çmimi varet nga numri, përmasat, materiali dhe gjendja. Na tregoni çfarë keni dhe ju japim ofertën me shkrim.",
       preparation: [

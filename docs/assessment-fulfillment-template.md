@@ -87,7 +87,9 @@ Kjo ofertë nuk ju detyron të rezervoni. Nëse ju përshtatet, kemi të lirë
 - Sofas, mattresses and carpets are **add-ons**, priced on their own line. List the quantities,
   sizes and materials so both sides know what the price covers.
 - No promises about instant drying, complete stain removal, disinfection, "100% ekologjik",
-  insurance, guarantees, re-cleans or response times. Never describe the visit as free.
+  insurance or response times. Never describe the visit as free.
+- The only guarantee is the 24 hour one, worded exactly as in `lib/guarantee.ts`. No refund and
+  nothing wider.
 - Only real dates. A booking exists only when scope, total and date are all agreed (see
   `docs/sales-handoff.md`, "Konfirmimi i rezervimit").
 - After sending: set the lead's status to `OFERTE_DERGUAR` and fill `quotedTotalLek`

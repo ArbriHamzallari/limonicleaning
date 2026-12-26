@@ -9,10 +9,7 @@ import { waMessageFor } from "@/lib/whatsapp-messages";
 import { trackEvent } from "@/lib/analytics";
 import { jumpToLeadForm } from "@/lib/jump-to-form";
 import { offerCtaShortLabel, offerHref, offerHrefFor } from "@/lib/nav";
-
-function isTextField(el: EventTarget | null) {
-  return el instanceof HTMLElement && el.matches("input, textarea, select, [contenteditable='true']");
-}
+import { opensKeyboard } from "@/lib/opens-keyboard";
 
 const side =
   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-base font-semibold leading-tight text-white hover:bg-white/10";
@@ -52,7 +49,7 @@ export function MobileStickyCta() {
   }, [pathname]);
 
   useEffect(() => {
-    const onFocusIn = (e: FocusEvent) => setTyping(isTextField(e.target));
+    const onFocusIn = (e: FocusEvent) => setTyping(e.target instanceof HTMLElement && opensKeyboard(e.target));
     const onFocusOut = () => setTyping(false);
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);

@@ -9,7 +9,7 @@
 
 import { DEEP_CLEAN_RATE_LEK, ESTIMATE_MAX_M2, ESTIMATE_MIN_M2, formatLek, isPricedHome } from "../quote";
 
-export const CATALOG_VERSION = "2026-12-23.1";
+export const CATALOG_VERSION = "2026-12-26.1";
 
 export type ServiceKey =
   | "apartamente"
@@ -461,7 +461,7 @@ export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTira
       const extraction = picked.length > 0 || carpets === 0;
       if (extraction && (str(a, "material") === "lekure" || str(a, "material") === "nuk-e-di")) clarify.push("Materiali: a lahet me ekstraktim, e konfirmojmë pas fotove ose vlerësimit");
       if (str(a, "stains") !== "jo") clarify.push("Njollat e vjetra: disa mund të mos hiqen plotësisht");
-      excluded.push("Garanci që çdo njollë do të hiqet", "Tharje e menjëhershme: koha varet nga materiali dhe ajrimi");
+      excluded.push("Premtim që çdo njollë do të hiqet", "Tharje e menjëhershme: koha varet nga materiali dhe ajrimi");
       break;
     }
     case "airbnb":

@@ -6,11 +6,13 @@ import { trackEvent } from "@/lib/analytics";
 import { jumpToLeadForm } from "@/lib/jump-to-form";
 import type { PageKey } from "@/lib/service-index";
 
-/** The yellow quote button, with the quote_cta_click event (page key + placement only). */
+/** The quote button (yellow; black on a yellow section), with the quote_cta_click event (page key + placement only). */
 export function QuoteButton({
   href,
   service,
   placement,
+  variant = "secondary",
+  size = "lg",
   className = "",
   jump = false,
   children,
@@ -18,6 +20,8 @@ export function QuoteButton({
   href: string;
   service?: PageKey;
   placement: string;
+  variant?: "secondary" | "onLemon";
+  size?: "lg" | "xl";
   className?: string;
   /** Jump to this page's own form (instant, with focus) instead of following href. */
   jump?: boolean;
@@ -26,8 +30,8 @@ export function QuoteButton({
   return (
     <Button
       href={href}
-      variant="secondary"
-      size="lg"
+      variant={variant}
+      size={size}
       className={className}
       onClick={(e) => {
         trackEvent("quote_cta_click", { service: service ?? "pergjithshem", placement });

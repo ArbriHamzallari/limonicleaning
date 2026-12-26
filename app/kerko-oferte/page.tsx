@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
 });
 
 const nextSteps = [
-  { text: "Arbri e shqyrton kërkesën, fotot dhe datën.", icon: DocumentIcon },
+  { text: "Ekipi ynë e shqyrton kërkesën, fotot dhe datën.", icon: DocumentIcon },
   { text: "Nëse duhet, ju pyet për detaje ose cakton një vlerësim.", icon: ChatIcon },
   { text: "Merrni ofertën: e njëjta, ose një e rishikuar që e pranoni ju.", icon: ClipboardIcon },
   { text: "Pastrimi konfirmohet vetëm pasi të biem dakord.", icon: CalendarIcon },

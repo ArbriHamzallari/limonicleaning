@@ -5,6 +5,8 @@ import { businessPath, serviceIndex, serviceSlugs, type PageKey } from "./servic
  * The target moves to /oferta when that page exists (prompts/09-premium-funnel.md, Task 4).
  */
 export const offerCtaLabel = "Merrni ofertë të personalizuar";
+/** The longer form, in the hero and the closing section of the homepage. */
+export const offerCtaLongLabel = "Merrni ofertë të personalizuar për pastrimin e shtëpisë suaj";
 export const offerHref = "/kerko-oferte";
 /** The main button's link from a page about one service: the form opens with that service chosen. */
 export const offerHrefFor = (service?: PageKey | null) => (service ? `${offerHref}?sherbimi=${service}` : offerHref);

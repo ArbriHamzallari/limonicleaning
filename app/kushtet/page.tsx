@@ -2,6 +2,7 @@ import { Section } from "@/components/Section";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { business } from "@/lib/business";
+import { guarantee } from "@/lib/guarantee";
 
 const breadcrumbItems = [{ name: "Kryefaqja", path: "/" }, { name: "Kushtet e Shërbimit", path: "/kushtet" }];
 
@@ -21,7 +22,7 @@ export default function KushtetPage() {
         </div>
         <article className="mx-auto mt-6 max-w-3xl">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">Kushtet e Shërbimit</h1>
-          <p className="mt-3 text-sm text-text-muted">Përditësuar së fundmi: nëntor 2026.</p>
+          <p className="mt-3 text-sm text-text-muted">Përditësuar së fundmi: dhjetor 2026.</p>
 
           <h2 className="mt-10 text-2xl font-bold">Kërkesat për ofertë</h2>
           <p className="mt-3 text-text-muted">
@@ -57,6 +58,15 @@ export default function KushtetPage() {
             rezervoni pastrimin. Nëse një vizitë vlerësimi ka ndonjë kosto, jua themi përpara dhe vijmë
             vetëm pasi të bini dakord.
           </p>
+
+          <h2 id="garancia" className="mt-10 scroll-mt-6 text-2xl font-bold">
+            Garancia
+          </h2>
+          {guarantee.terms.map((term) => (
+            <p key={term} className="mt-3 text-text-muted">
+              {term}
+            </p>
+          ))}
 
           <h2 className="mt-10 text-2xl font-bold">Shtyrja dhe anulimi</h2>
           <p className="mt-3 text-text-muted">

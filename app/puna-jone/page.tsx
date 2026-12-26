@@ -6,9 +6,11 @@ import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { PortfolioVideo, framedVideo } from "@/components/PortfolioVideo";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { Photo } from "@/components/Photo";
+import { BeforeAfterPair } from "@/components/home/BeforeAfterPair";
 import { JsonLd, breadcrumbJsonLd, videoJsonLd, pageMetadata } from "@/lib/seo";
 import { beforeAfter, naturalAspect } from "@/lib/photos";
 import { portfolioProjects } from "@/lib/portfolio";
+import { proofPairs } from "@/lib/proof";
 import { pageLink } from "@/lib/services";
 
 const breadcrumbItems = [
@@ -52,8 +54,25 @@ export default function PunaJonePage() {
         title="Puna jonë: para dhe pas pastrimit"
         intro="Foto dhe video nga celulari i ekipit, gjatë pastrimeve në Tiranë."
       >
-        <HeroJumpLinks label="Punët në këtë faqe" links={portfolioProjects.map((p) => ({ href: `#${p.id}`, label: p.title }))} />
+        <HeroJumpLinks
+          label="Punët në këtë faqe"
+          links={[
+            { href: "#para-pas", label: "Para dhe pas" },
+            ...portfolioProjects.map((p) => ({ href: `#${p.id}`, label: p.title })),
+          ]}
+        />
       </PageHero>
+
+      <Section id="para-pas" className="scroll-mt-6">
+        <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]">
+          Para dhe pas
+        </h2>
+        <div className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-2">
+          {proofPairs.map((pair) => (
+            <BeforeAfterPair key={pair.id} pair={pair} />
+          ))}
+        </div>
+      </Section>
 
       {portfolioProjects.map((project, i) => {
         const muted = i % 2 === 0;

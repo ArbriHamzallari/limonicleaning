@@ -99,7 +99,7 @@ describe("checklists come from templates and answers only", () => {
     const c = checklistFor("divane", { sofas: 2, mattressDouble: 1, material: "lekure", stains: "po" }, ctx);
     expect(c.included.join(" ")).toContain("2 divane, 1 dyshek dopio");
     expect(c.clarify.join(" ")).toMatch(/Materiali/);
-    expect(c.excluded).toContain("Garanci që çdo njollë do të hiqet");
+    expect(c.excluded).toContain("Premtim që çdo njollë do të hiqet");
   });
 
   it("common areas never include building lifts; priorities are carried through", () => {

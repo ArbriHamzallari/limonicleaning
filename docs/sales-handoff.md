@@ -31,7 +31,8 @@ and real customer conversations live in `internal/` (git-ignored), not here.
 - Ask only what is still missing. Don't send the whole sequence at once. If someone says no,
   stop.
 - Never promise instant drying, complete stain removal, disinfection of the whole property,
-  "100% ekologjik", infant-safe products, insurance, guarantees, a re-clean, or a reply time.
+  "100% ekologjik", infant-safe products, insurance, or a reply time. The only guarantee
+  is the 24 hour one, worded exactly as in `lib/guarantee.ts`: no refund, nothing wider.
 
 ## CLOSER, adapted (internal structure, not a script to recite)
 
