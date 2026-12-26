@@ -55,6 +55,8 @@ const m = DB
       mediaOne: await import("@/app/api/kerkesa/media/[id]/route"),
       customerMedia: await import("@/app/kerkesa/[token]/media/[id]/route"),
       notify: await import("@/lib/booking/notify-owner"),
+      statusPage: (await import("@/app/kerkesa/[token]/page")).default,
+      html: (await import("react-dom/server")).renderToStaticMarkup,
     }
   : null;
 
@@ -724,6 +726,25 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
       expect(await status(first.requestId)).toBe("email:sent; whatsapp:skipped");
     });
 
+    it("shows how soon and which ad first, and leaves both out of a request that has neither", async () => {
+      const urgent = await req.submitRequest(base({ clientRequestId: "alert-ads-0001", timing: "sa-me-shpejt", utmContent: "uji-i-zi_v2", fbclid: "IwAR2_x-9" }));
+      if (!urgent.ok) throw new Error(urgent.code);
+      expect(await prisma.serviceRequest.findUniqueOrThrow({ where: { id: urgent.requestId } })).toMatchObject({ timing: "sa-me-shpejt", utmContent: "uji-i-zi_v2", fbclid: "IwAR2_x-9" });
+      await m!.notify.notifyOwnerNewRequest(urgent.requestId);
+      const mail = sendEmail.mock.calls[0][0];
+      expect(mail.subject).toMatch(/^Sa më shpejt\. Kërkesë e re/);
+      expect(mail.text.split("\n").slice(0, 2)).toEqual(["Kur i duhet: Sa më shpejt", "Reklama: uji-i-zi_v2"]);
+      expect(mail.text).not.toContain("IwAR2");
+
+      sendEmail.mockClear();
+      const plain = await req.submitRequest(base({ clientRequestId: "alert-ads-0002", slot: undefined }));
+      if (!plain.ok) throw new Error(plain.code);
+      await m!.notify.notifyOwnerNewRequest(plain.requestId);
+      const other = sendEmail.mock.calls[0][0];
+      expect(other.subject).toMatch(/^Kërkesë e re/);
+      expect(`${other.subject}${other.text}`).not.toMatch(/Kur i duhet|Reklama|null|undefined/);
+    });
+
     it("still alerts, with the link only, when the request cannot be read", async () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       const r = await submit();
@@ -900,5 +921,18 @@ describe.skipIf(!DB)("booking workflow (local Postgres + fake Google Calendar)",
     await prisma.serviceRequest.update({ where: { id: edited.requestId }, data: { status: "CONFIRMED" } });
     expect(await send("lost-answer-0004")).toMatchObject({ ok: false, code: "media" });
     expect(await owner()).toBe(edited.requestId);
+  });
+
+  it("the status page thanks for a new request once, and for the answer after the owner asked something", async () => {
+    const r = await req.submitRequest(base({ clientRequestId: "status-page-0001", slot: undefined }));
+    if (!r.ok) throw new Error(r.code);
+    const page = async () => m!.html(await m!.statusPage({ params: Promise.resolve({ token: r.token }), searchParams: Promise.resolve({}) }));
+    expect(await page()).toContain("E morëm kërkesën.");
+    await req.askForInfo(r.requestId, "arbri", "Sa dhoma ka?");
+    expect(await page()).not.toContain("E morëm kërkesën.");
+    await req.customerReply(r.token, "Tri dhoma");
+    const answered = await page();
+    expect(answered).toContain("E morëm përgjigjen tuaj");
+    expect(answered).not.toContain("E morëm kërkesën.");
   });
 });

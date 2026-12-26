@@ -8,6 +8,7 @@ import type { Lead, Prisma, Proposal, ServiceRequest } from "@prisma/client";
 import { prisma } from "../prisma";
 import { siteUrl } from "../seo";
 import { sendLeadWhatsApp } from "../notify";
+import { timingLabel } from "../offer/questions";
 import { services, type ServiceKey } from "./catalog";
 import { describeDate, latestProposal, priceText, snapshotOf } from "./requests";
 
@@ -30,15 +31,20 @@ async function sendEmail(subject: string, rows: [string, string][], link: string
   return "sent";
 }
 
+const optionalRow = (label: string, value: string | null): [string, string][] => (value ? [[label, value]] : []);
+
 function alertRows(r: ServiceRequest & { proposals: Proposal[]; media: unknown[] }, label: string): [string, string][] {
   const snap = snapshotOf(latestProposal(r));
   return [
+    // First, so the urgent ones are answered first and the ad that brought them is visible.
+    ...optionalRow("Kur i duhet", timingLabel(r.timing)),
+    ...optionalRow("Reklama", r.utmContent),
     ["Shërbimi", label],
     ["Emri", r.name],
     ["Telefoni", r.phone],
     ["Zona", r.area ?? "-"],
     ["Data", describeDate(snap.date)],
-    ...(r.email ? [["Email", r.email] as [string, string]] : []),
+    ...optionalRow("Email", r.email),
     ["Çmimi", priceText(snap.price)],
     ["Foto/video", String(r.media.length)],
   ];
@@ -89,6 +95,7 @@ export async function notifyOwnerNewRequest(requestId: string, now = new Date())
       return null;
     });
   const label = r ? (services[r.service as ServiceKey]?.label ?? r.service) : "";
+  const timing = timingLabel(r?.timing);
   let rows: [string, string][] = [];
   try {
     if (r) rows = alertRows(r, label);
@@ -97,7 +104,7 @@ export async function notifyOwnerNewRequest(requestId: string, now = new Date())
     console.error(`[booking:notify] could not describe ${requestId}: alert sent with the link only (${e instanceof Error ? e.name : "unknown"})`);
   }
   const [email, whatsapp] = await Promise.allSettled([
-    sendEmail(r ? `Kërkesë e re për shqyrtim: ${label} (${r.name})` : "Kërkesë e re për shqyrtim", rows, link, `request-alert/${requestId}`),
+    sendEmail(r ? `${timing ? `${timing}. ` : ""}Kërkesë e re për shqyrtim: ${label} (${r.name})` : "Kërkesë e re për shqyrtim", rows, link, `request-alert/${requestId}`),
     r ? sendLeadWhatsApp({ service: r.service, name: r.name, phone: r.phone } as Lead) : Promise.reject(new Error("request not read")),
   ]);
   const d = (n: string, x: PromiseSettledResult<"sent" | "skipped">) => (x.status === "fulfilled" ? `${n}:${x.value}` : `${n}:failed (${text(x.reason)})`);

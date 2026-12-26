@@ -6,6 +6,7 @@ import { describeDate, latestProposal, snapshotOf, type ProposalSnapshot } from 
 import { getBookingSettings } from "@/lib/booking/settings";
 import { formatDateSq, formatTimeSq } from "@/lib/booking/time";
 import { logout } from "../hyr/actions";
+import { timingLabel } from "@/lib/offer/questions";
 import { statusLabel } from "@/lib/booking/labels";
 
 export const metadata = { title: "Kërkesat" };
@@ -95,6 +96,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <p className="mt-1 text-sm text-text-muted">
                   Dërguar {formatDateSq(r.createdAt)}, {formatTimeSq(r.createdAt)}
                 </p>
+                {r.timing && <p className="mt-1 text-sm">Kur i duhet: {timingLabel(r.timing)}</p>}
                 {why.length > 0 && <p className="mt-2 font-semibold text-red-800">{why.join(" · ")}</p>}
               </Link>
             </li>

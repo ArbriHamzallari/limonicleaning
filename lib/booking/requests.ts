@@ -26,6 +26,7 @@ import { isCalendarConfigured, listManualBusy } from "./google-calendar";
 import { calendarPending, syncCalendar } from "./calendar-sync";
 import { decryptToken, encryptToken, hashToken, newToken } from "./tokens";
 import { formatLek } from "../quote";
+import type { Timing } from "../offer/questions";
 
 export const OPEN_STATUSES = ["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER"] as const;
 
@@ -65,8 +66,11 @@ export function answerLines(service: ServiceKey, a: Answers): { label: string; v
     const v = a[q.id];
     if (v == null) continue;
     let value: string;
-    if (q.type === "choice") value = q.options.find((x) => x.value === v)?.label ?? String(v);
-    else if (q.type === "multi") value = q.options.filter((x) => (v as string[]).includes(x.value)).map((x) => x.label).join(", ");
+    if (q.type === "choice") {
+      const picked = q.options.find((x) => x.value === v);
+      if (picked?.hidden) continue; // the question was not asked, so there is no answer to show
+      value = picked?.label ?? String(v);
+    } else if (q.type === "multi") value = q.options.filter((x) => !x.hidden && (v as string[]).includes(x.value)).map((x) => x.label).join(", ");
     else if (q.type === "area") value = v === "nuk-e-di" ? "Nuk e di ende" : `${v} m²`;
     else value = String(v);
     if (value) lines.push({ label: q.label.replace(/\?$/, ""), value });
@@ -116,6 +120,12 @@ export interface SubmitInput {
   pagePath: string;
   utmSource?: string;
   utmCampaign?: string;
+  /** Ad name. */
+  utmContent?: string;
+  /** Meta click id. */
+  fbclid?: string;
+  /** Asked on /oferta only: how soon the customer needs the cleaning. */
+  timing?: Timing;
   /** Development-only demo availability: saved, but the owner is never alerted about it. */
   demo?: boolean;
 }
@@ -230,6 +240,9 @@ export async function submitRequest(input: SubmitInput, now = new Date()): Promi
           pagePath: input.pagePath,
           utmSource: input.utmSource,
           utmCampaign: input.utmCampaign,
+          utmContent: input.utmContent,
+          fbclid: input.fbclid,
+          timing: input.timing,
           calendarSync: decision.mode === "HELD" ? "PENDING" : "NOT_NEEDED",
           notifyStatus: input.demo ? "skipped (demo)" : undefined,
           proposals: {

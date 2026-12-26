@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
+import { cleanAdValue } from "@/lib/attribution";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
 import { normalizePhone } from "@/lib/phone";
 import { CATALOG_VERSION, cleanPriorities, estimateFor, isServiceKey, validateAnswers } from "@/lib/booking/catalog";
@@ -9,6 +10,7 @@ import { isValidYmd, tzDate } from "@/lib/booking/time";
 import { looksLikeToken } from "@/lib/booking/tokens";
 import { isPreferredDateInRange, preferredTimeValues } from "@/lib/booking/preferred-time";
 import { optionalEmail } from "@/lib/booking/contact-fields";
+import { timings } from "@/lib/offer/questions";
 
 const MIN_FILL_MS = 3000;
 const FAILED = "Kërkesa nuk u dërgua. Provoni përsëri ose na shkruani në WhatsApp.";
@@ -25,10 +27,8 @@ function savedResponse(saved: { requestId: string; token: string; held: boolean 
   return NextResponse.json({ ok: true, statusUrl: `/kerkesa/${saved.token}`, held: saved.held });
 }
 const zones = { tirane: "Tiranë", kamez: "Kamëz", durres: "Durrës", tjeter: "Tjetër" } as const;
-const tag = z
-  .string()
-  .optional()
-  .transform((v) => (v && v.length <= 60 && /^[A-Za-z0-9._-]+$/.test(v) && !/^\+?\d{6,}$/.test(v) ? v : undefined));
+// Dropped, never refused, when malformed: an ad link must not cost a request.
+const adValue = (param: Parameters<typeof cleanAdValue>[0]) => z.unknown().optional().transform((v) => cleanAdValue(param, v));
 
 const schema = z.object({
   service: z.string().refine(isServiceKey, "Zgjidhni shërbimin."),
@@ -52,8 +52,11 @@ const schema = z.object({
   preferredTime: z.enum(preferredTimeValues).optional().catch(undefined),
   clientRequestId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/).optional().catch(undefined),
   pagePath: z.string().max(200).startsWith("/").catch("/kerko-oferte"),
-  utmSource: tag,
-  utmCampaign: tag,
+  utmSource: adValue("utm_source"),
+  utmCampaign: adValue("utm_campaign"),
+  utmContent: adValue("utm_content"),
+  fbclid: adValue("fbclid"),
+  timing: z.enum(timings).optional().catch(undefined),
   startedAt: z.number().int().positive(),
   /** Catalogue the page was built with; pages opened before 23 Dec 2026 do not send it. */
   catalogVersion: z.string().max(40).optional().catch(undefined),
@@ -80,7 +83,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Kontrolloni fushat e shënuara.", fieldErrors }, { status: 400 });
   }
   const input = parsed.data;
-  if (Date.now() - input.startedAt < MIN_FILL_MS) return NextResponse.json({ error: "Prisni disa sekonda dhe provoni përsëri." }, { status: 400 });
+  // A negative time means the phone's clock runs ahead of the server's, not a form filled too fast.
+  const filledFor = Date.now() - input.startedAt;
+  if (filledFor >= 0 && filledFor < MIN_FILL_MS) return NextResponse.json({ error: "Prisni disa sekonda dhe provoni përsëri." }, { status: 400 });
 
   const demo = input.demo === true && process.env.NODE_ENV !== "production";
   // A retry of a request that is already saved gets its link back before any further check: its
@@ -138,6 +143,9 @@ export async function POST(request: Request) {
     pagePath: input.pagePath,
     utmSource: input.utmSource,
     utmCampaign: input.utmCampaign,
+    utmContent: input.utmContent,
+    fbclid: input.fbclid,
+    timing: input.timing,
     demo,
   }).catch(logFailure);
   if (!result) return NextResponse.json({ error: FAILED }, { status: 500 });

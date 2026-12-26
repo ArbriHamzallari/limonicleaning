@@ -41,6 +41,12 @@ describe("POST /api/kerkesa: catalogue version", () => {
     expect(submitRequest).toHaveBeenCalledOnce();
   });
 
+  it("refuses a form filled in under 3 seconds, but not one from a phone whose clock runs ahead", async () => {
+    expect((await post({ startedAt: Date.now() - 1000 })).status).toBe(400);
+    expect(submitRequest).not.toHaveBeenCalled();
+    expect((await post({ startedAt: Date.now() + 120_000 })).status).toBe(200);
+  });
+
   it.each([undefined, "2026-11-12.1", 7])("refuses a priced request from an older page (version %s) and saves nothing", async (catalogVersion) => {
     const res = await post({ catalogVersion });
     expect(res.status).toBe(409);
@@ -95,5 +101,45 @@ describe("POST /api/kerkesa: catalogue version", () => {
     expect((await post({ catalogVersion: undefined, service: "pas-ndertimit", answers: { propertyType: "apartament" } })).status).toBe(200);
     expect((await post({ catalogVersion: undefined, answers: { propertyType: "apartament", areaM2: "nuk-e-di" } })).status).toBe(200);
     expect(submitRequest).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("POST /api/kerkesa: requests from /oferta", () => {
+  beforeEach(() => {
+    submitRequest.mockReset().mockResolvedValue({ ok: true, requestId: "r1", token: "t1", held: false, duplicate: false });
+    findSubmitted.mockReset().mockResolvedValue(null);
+  });
+  const saved = () => submitRequest.mock.calls[0][0];
+
+  it("saves the timing, the ad name and the click id", async () => {
+    const over = { timing: "sa-me-shpejt", utmSource: "meta", utmContent: "uji-i-zi_v2", fbclid: "IwAR2_x-9", pagePath: "/oferta" };
+    expect((await post(over)).status).toBe(200);
+    expect(saved()).toMatchObject(over);
+  });
+
+  it.each([
+    ["timing", "neser"],
+    ["timing", 3],
+    ["utmContent", "ana@mail.com"],
+    ["utmContent", "a".repeat(61)],
+    ["utmContent", 5],
+    ["fbclid", "a b"],
+    ["fbclid", "a".repeat(256)],
+    ["fbclid", { a: 1 }],
+    ["fbclid", "355689000000"],
+    ["utmContent", "355689000000"],
+  ])("still saves the request when %s is %j, but without that value", async (field, value) => {
+    expect((await post({ [field]: value })).status).toBe(200);
+    expect(saved()[field]).toBeUndefined();
+  });
+
+  it.each(["apartamente", "pas-ndertimit"])("accepts %s without a property type nobody asked for", async (service) => {
+    expect((await post({ service, answers: { propertyType: "e-papercaktuar", areaM2: 80 } })).status).toBe(200);
+    expect(saved().answers).toEqual({ propertyType: "e-papercaktuar", areaM2: 80 });
+  });
+
+  it("refuses it for deep cleaning, where the type decides the price", async () => {
+    expect((await post({ answers: { propertyType: "e-papercaktuar", areaM2: 80 } })).status).toBe(400);
+    expect(submitRequest).not.toHaveBeenCalled();
   });
 });

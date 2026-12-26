@@ -198,6 +198,9 @@ model ServiceRequest {
   pagePath          String         @default("/kerko-oferte")
   utmSource         String?
   utmCampaign       String?
+  utmContent        String? // ad name
+  fbclid            String? // Meta click id
+  timing            String? // asked on /oferta: sa-me-shpejt, kete-muaj, me-vone, po-shoh-cmimet
   emailSentAt       DateTime?
   whatsappSentAt    DateTime?
   notifyStatus      String?

@@ -28,7 +28,7 @@ export function QuestionField({ q, value, onChange, error }: { q: Question; valu
         <legend className={label}>{q.label}</legend>
         {hint}
         <div className="mt-3 flex flex-wrap gap-2">
-          {q.options.map((opt) => (
+          {q.options.filter((opt) => !opt.hidden).map((opt) => (
             <label key={opt.value} className={chip}>
               <input
                 type={q.type === "multi" ? "checkbox" : "radio"}

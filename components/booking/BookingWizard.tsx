@@ -282,6 +282,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
           pagePath: window.location.pathname,
           utmSource: utm.utm_source,
           utmCampaign: utm.utm_campaign,
+          utmContent: utm.utm_content,
+          fbclid: utm.fbclid,
           website: honeypot,
           startedAt: startedAt.current,
         }),

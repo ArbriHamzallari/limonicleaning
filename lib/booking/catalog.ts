@@ -36,7 +36,8 @@ export const serviceKeys: ServiceKey[] = [
   "tjeter",
 ];
 
-type Option = { value: string; label: string };
+/** `hidden` options are accepted by the server and never offered in the long form. */
+type Option = { value: string; label: string; hidden?: true };
 type ShowIf = { question: string; in: string[] };
 
 export type Question =
@@ -60,6 +61,10 @@ export interface ServiceDefinition {
 }
 
 const o = (value: string, label: string): Option => ({ value, label });
+/** /oferta does not ask for the property type of these services; the team asks on WhatsApp. */
+const typeNotAsked: Option = { value: "e-papercaktuar", label: "E papërcaktuar", hidden: true };
+/** /oferta asks whether sofas and mattresses matter, not how many there are. */
+const upholsteryAsked: Option = { value: "divanet", label: "Divanët dhe dyshekët", hidden: true };
 
 const conditionOptions = [
   o("e-mirembajtur", "Pastrohet rregullisht"),
@@ -96,7 +101,7 @@ export const services: Record<ServiceKey, ServiceDefinition> = {
         id: "extras",
         type: "multi",
         label: "Çfarë doni të përfshihet patjetër?",
-        options: [o("dollapet", "Brenda dollapëve"), o("furra-frigo", "Furra dhe frigoriferi"), o("xhamat", "Xhamat dhe kornizat")],
+        options: [o("dollapet", "Brenda dollapëve"), o("furra-frigo", "Furra dhe frigoriferi"), o("xhamat", "Xhamat dhe kornizat"), upholsteryAsked],
       },
     ],
   },
@@ -106,7 +111,7 @@ export const services: Record<ServiceKey, ServiceDefinition> = {
     blurb: "Pastrim i rregullt i apartamentit ose shtëpisë, një herë ose periodikisht.",
     mediaHint: "Kuzhina, banja dhe dhomat kryesore.",
     questions: [
-      { id: "propertyType", type: "choice", label: "Çfarë prone është?", options: [o("apartament", "Apartament"), o("shtepi", "Shtëpi")], required: true },
+      { id: "propertyType", type: "choice", label: "Çfarë prone është?", options: [o("apartament", "Apartament"), o("shtepi", "Shtëpi"), typeNotAsked], required: true },
       { id: "areaM2", type: "area", label: "Sipërfaqja e përafërt (m²)" },
       { id: "occupancy", type: "choice", label: "A jetohet aktualisht?", options: [o("banohet", "Po, jetohet"), o("bosh", "Jo, është bosh")] },
       { id: "bathrooms", type: "count", label: "Sa banjo ka?", min: 1, max: 6 },
@@ -124,7 +129,7 @@ export const services: Record<ServiceKey, ServiceDefinition> = {
         id: "propertyType",
         type: "choice",
         label: "Çfarë ambienti është?",
-        options: [o("apartament", "Apartament"), o("shtepi", "Shtëpi"), o("vile", "Vilë"), o("zyre", "Zyrë ose dyqan")],
+        options: [o("apartament", "Apartament"), o("shtepi", "Shtëpi"), o("vile", "Vilë"), o("zyre", "Zyrë ose dyqan"), typeNotAsked],
         required: true,
       },
       { id: "areaM2", type: "area", label: "Sipërfaqja e përafërt (m²)" },
@@ -309,11 +314,14 @@ const num = (a: Answers, id: string) => (typeof a[id] === "number" ? (a[id] as n
 const str = (a: Answers, id: string) => (typeof a[id] === "string" ? (a[id] as string) : undefined);
 const list = (a: Answers, id: string) => (Array.isArray(a[id]) ? (a[id] as string[]) : []);
 
+/** Outside Tirana the price is never presented as identical. */
+export const outsideTiranaNote = "Për zonat jashtë Tiranës, mundësinë dhe kostot e transportit i konfirmojmë paraprakisht.";
+
 export function estimateFor(service: ServiceKey, a: Answers, ctx: { outsideTirana: boolean }): Estimate {
   const assumptions = [
     "Ky është vlerësim paraprak. Totali përfundimtar konfirmohet me shkrim pas vlerësimit, përpara rezervimit.",
   ];
-  if (ctx.outsideTirana) assumptions.push("Për zonat jashtë Tiranës, mundësinë dhe kostot e transportit i konfirmojmë paraprakisht.");
+  if (ctx.outsideTirana) assumptions.push(outsideTiranaNote);
 
   if (service === "me-themel") {
     if (!isPricedHome(str(a, "propertyType")))
@@ -390,8 +398,10 @@ export function checklistFor(service: ServiceKey, a: Answers, ctx: { outsideTira
       // Add-ons with their own price (Arbri, 23 Dec 2026): never listed as included.
       if (sofas) clarify.push(`${ADD_ON_PREFIX} larja e divanëve (${plural(sofas, "divan ose kënd", "divanë ose kënde")})`);
       if (mattresses) clarify.push(`${ADD_ON_PREFIX} larja e dyshekëve (${plural(mattresses, "dyshek", "dyshekë")})`);
-      if (sofas || mattresses) clarify.push("Materiali, përmasat dhe gjendja e divanëve dhe dyshekëve, për çmimin e shërbimit shtesë");
-      const notRequested = [!sofas && "divanëve", !mattresses && "dyshekëve", "tapeteve"].filter(Boolean);
+      const uncounted = extras.includes("divanet") && !sofas && !mattresses;
+      if (uncounted) clarify.push(`${ADD_ON_PREFIX} larja e divanëve dhe dyshekëve`);
+      if (sofas || mattresses || uncounted) clarify.push("Materiali, përmasat dhe gjendja e divanëve dhe dyshekëve, për çmimin e shërbimit shtesë");
+      const notRequested = [!sofas && !uncounted && "divanëve", !mattresses && !uncounted && "dyshekëve", "tapeteve"].filter(Boolean);
       excluded.push(`Larja e ${notRequested.length > 1 ? `${notRequested.slice(0, -1).join(", ")} dhe ${notRequested.at(-1)}` : notRequested[0]} (shërbim shtesë)`);
       if (str(a, "condition") === "pas-punimeve") clarify.push("Mbetjet pas punimeve: llojet dhe sasia, për ofertën");
       excluded.push("Larja dhe hekurosja e rrobave", "Largimi i mbetjeve të mëdha të ndërtimit dhe lyerja e mureve", "Rimbushja e produkteve të konsumit");

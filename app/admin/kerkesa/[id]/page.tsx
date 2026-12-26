@@ -9,6 +9,7 @@ import { customerLink, describeDate, latestProposal, recheckConflicts, snapshotO
 import { decryptToken } from "@/lib/booking/tokens";
 import { formatDateSq, formatTimeSq, tzDate } from "@/lib/booking/time";
 import { actionLabel, statusLabel, syncLabel } from "@/lib/booking/labels";
+import { timingLabel } from "@/lib/offer/questions";
 import { siteUrl } from "@/lib/seo";
 import { formatBytes } from "@/lib/booking/media";
 import { preferredTimeLabel } from "@/lib/booking/preferred-time";
@@ -55,6 +56,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
 
   const current = latestProposal(r);
   const snap = snapshotOf(current) as ProposalSnapshot;
+  const timing = timingLabel(r.timing);
   const addOns = unpricedAddOns(snap.checklist);
   const open = ["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER"].includes(r.status);
   const link = customerLink(r, siteUrl);
@@ -102,6 +104,8 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           {r.name} · <a href={`tel:${r.phone}`} className="font-semibold text-primary underline">{r.phone}</a> · preferon {r.channel === "TELEFON" ? "telefonatë" : "WhatsApp"}
         </p>
         <p className="mt-1">Zona: {r.area ?? "-"}{r.outsideTirana ? " (jashtë Tiranës)" : ""}</p>
+        {timing && <p>Kur i duhet: <strong>{timing}</strong></p>}
+        {r.utmContent && <p>Reklama: {r.utmContent}</p>}
         {r.email && (
           <p className="mt-1">
             Email: <a href={`mailto:${r.email}`} className="font-semibold text-primary underline">{r.email}</a>
