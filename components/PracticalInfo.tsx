@@ -51,7 +51,7 @@ export function PracticalInfo({ info, id = "para-ofertes" }: { info: PracticalIn
   ].filter((b): b is { title: string; body: React.JSX.Element } => !!b);
 
   return (
-    <DarkBand id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[var(--header-offset)]">
+    <DarkBand id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
       <div className="text-center">
         <Eyebrow onDark>Para ofertës</Eyebrow>
         <h2 id={`${id}-title`} className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-[2.5rem]">
@@ -60,7 +60,7 @@ export function PracticalInfo({ info, id = "para-ofertes" }: { info: PracticalIn
       </div>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {blocks.map((block) => (
-          <div key={block.title} className="rounded-2xl border border-primary-mid bg-primary p-6 sm:p-7">
+          <div key={block.title} className="border border-primary-mid bg-primary p-6 sm:p-7">
             <h3 className="text-xl font-bold text-white">{block.title}</h3>
             {block.body}
           </div>

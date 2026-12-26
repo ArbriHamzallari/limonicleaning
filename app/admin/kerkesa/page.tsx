@@ -58,7 +58,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <h1 className="text-3xl font-extrabold tracking-tight">Kërkesat</h1>
         <form action={logout} className="flex items-center gap-3 text-base text-text-muted">
           {user}
-          <button className="inline-flex min-h-12 items-center rounded-full border-2 border-border px-4 font-semibold">Dil</button>
+          <button className="inline-flex min-h-12 items-center border-2 border-border px-4 font-semibold">Dil</button>
         </form>
       </div>
       <nav className="mt-4 flex flex-wrap gap-2" aria-label="Filtri">
@@ -67,7 +67,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             key={x.key}
             href={`/admin/kerkesa?f=${x.key}`}
             aria-current={x.key === f.key ? "page" : undefined}
-            className="inline-flex min-h-12 items-center rounded-full border-2 border-border px-4 font-semibold aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-white"
+            className="inline-flex min-h-12 items-center border-2 border-border px-4 font-semibold aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-white"
           >
             {x.label}
           </Link>
@@ -80,10 +80,10 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           const why = attention(r);
           return (
             <li key={r.id}>
-              <Link href={`/admin/kerkesa/${r.id}`} className={`block rounded-lg border-2 p-4 hover:border-primary ${why.length ? "border-accent" : "border-border"}`}>
+              <Link href={`/admin/kerkesa/${r.id}`} className={`block border-2 p-4 hover:border-primary ${why.length ? "border-accent" : "border-border"}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <strong className="text-lg">{services[r.service as ServiceKey]?.label ?? r.service}</strong>
-                  <span className="rounded-full bg-bg-muted px-3 py-1 text-sm font-semibold">{statusLabel[r.status]}</span>
+                  <span className="bg-bg-muted px-3 py-1 text-sm font-semibold">{statusLabel[r.status]}</span>
                 </div>
                 <p className="mt-1">
                   {r.name} · {r.area ?? "pa zonë"} · {r._count.media} foto/video

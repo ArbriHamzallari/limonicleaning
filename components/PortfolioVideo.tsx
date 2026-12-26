@@ -1,5 +1,5 @@
 /** Inner styles for a clip placed inside a white photo frame (service pages, /puna-jone). */
-export const framedVideo = "mx-auto w-full max-w-xs sm:max-w-none [&_video]:rounded-[1.25rem] [&_video]:border-0 [&_figcaption]:px-2 [&_figcaption]:pb-1";
+export const framedVideo = "mx-auto w-full max-w-xs sm:max-w-none [&_video]:border-0 [&_figcaption]:px-2 [&_figcaption]:pb-1";
 
 interface PortfolioVideoProps {
   src: string;
@@ -23,7 +23,7 @@ export function PortfolioVideo({ src, poster, caption, label, className = "" }: 
         poster={optimizedPoster}
         playsInline
         aria-label={label ?? caption}
-        className="aspect-[9/16] w-full rounded-lg border border-border bg-text object-cover"
+        className="aspect-[9/16] w-full border border-border bg-text object-cover"
       >
         <source src={src} type="video/mp4" />
       </video>

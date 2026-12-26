@@ -35,7 +35,7 @@ import { ReviewsCarousel } from "@/components/ReviewsCarousel";
 import { BookingSection } from "@/components/booking/BookingSection";
 import { faqArea, homeFaq, howItWorks } from "@/lib/content";
 import { businessPath, serviceIndex, type ServiceSlug } from "@/lib/service-index";
-import { bookingCtaLabel } from "@/lib/nav";
+import { businessCtaLabel, offerCtaLabel, offerHref } from "@/lib/nav";
 import { business } from "@/lib/business";
 import { photos, videos, beforeAfter, naturalAspect } from "@/lib/photos";
 import { assessmentBenefit } from "@/lib/assessment";
@@ -106,24 +106,11 @@ const heroPlaces = [
 ] as const;
 const heroSentence = "Pastërti për shtëpinë, zyrën, hotelin, vilën, dyqanin dhe pallatin tuaj";
 
-/** Two soft static clouds behind the hero text. Decorative. */
-function Clouds() {
-  return (
-    <svg viewBox="0 0 1200 220" className="pointer-events-none absolute inset-x-0 top-0 h-40 w-full sm:h-56" aria-hidden focusable="false" preserveAspectRatio="xMidYMin slice">
-      <g fill="#FFFFFF" opacity={0.9}>
-        <path d="M120 120a34 34 0 0 1 62-18 44 44 0 0 1 82 14 28 28 0 0 1 6 55H134a26 26 0 0 1-14-51Z" />
-        <path d="M900 74a28 28 0 0 1 52-14 36 36 0 0 1 68 12 23 23 0 0 1 4 45H912a21 21 0 0 1-12-43Z" />
-      </g>
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
     <>
       {/* Hero: light, the Tirana skyline along the street line, the work reel standing on it. */}
-      <section data-hero className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/60 to-bg pt-[var(--header-offset)]">
-        <Clouds />
+      <section data-hero className="relative overflow-hidden">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-14 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="text-center lg:col-span-7 lg:text-left">
@@ -136,8 +123,8 @@ export default function Home() {
                 Pastrim për shtëpi, zyra dhe pallate në Tiranë dhe zonat përreth. Ekip me mbi 10 vjet përvojë.
               </p>
               <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <QuoteButton href="/kerko-oferte" placement="home_hero" jump>
-                  {bookingCtaLabel}
+                <QuoteButton href={offerHref} placement="home_hero" jump>
+                  {offerCtaLabel}
                 </QuoteButton>
                 <WhatsAppButton placement="home_hero" size="lg">
                   Na shkruani në WhatsApp
@@ -149,7 +136,7 @@ export default function Home() {
                   placement="home_hero"
                   variant="link"
                   showIcon={false}
-                  className="font-bold text-text! decoration-primary/40!"
+                  className="font-bold text-text!"
                 />
               </p>
             </div>
@@ -158,7 +145,7 @@ export default function Home() {
                 src={videos.workReel.src}
                 poster={videos.workReel.poster}
                 label={videos.workReel.label}
-                className="mx-auto w-full max-w-[19rem] rounded-[1.75rem] shadow-[0_30px_60px_-30px_rgba(15,53,32,0.6)] ring-8 ring-white sm:max-w-sm"
+                className="mx-auto w-full max-w-[19rem] sm:max-w-sm"
               />
             </div>
           </div>
@@ -216,7 +203,7 @@ export default function Home() {
             <li key={card.title} className="w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]">
               <Link
                 href={card.href}
-                className="group flex h-full gap-4 rounded-2xl border border-primary-mid bg-primary p-5 transition-colors hover:border-primary-light hover:bg-primary-soft sm:p-6"
+                className="group flex h-full gap-4 border border-line bg-ink p-5 transition-colors duration-150 hover:border-lemon sm:p-6"
               >
                 <IconTile icon={card.icon} onDark />
                 <span>
@@ -229,26 +216,26 @@ export default function Home() {
         </ul>
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Button href={`${businessPath}#rezervo`} variant="secondary" size="lg">
-            Merrni ofertë për biznesin tuaj
+            {businessCtaLabel}
           </Button>
           <a
             href={`tel:${business.phoneE164}`}
-            className="inline-flex min-h-12 items-center px-3 text-lg font-semibold text-white underline decoration-accent/60 decoration-2 underline-offset-8 hover:decoration-accent"
+            className="inline-flex min-h-12 items-center px-3 text-lg font-semibold text-paper underline decoration-lemon decoration-[3px] underline-offset-8 hover:decoration-paper"
           >
             Telefononi {business.phoneDisplay}
           </a>
         </div>
       </DarkBand>
 
-      {/* How it works (the "Si funksionon" nav item lands here) */}
-      <Section id="si-funksionon" className="scroll-mt-[var(--header-offset)]">
+      {/* How it works */}
+      <Section id="si-funksionon" className="scroll-mt-6">
         <div className="text-center">
           <Eyebrow>Si funksionon</Eyebrow>
           <h2 className={h2}>Katër hapa deri te dita e pastrimit</h2>
         </div>
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {howItWorks.map((step, i) => (
-            <li key={step.title} className="rounded-3xl border border-border bg-bg-muted p-6">
+            <li key={step.title} className="border border-border bg-bg-muted p-6">
               <IconTile icon={stepIcons[i] ?? CheckIcon} />
               <p className="mt-5 text-xl font-bold">{step.title}</p>
               <p className="mt-2 text-lg text-text-muted">{step.text}</p>
@@ -264,11 +251,11 @@ export default function Home() {
             <Eyebrow>Pse Limoni</Eyebrow>
             <h2 className={h2}>Çfarë merrni nga ne</h2>
             <dl className="mt-8 grid grid-cols-2 gap-4">
-              <div className="flex flex-col rounded-2xl bg-bg p-5 ring-1 ring-border">
+              <div className="flex flex-col bg-bg p-5 ring-1 ring-border">
                 <dt className="text-lg text-text-muted">prona të pastruara</dt>
                 <dd className="order-first text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">50+</dd>
               </div>
-              <div className="flex flex-col rounded-2xl bg-bg p-5 ring-1 ring-border">
+              <div className="flex flex-col bg-bg p-5 ring-1 ring-border">
                 <dt className="text-lg text-text-muted">vjet përvojë e ekipit</dt>
                 <dd className="order-first text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">10+</dd>
               </div>
@@ -276,7 +263,7 @@ export default function Home() {
             <ul className="mt-8 space-y-6">
               {reasons.map((r) => (
                 <li key={r.title} className="flex gap-4">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-accent">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-accent">
                     <CheckIcon className="h-5 w-5" />
                   </span>
                   <div>
@@ -287,13 +274,13 @@ export default function Home() {
               ))}
             </ul>
           </div>
-          <div className="mx-auto w-full max-w-md rounded-[2rem] bg-bg p-3 ring-1 ring-border lg:col-span-5 lg:max-w-none">
+          <div className="mx-auto w-full max-w-md bg-bg p-3 ring-1 ring-border lg:col-span-5 lg:max-w-none">
             <Photo
               src={photos.showerTeam.src}
               alt={photos.showerTeam.alt}
               aspect={naturalAspect(photos.showerTeam)}
               sizes="(min-width: 1024px) 38vw, 100vw"
-              className="overflow-hidden rounded-[1.5rem]"
+              className="overflow-hidden"
             />
           </div>
         </div>
@@ -306,11 +293,11 @@ export default function Home() {
           <h2 className={h2}>Para dhe pas</h2>
           <p className={`${lead} mx-auto`}>Pamje nga punët tona, pa filtra.</p>
         </div>
-        <div className="mx-auto mt-10 max-w-4xl rounded-[2rem] bg-bg-muted p-3 sm:p-4">
+        <div className="mx-auto mt-10 max-w-4xl bg-bg-muted p-3 sm:p-4">
           <BeforeAfterSlider {...beforeAfter} className="[&_p]:px-2" />
         </div>
         <div className="mx-auto mt-5 grid max-w-4xl gap-5 sm:grid-cols-2">
-          <div className="rounded-[2rem] bg-bg-muted p-3">
+          <div className="bg-bg-muted p-3">
             <Photo
               src={photos.drainBefore.src}
               alt={photos.drainBefore.alt}
@@ -319,7 +306,7 @@ export default function Home() {
               sizes="(min-width: 640px) 45vw, 100vw"
             />
           </div>
-          <div className="rounded-[2rem] bg-bg-muted p-3">
+          <div className="bg-bg-muted p-3">
             <Photo
               src={photos.drainAfter.src}
               alt={photos.drainAfter.alt}
@@ -341,7 +328,7 @@ export default function Home() {
 
       {/* The one public price */}
       <Section flush className="pb-16 sm:pb-24">
-        <div className="relative overflow-hidden rounded-[2rem] bg-bg-warm px-6 py-10 ring-1 ring-accent/40 sm:px-12 sm:py-14">
+        <div className="relative overflow-hidden bg-bg-warm px-6 py-10 ring-1 ring-line sm:px-12 sm:py-14">
           <div className="max-w-3xl">
             <Eyebrow className="bg-bg!">Çmimi</Eyebrow>
             <h2 className={h2}>Pastrim me themel për apartamente dhe vila: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²</h2>
@@ -384,7 +371,7 @@ export default function Home() {
             <Eyebrow>Pyetje</Eyebrow>
             <h2 className={h2}>Pyetje të shpeshta</h2>
           </div>
-          <div className="mt-8 rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8">
+          <div className="mt-8 bg-bg px-5 ring-1 ring-border sm:px-8">
             {homeFaq.map((f) => (
               <FaqItem key={f.question} question={f.question} answer={f.answer} />
             ))}

@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 export function IconTile({ icon: Icon, onDark = false, className = "" }: { icon: ComponentType<{ className?: string }>; onDark?: boolean; className?: string }) {
   return (
     <span
-      className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
+      className={`inline-flex h-14 w-14 shrink-0 items-center justify-center ${
         onDark ? "bg-accent text-primary-deep" : "bg-primary text-accent"
       } ${className}`}
     >

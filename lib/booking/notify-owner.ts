@@ -17,10 +17,10 @@ const text = (e: unknown) => (e instanceof Error ? e.message : String(e)).replac
 async function sendEmail(subject: string, rows: [string, string][], link: string, onceKey?: string): Promise<"sent" | "skipped"> {
   const { RESEND_API_KEY: key, EMAIL_TO: to, EMAIL_FROM: from } = process.env;
   if (!key || !to || !from) return "skipped";
-  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#16241C">
-    <p><a href="${esc(link)}" style="display:inline-block;background:#184A2C;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Hap kërkesën</a></p>
-    <table cellpadding="6">${rows.map(([k, v]) => `<tr><td style="color:#5B6B60;vertical-align:top">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
-    <p style="color:#5B6B60">Kërkesë, jo rezervim: konfirmohet vetëm pasi ta miratoni.</p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#000000">
+    <p><a href="${esc(link)}" style="display:inline-block;background:#000000;color:#FFFFFF;padding:12px 20px;text-decoration:none;font-weight:bold">Hap kërkesën</a></p>
+    <table cellpadding="6">${rows.map(([k, v]) => `<tr><td style="color:#4A4A4A;vertical-align:top">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+    <p style="color:#4A4A4A">Kërkesë, jo rezervim: konfirmohet vetëm pasi ta miratoni.</p></div>`;
   const body = [...rows.map(([k, v]) => `${k}: ${v}`), "", link].join("\n");
   // Resend drops a repeat with the same key (24 h). The content is part of the key because a key
   // reused with different content is refused, and a refused alert would be a missed one.

@@ -5,13 +5,13 @@
 import type { AnswerValue, Question } from "@/lib/booking/catalog";
 
 export const chip =
-  "inline-flex min-h-12 cursor-pointer items-center rounded-lg border-2 border-border bg-bg px-4 text-base font-medium text-text has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  "inline-flex min-h-12 cursor-pointer items-center border-2 border-border bg-bg px-4 text-base font-medium text-text hover:border-ink has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
 export const input =
-  "mt-2 block min-h-12 w-full rounded-lg border-2 border-border bg-bg px-4 py-2 text-lg text-text focus:border-primary aria-[invalid=true]:border-red-700";
+  "mt-2 block min-h-12 w-full border-2 border-border bg-bg px-4 py-2 text-lg text-text focus:border-primary aria-[invalid=true]:border-red-700";
 export const label = "block text-lg font-semibold";
 export const primaryBtn =
-  "inline-flex min-h-14 items-center justify-center rounded-full bg-primary px-7 text-lg font-semibold text-white hover:bg-primary-hover disabled:opacity-50";
-export const ghostBtn = "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-primary/30 px-6 font-semibold text-primary hover:border-primary";
+  "inline-flex min-h-14 items-center justify-center bg-ink px-7 text-lg font-semibold text-paper transition-colors duration-150 hover:bg-lemon hover:text-ink disabled:opacity-50";
+export const ghostBtn = "inline-flex min-h-12 items-center justify-center border-2 border-line px-6 font-semibold text-ink transition-colors duration-150 hover:border-ink";
 
 export function QuestionField({ q, value, onChange, error }: { q: Question; value: AnswerValue | undefined; onChange: (v: AnswerValue) => void; error?: string }) {
   const id = `q-${q.id}`;

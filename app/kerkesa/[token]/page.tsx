@@ -27,8 +27,8 @@ const errorsText: Record<string, string> = {
   shume: "Shumë veprime radhazi. Provoni pas pak minutash.",
 };
 
-const btn = "inline-flex min-h-14 items-center justify-center rounded-full px-7 text-lg font-semibold";
-const field = "mt-2 block min-h-12 w-full rounded-lg border-2 border-border bg-bg px-4 py-2 text-lg";
+const btn = "inline-flex min-h-14 items-center justify-center px-7 text-lg font-semibold";
+const field = "mt-2 block min-h-12 w-full border-2 border-border bg-bg px-4 py-2 text-lg";
 
 export default async function RequestStatusPage({
   params,
@@ -92,12 +92,12 @@ export default async function RequestStatusPage({
     <Section className="pt-8 sm:pt-12">
       <div className="mx-auto max-w-3xl">
         {q.u && notices[q.u] && (
-          <p role="status" className="mb-6 rounded-lg bg-bg-warm p-4 font-semibold">
+          <p role="status" className="mb-6 bg-bg-warm p-4 font-semibold">
             {notices[q.u]}
           </p>
         )}
         {q.gabim && errorsText[q.gabim] && (
-          <p role="alert" className="mb-6 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+          <p role="alert" className="mb-6 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
             {errorsText[q.gabim]}
           </p>
         )}
@@ -108,7 +108,7 @@ export default async function RequestStatusPage({
         <p className="mt-4 text-xl text-text-muted">{lead}</p>
 
         {/* Date: hold wording only when a hold really exists. */}
-        <div className="mt-6 rounded-lg border border-border p-5">
+        <div className="mt-6 border border-border p-5">
           {r.status === "CONFIRMED" && agreed ? (
             <p>
               <span className="text-text-muted">Data e konfirmuar: </span>
@@ -137,7 +137,7 @@ export default async function RequestStatusPage({
             <h2 className="text-2xl font-bold">Mesazhet</h2>
             <ul className="mt-3 grid gap-3">
               {thread.map((e) => (
-                <li key={e.id} className={`rounded-lg p-4 ${e.actor === "klienti" ? "bg-bg-muted" : "border-l-4 border-primary bg-bg-warm"}`}>
+                <li key={e.id} className={`p-4 ${e.actor === "klienti" ? "bg-bg-muted" : "border-l-4 border-primary bg-bg-warm"}`}>
                   <p className="text-sm text-text-muted">
                     {e.actor === "klienti" ? "Ju" : "Limoni Cleaning"} · {formatDateSq(e.at)}
                   </p>
@@ -170,7 +170,7 @@ export default async function RequestStatusPage({
         </div>
 
         {r.status === "AWAITING_CUSTOMER" && current.status === "PROPOSED" && (
-          <div className="mt-8 rounded-lg border-2 border-primary/20 p-5">
+          <div className="mt-8 border-2 border-primary/20 p-5">
             <p className="font-semibold">A ju përshtatet kjo ofertë?</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <form action={acceptProposal}>
@@ -202,12 +202,12 @@ export default async function RequestStatusPage({
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {r.media.map((m) => (
                 <li key={m.id}>
-                  <a href={`/kerkesa/${token}/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block rounded-lg border border-border p-2 text-sm">
+                  <a href={`/kerkesa/${token}/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block border border-border p-2 text-sm">
                     {m.kind === "photo" ? (
                       // eslint-disable-next-line @next/next/no-img-element -- private, short-lived source; not for the image optimizer
-                      <img src={`/kerkesa/${token}/media/${m.id}`} alt={`Foto: ${m.originalName}`} loading="lazy" className="aspect-square w-full rounded object-cover" />
+                      <img src={`/kerkesa/${token}/media/${m.id}`} alt={`Foto: ${m.originalName}`} loading="lazy" className="aspect-square w-full object-cover" />
                     ) : (
-                      <span className="flex aspect-square items-center justify-center rounded bg-bg-muted">Video</span>
+                      <span className="flex aspect-square items-center justify-center bg-bg-muted">Video</span>
                     )}
                     <span className="mt-1 block truncate">{m.originalName}</span>
                   </a>
@@ -217,7 +217,7 @@ export default async function RequestStatusPage({
           </div>
         )}
 
-        <div className="mt-10 rounded-lg bg-bg-muted p-5">
+        <div className="mt-10 bg-bg-muted p-5">
           <h2 className="text-xl font-bold">Ruajeni këtë lidhje</h2>
           <p className="mt-1 text-text-muted">Me këtë lidhje e shihni kërkesën dhe përgjigjen tonë. Mos ia jepni të tjerëve.</p>
           <CopyLink link={link} />
@@ -233,7 +233,7 @@ export default async function RequestStatusPage({
         {["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER", "CONFIRMED"].includes(r.status) && (
           <details className="mt-10">
             <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-text-muted">Anuloni kërkesën</summary>
-            <form action={cancelRequest} className="mt-3 rounded-lg border border-border p-4">
+            <form action={cancelRequest} className="mt-3 border border-border p-4">
               <input type="hidden" name="token" value={token} />
               <label htmlFor="reason" className="block font-semibold">
                 Arsyeja (opsionale)

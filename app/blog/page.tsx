@@ -36,7 +36,7 @@ export default function BlogIndexPage() {
         ) : (
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {blogPosts.map((post) => (
-              <li key={post.slug} className="rounded-lg border border-border p-6">
+              <li key={post.slug} className="border border-border p-6">
                 <h2 className="text-xl font-bold">
                   <Link href={`/blog/${post.slug}`} className="hover:text-primary">
                     {post.title}

@@ -27,12 +27,12 @@ import {
 
 export const metadata = { title: "Kërkesa" };
 
-const card = "mt-6 rounded-lg border border-border p-5";
+const card = "mt-6 border border-border p-5";
 const h2 = "text-xl font-bold";
-const field = "mt-1 block min-h-12 w-full rounded-lg border-2 border-border bg-bg px-3 py-2 text-base";
-const primary = "inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-white";
-const ghost = "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-primary/30 px-5 font-semibold text-primary";
-const danger = "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-red-700/40 px-5 font-semibold text-red-800";
+const field = "mt-1 block min-h-12 w-full border-2 border-border bg-bg px-3 py-2 text-base";
+const primary = "inline-flex min-h-12 items-center justify-center bg-primary px-6 font-semibold text-white";
+const ghost = "inline-flex min-h-12 items-center justify-center border-2 border-primary/30 px-5 font-semibold text-primary";
+const danger = "inline-flex min-h-12 items-center justify-center border-2 border-red-700/40 px-5 font-semibold text-red-800";
 
 function Hidden({ id }: { id: string }) {
   return <input type="hidden" name="id" value={id} />;
@@ -78,19 +78,19 @@ export default async function RequestDetail({ params, searchParams }: { params: 
         Të gjitha kërkesat
       </Link>
       {q.ok && (
-        <p role="status" className="mt-4 rounded-lg bg-bg-warm p-4 font-semibold">
+        <p role="status" className="mt-4 bg-bg-warm p-4 font-semibold">
           U ruajt.
         </p>
       )}
       {q.gabim && (
-        <p role="alert" className="mt-4 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+        <p role="alert" className="mt-4 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
           {q.gabim}
         </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-3xl font-extrabold tracking-tight">{snap.serviceLabel}</h1>
-        <span className="rounded-full bg-bg-muted px-3 py-1 font-semibold">{statusLabel[r.status]}</span>
+        <span className="bg-bg-muted px-3 py-1 font-semibold">{statusLabel[r.status]}</span>
       </div>
       <p className="mt-1 text-text-muted">
         Dërguar {formatDateSq(r.createdAt)}, {formatTimeSq(r.createdAt)} · versioni i katalogut {r.catalogVersion}
@@ -108,7 +108,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           </p>
         )}
         {preferredTimeLabel(r.preferredTime) && <p className="mt-1">Koha e preferuar: {preferredTimeLabel(r.preferredTime)}</p>}
-        {r.note && <p className="mt-2 whitespace-pre-line rounded-lg bg-bg-muted p-3">{r.note}</p>}
+        {r.note && <p className="mt-2 whitespace-pre-line bg-bg-muted p-3">{r.note}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
           <a className={primary} href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer">
             Shkruaji në WhatsApp me lidhjen
@@ -140,7 +140,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           </form>
         )}
         {conflicts && (
-          <p className={`mt-3 rounded-lg p-3 ${conflicts.conflict ? "bg-red-50 font-semibold text-red-800" : "bg-bg-muted"}`}>
+          <p className={`mt-3 p-3 ${conflicts.conflict ? "bg-red-50 font-semibold text-red-800" : "bg-bg-muted"}`}>
             {conflicts.conflict ? conflicts.message : conflicts.checked ? "Kontrolli i konflikteve: asnjë konflikt tani." : conflicts.message}
           </p>
         )}
@@ -162,12 +162,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {r.media.map((m) => (
               <li key={m.id}>
-                <a href={`/admin/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block rounded-lg border border-border p-2 text-sm">
+                <a href={`/admin/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block border border-border p-2 text-sm">
                   {m.kind === "photo" ? (
                     // eslint-disable-next-line @next/next/no-img-element -- private file behind the admin session
-                    <img src={`/admin/media/${m.id}`} alt={m.originalName} loading="lazy" className="aspect-square w-full rounded object-cover" />
+                    <img src={`/admin/media/${m.id}`} alt={m.originalName} loading="lazy" className="aspect-square w-full object-cover" />
                   ) : (
-                    <span className="flex aspect-square items-center justify-center rounded bg-bg-muted">Video</span>
+                    <span className="flex aspect-square items-center justify-center bg-bg-muted">Video</span>
                   )}
                   <span className="mt-1 block truncate">{m.originalName}</span>
                   <span className="block text-text-muted">{formatBytes(m.sizeBytes)}</span>
@@ -346,7 +346,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
         <section className={card}>
           <h2 className={h2}>Të gjitha versionet</h2>
           {r.proposals.map((p) => (
-            <details key={p.id} className="mt-3 rounded-lg border border-border p-3">
+            <details key={p.id} className="mt-3 border border-border p-3">
               <summary className="min-h-12 cursor-pointer font-semibold">
                 Versioni {p.version} · {p.kind} · nga {p.createdBy} · {formatDateSq(p.createdAt)} {formatTimeSq(p.createdAt)} · {p.status}
                 {p.respondedBy ? ` (${p.respondedBy})` : ""}
@@ -390,7 +390,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
               </form>
             )}
             {(["DECLINED", "CANCELLED"] as const).map((to) => (
-              <form key={to} action={closeAction} className="grid gap-2 rounded-lg border border-border p-3">
+              <form key={to} action={closeAction} className="grid gap-2 border border-border p-3">
                 <Hidden id={r.id} />
                 <input type="hidden" name="to" value={to} />
                 <input name="reason" placeholder="Arsyeja (për historikun)" maxLength={500} className={field} />

@@ -27,7 +27,7 @@ export function Photo({
 }: PhotoProps) {
   return (
     <figure className={`${bleed ? "-mx-4 sm:mx-0" : ""} ${className}`}>
-      <div className={`relative overflow-hidden bg-bg-muted ${bleed ? "sm:rounded-lg" : "rounded-lg"} ${aspect}`}>
+      <div className={`relative overflow-hidden bg-bg-muted ${aspect}`}>
         <Image
           src={src}
           alt={alt}

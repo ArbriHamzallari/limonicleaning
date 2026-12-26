@@ -1,3 +1,4 @@
+import { offerHrefFor } from "@/lib/nav";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { QuoteButton } from "@/components/QuoteButton";
 import { FaqItem } from "@/components/FaqItem";
@@ -98,8 +99,8 @@ const preparation = [
 ];
 
 const h2 = "text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]";
-/** Rounded white frame around real photos, as on the homepage and the service pages. */
-const frame = "rounded-[1.75rem] bg-bg p-2.5 ring-1 ring-border [&>figure>div]:rounded-[1.25rem]";
+/** White frame around real photos, as on the homepage and the service pages. */
+const frame = "bg-bg p-2.5 ring-1 ring-border";
 const routeIcons = [ChatIcon, DocumentIcon, HomeIcon];
 
 function Bullet({ children, minus = false }: { children: React.ReactNode; minus?: boolean }) {
@@ -123,7 +124,7 @@ export function ResidentialDeepCleaningLanding() {
       <TrackView service="me-themel" />
 
       {/* Hero: outcome, honest starting price, the two actions. Nothing here needs the video. */}
-      <section className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/50 to-bg pt-[var(--header-offset)]">
+      <section className="relative overflow-hidden">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
           <Breadcrumbs items={breadcrumbs} />
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -136,7 +137,7 @@ export function ResidentialDeepCleaningLanding() {
                 Kuzhina, banja, xhamat dhe vendet që pastrimi i përditshëm nuk i arrin. Divanët, dyshekët dhe tapetet
                 shtohen sipas kërkesës.
               </p>
-              <div className="mt-6 max-w-xl rounded-3xl bg-bg p-5 ring-1 ring-accent/40 sm:p-6">
+              <div className="mt-6 max-w-xl bg-bg p-5 ring-1 ring-line sm:p-6">
                 <p className="text-2xl font-extrabold tracking-tight">
                   Apartamente dhe vila: nga {DEEP_CLEAN_RATE_LEK} lekë të reja/m²
                 </p>
@@ -146,7 +147,7 @@ export function ResidentialDeepCleaningLanding() {
                 </p>
               </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <QuoteButton href="/kerko-oferte?sherbimi=me-themel" service="me-themel" placement="deep_cleaning_hero" jump>
+                <QuoteButton href={offerHrefFor("me-themel")} service="me-themel" placement="deep_cleaning_hero" jump>
                   Kërko vlerësim
                 </QuoteButton>
                 <WhatsAppButton service="me-themel" placement="deep_cleaning_hero" variant="outline" size="lg">
@@ -157,14 +158,14 @@ export function ResidentialDeepCleaningLanding() {
                 Fotot nuk janë të detyrueshme. Mund ta nisim me një telefonatë.
               </p>
             </div>
-            <div className={`${frame} p-3! shadow-[0_30px_60px_-34px_rgba(15,53,32,0.55)] lg:col-span-5`}>
+            <div className={`${frame} p-3! lg:col-span-5`}>
               <Photo
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 caption={heroPhoto.caption}
                 aspect={naturalAspect(heroPhoto)}
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="[&>div]:overflow-hidden [&>div]:rounded-[1.25rem]"
+                className="[&>div]:overflow-hidden"
                 priority
               />
             </div>
@@ -180,7 +181,7 @@ export function ResidentialDeepCleaningLanding() {
             { icon: UsersIcon, title: "Mbi 10 vjet përvojë", text: "në punën e anëtarëve të ekipit" },
             { icon: BucketIcon, title: "Pajisje profesionale", text: "për pastrimin me kujdes të sipërfaqeve të përshtatshme" },
           ].map((stat) => (
-            <div key={stat.title} className="flex gap-4 rounded-3xl bg-bg-muted p-5 sm:p-6">
+            <div key={stat.title} className="flex gap-4 bg-bg-muted p-5 sm:p-6">
               <IconTile icon={stat.icon} />
               <div>
                 <p className="text-xl font-extrabold text-primary">{stat.title}</p>
@@ -194,12 +195,12 @@ export function ResidentialDeepCleaningLanding() {
       {/* What the service is and how it differs from regular and post-construction cleaning. */}
       <Section id="cfare-eshte" className="pt-0!">
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
+          <div className="bg-bg-muted p-6 sm:p-8">
             <IconTile icon={ClipboardIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
             <p className="mt-3 text-lg text-text-muted">{deepCleaning.overview.what}</p>
           </div>
-          <div className="rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:p-8">
+          <div className="bg-bg-warm p-6 ring-1 ring-line sm:p-8">
             <IconTile icon={HomeIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">{deepCleaning.overview.differsTitle}</h2>
             <p className="mt-3 text-lg text-text-muted">{deepCleaning.overview.differs}</p>
@@ -226,7 +227,7 @@ export function ResidentialDeepCleaningLanding() {
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {included.map((item) => (
-            <div key={item.label} className="rounded-3xl bg-bg p-6 ring-1 ring-border">
+            <div key={item.label} className="bg-bg p-6 ring-1 ring-border">
               <IconTile icon={item.icon} />
               <h3 className="mt-5 text-xl font-bold">{item.label}</h3>
               <p className="mt-3 text-text-muted">{item.text}</p>
@@ -236,11 +237,11 @@ export function ResidentialDeepCleaningLanding() {
       </Section>
 
       {/* Add-ons with their own price, never part of the m² rate. */}
-      <Section id="sherbime-shtese" className="scroll-mt-[var(--header-offset)] pb-0!">
+      <Section id="sherbime-shtese" className="scroll-mt-6 pb-0!">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className={h2}>Shërbime shtesë</h2>
         </div>
-        <div className="mt-8 flex flex-col gap-5 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:flex-row sm:p-8">
+        <div className="mt-8 flex flex-col gap-5 bg-bg-warm p-6 ring-1 ring-line sm:flex-row sm:p-8">
           <IconTile icon={SofaIcon} />
           <div>
             <h3 className="text-xl font-bold">Divanët dhe dyshekët</h3>
@@ -259,10 +260,10 @@ export function ResidentialDeepCleaningLanding() {
       {/* How the price works: one worked example, what changes it, where it doesn't apply. */}
       <Section id="cmimi">
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:p-8">
+          <div className="bg-bg-warm p-6 ring-1 ring-line sm:p-8">
             <Eyebrow className="bg-bg!">Çmimi</Eyebrow>
             <h2 className={`mt-5 ${h2}`}>Si llogaritet çmimi</h2>
-            <div className="mt-7 rounded-2xl bg-bg p-6 ring-1 ring-border">
+            <div className="mt-7 bg-bg p-6 ring-1 ring-border">
               <p className="text-text-muted">Shembull për një banesë</p>
               <p className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 {DEEP_CLEAN_EXAMPLE_M2} m² × {DEEP_CLEAN_RATE_LEK} = {exampleTotal} lekë të reja
@@ -277,7 +278,7 @@ export function ResidentialDeepCleaningLanding() {
               sipërfaqen në m² dhe detajet në WhatsApp.
             </p>
           </div>
-          <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
+          <div className="bg-bg-muted p-6 sm:p-8">
             <h3 className="text-2xl font-bold tracking-tight">Çfarë mund ta ndryshojë totalin</h3>
             <ul className="mt-5 space-y-3">
               {priceChanges.map((item) => (
@@ -355,7 +356,7 @@ export function ResidentialDeepCleaningLanding() {
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {assessmentRoutes.map((route, i) => (
-            <div key={route.title} className="rounded-3xl bg-bg p-6 ring-1 ring-border">
+            <div key={route.title} className="bg-bg p-6 ring-1 ring-border">
               <IconTile icon={routeIcons[i % routeIcons.length]} />
               <h3 className="mt-5 text-xl font-bold">{route.title}</h3>
               <p className="mt-3 text-text-muted">{route.text}</p>
@@ -371,7 +372,7 @@ export function ResidentialDeepCleaningLanding() {
         </div>
       </Section>
 
-      <DarkBand id="para-pastrimit" aria-labelledby="para-pastrimit-title" className="scroll-mt-[var(--header-offset)]">
+      <DarkBand id="para-pastrimit" aria-labelledby="para-pastrimit-title" className="scroll-mt-6">
         <div className="text-center">
           <Eyebrow onDark>Para ofertës</Eyebrow>
           <h2 id="para-pastrimit-title" className="mt-5 text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-[2.5rem]">
@@ -379,7 +380,7 @@ export function ResidentialDeepCleaningLanding() {
           </h2>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-primary-mid bg-primary p-6 sm:p-7">
+          <div className="border border-primary-mid bg-primary p-6 sm:p-7">
             <h3 className="text-xl font-bold text-white">Çfarë nuk përfshihet</h3>
             <span className="sr-only">Këto nuk përfshihen:</span>
             <ul className="mt-4 space-y-3">
@@ -390,7 +391,7 @@ export function ResidentialDeepCleaningLanding() {
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl border border-primary-mid bg-primary p-6 sm:p-7">
+          <div className="border border-primary-mid bg-primary p-6 sm:p-7">
             <h3 className="text-xl font-bold text-white">Para pastrimit</h3>
             <ul className="mt-4 space-y-3">
               {preparation.map((item) => (
@@ -407,7 +408,7 @@ export function ResidentialDeepCleaningLanding() {
             <Eyebrow className="bg-bg!">Pyetje</Eyebrow>
             <h2 className={`mt-5 ${h2}`}>Pyetjet që na bëni më shpesh</h2>
           </div>
-          <div className="mt-8 rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8">
+          <div className="mt-8 bg-bg px-5 ring-1 ring-border sm:px-8">
             {deepCleanFaq.map((item) => (
               <FaqItem key={item.question} question={item.question} answer={item.answer} />
             ))}

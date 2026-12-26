@@ -3,12 +3,12 @@
 import { useActionState } from "react";
 import { login } from "./actions";
 
-const field = "mt-2 block min-h-12 w-full rounded-lg border-2 border-border bg-bg px-4 text-lg focus:border-primary";
+const field = "mt-2 block min-h-12 w-full border-2 border-border bg-bg px-4 text-lg focus:border-primary";
 
 export function LoginForm() {
   const [error, action, pending] = useActionState(login, null);
   return (
-    <form action={action} className="mt-8 grid gap-5 rounded-lg border border-border p-6">
+    <form action={action} className="mt-8 grid gap-5 border border-border p-6">
       <div>
         <label htmlFor="username" className="block text-lg font-semibold">
           Përdoruesi
@@ -26,7 +26,7 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <button disabled={pending} className="inline-flex min-h-14 items-center justify-center rounded-full bg-primary px-7 text-lg font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="inline-flex min-h-14 items-center justify-center bg-primary px-7 text-lg font-semibold text-white disabled:opacity-50">
         {pending ? "Po hyhet…" : "Hyr"}
       </button>
     </form>

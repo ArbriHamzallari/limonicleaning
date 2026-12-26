@@ -8,14 +8,14 @@ import { pageKeyForPath } from "@/lib/service-index";
 import { waMessageFor } from "@/lib/whatsapp-messages";
 import { trackEvent } from "@/lib/analytics";
 import { jumpToLeadForm } from "@/lib/jump-to-form";
-import { bookingCtaLabel } from "@/lib/nav";
+import { offerCtaShortLabel, offerHref, offerHrefFor } from "@/lib/nav";
 
 function isTextField(el: EventTarget | null) {
   return el instanceof HTMLElement && el.matches("input, textarea, select, [contenteditable='true']");
 }
 
 const side =
-  "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-base font-semibold leading-tight text-white hover:bg-white/10";
+  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-base font-semibold leading-tight text-white hover:bg-white/10";
 
 // Phones only. Three labelled actions: WhatsApp, the booking button in the centre (the most
 // prominent), and a call. The booking button jumps to the page's booking section (#rezervo) when
@@ -66,8 +66,8 @@ export function MobileStickyCta() {
   if (typing || formVisible || /^\/(admin|kerkesa|flete-pune)(\/|$)/.test(pathname)) return null;
 
   const service = pageKeyForPath(pathname);
-  const onQuotePage = pathname === "/kerko-oferte";
-  const quoteHref = service ? `/kerko-oferte?sherbimi=${service}` : "/kerko-oferte";
+  const onQuotePage = pathname === "/kerko-oferte" || pathname === offerHref;
+  const quoteHref = offerHrefFor(service);
 
   // Jumps to the page's booking section when it has one; otherwise opens the request flow with
   // the page's service preselected.
@@ -87,7 +87,7 @@ export function MobileStickyCta() {
       }}
     >
       <div
-        className={`on-dark grid gap-1.5 rounded-2xl bg-primary-deep p-1.5 shadow-[0_-8px_30px_-12px_rgba(15,53,32,0.55)] ${
+        className={`on-dark grid gap-1.5 bg-ink p-1.5 ${
           onQuotePage ? "grid-cols-2" : "grid-cols-[1fr_1.35fr_1fr]"
         }`}
       >
@@ -98,16 +98,16 @@ export function MobileStickyCta() {
           onClick={() => trackEvent("whatsapp_click", { service: service ?? "pergjithshem", placement: "mobile_bar" })}
           className={side}
         >
-          <WhatsAppIcon className="h-6 w-6 text-accent" />
+          <WhatsAppIcon className="h-6 w-6 text-lemon" />
           WhatsApp
         </a>
         {!onQuotePage && (
           <a
             href={quoteHref}
             onClick={onQuote}
-            className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-3 text-center text-lg font-bold leading-tight text-text hover:bg-accent-hover"
+            className="flex min-h-14 items-center justify-center bg-lemon px-3 text-center text-lg font-bold leading-tight text-ink hover:bg-paper"
           >
-            {bookingCtaLabel}
+            {offerCtaShortLabel}
           </a>
         )}
         <a
@@ -115,7 +115,7 @@ export function MobileStickyCta() {
           onClick={() => trackEvent("phone_click", { placement: "mobile_bar" })}
           className={side}
         >
-          <PhoneIcon className="h-6 w-6 text-accent" />
+          <PhoneIcon className="h-6 w-6 text-lemon" />
           Telefono
         </a>
       </div>

@@ -23,7 +23,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
                 </Link>
               )}
               {!isLast && (
-                <span aria-hidden className="text-text-muted/60">
+                <span aria-hidden className="text-text-muted">
                   /
                 </span>
               )}

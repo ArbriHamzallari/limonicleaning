@@ -23,8 +23,8 @@ export const metadata = pageMetadata({
   path: "/puna-jone",
 });
 
-/** Rounded white frame around real photos and videos, as on the service pages. */
-const frame = "rounded-[1.75rem] bg-bg p-2.5 ring-1 ring-border [&>figure>div]:rounded-[1.25rem]";
+/** White frame around real photos and videos, as on the service pages. */
+const frame = "bg-bg p-2.5 ring-1 ring-border";
 
 const allVideos = portfolioProjects.flatMap((p) => p.videos);
 
@@ -62,7 +62,7 @@ export default function PunaJonePage() {
             key={project.id}
             id={project.id}
             tone={muted ? "muted" : "default"}
-            className="scroll-mt-[var(--header-offset)]"
+            className="scroll-mt-6"
           >
             <div className="mb-10 max-w-3xl">
               <Eyebrow className={muted ? "bg-bg!" : ""}>{pageLink(project.service).label}</Eyebrow>

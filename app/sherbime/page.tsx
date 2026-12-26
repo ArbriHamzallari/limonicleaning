@@ -105,7 +105,7 @@ export default function SherbimePage() {
             <li key={item.text}>
               <a
                 href={serviceIndex[item.slug].path}
-                className="group flex h-full flex-col rounded-3xl border border-border bg-bg p-6 transition-shadow duration-300 ease-(--ease-out) hover:shadow-[0_18px_40px_-24px_rgba(15,53,32,0.45)]"
+                className="group flex h-full flex-col border border-border bg-bg p-6 transition-colors duration-150 hover:border-ink"
               >
                 <IconTile icon={serviceIcon[item.slug]} />
                 <span className="mt-5 flex-1 text-lg">{item.text}</span>
@@ -128,10 +128,10 @@ export default function SherbimePage() {
           {(
             [
               { title: "Pastrim i rregullt", key: "regular", tone: "bg-bg-muted" },
-              { title: "Pastrim me themel", key: "deep", tone: "bg-bg-warm ring-1 ring-accent/30" },
+              { title: "Pastrim me themel", key: "deep", tone: "bg-bg-warm ring-1 ring-line" },
             ] as const
           ).map((col) => (
-            <div key={col.key} className={`rounded-3xl p-6 ${col.tone}`}>
+            <div key={col.key} className={`p-6 ${col.tone}`}>
               <h3 className="text-xl font-bold">{col.title}</h3>
               <dl className="mt-2 divide-y divide-border">
                 {comparison.map((row) => (
@@ -144,7 +144,7 @@ export default function SherbimePage() {
             </div>
           ))}
         </div>
-        <div className="mx-auto mt-10 hidden max-w-4xl overflow-hidden rounded-3xl border border-border md:block">
+        <div className="mx-auto mt-10 hidden max-w-4xl overflow-hidden border border-border md:block">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-primary-deep text-white">
@@ -185,7 +185,7 @@ export default function SherbimePage() {
           key={group.title}
           id={`grupi-${i + 1}`}
           tone={i % 2 === 0 ? "muted" : "default"}
-          className="scroll-mt-[var(--header-offset)]"
+          className="scroll-mt-6"
         >
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <h2 className={`${h2} mt-0!`}>{group.title}</h2>

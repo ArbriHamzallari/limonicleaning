@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { Skyline } from "./Skyline";
 
-// Full-bleed deep-green band with the Tirana skyline outline along its bottom edge.
+// Full-bleed black band with the Tirana skyline outline along its bottom edge.
 export function DarkBand({ children, className = "", skyline = true, ...props }: HTMLAttributes<HTMLElement> & { skyline?: boolean }) {
   return (
     <section

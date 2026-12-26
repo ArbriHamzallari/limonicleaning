@@ -24,7 +24,7 @@ export const metadata = pageMetadata({
 
 function ContactCard({ icon, title, children }: { icon: ComponentType<{ className?: string }>; title: string; children: ReactNode }) {
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-border bg-bg p-6">
+    <div className="flex h-full flex-col border border-border bg-bg p-6">
       <IconTile icon={icon} />
       <h2 className="mt-5 text-lg font-semibold text-text-muted">{title}</h2>
       <div className="mt-1">{children}</div>

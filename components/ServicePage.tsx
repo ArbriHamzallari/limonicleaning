@@ -35,8 +35,8 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
 
 const h2 = "text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-[2.5rem]";
 const businessKeys: PageKey[] = ["biznese", "zyra", "airbnb", "hotele", "ambiente"];
-/** Rounded white frame around real photos, as on the homepage. */
-const frame = "rounded-[1.75rem] bg-bg p-2.5 ring-1 ring-border";
+/** White frame around real photos, as on the homepage. */
+const frame = "bg-bg p-2.5 ring-1 ring-border";
 
 function pageFor(key: PageKey): ServicePageContent {
   return key === "biznese" ? businessPage : getService(key);
@@ -64,8 +64,8 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems)} />
       <TrackView service={page.key} />
 
-      {/* Hero: light warm wash, the Tirana skyline as the street line under it. */}
-      <section className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/50 to-bg pt-[var(--header-offset)]">
+      {/* Hero: the Tirana skyline as the street line under it. */}
+      <section className="relative overflow-hidden">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
           <Breadcrumbs items={breadcrumbItems} />
           <div className={hasMedia ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-14" : "max-w-3xl"}>
@@ -79,7 +79,7 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
             </div>
             {hero && (
               <div
-                className={`${frame} p-3! shadow-[0_30px_60px_-34px_rgba(15,53,32,0.55)] lg:col-span-5 ${
+                className={`${frame} p-3! lg:col-span-5 ${
                   hero.ratio === "4/3" ? "" : "mx-auto w-full max-w-sm lg:max-w-none"
                 }`}
               >
@@ -88,7 +88,7 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
                   alt={hero.alt}
                   aspect={naturalAspect(hero)}
                   sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="overflow-hidden rounded-[1.25rem]"
+                  className="overflow-hidden"
                   priority
                 />
               </div>
@@ -114,12 +114,12 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
             page.overview.what.length > page.overview.differs.length ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]"
           }`}
         >
-          <div className="rounded-3xl bg-bg-muted p-6 sm:p-8">
+          <div className="bg-bg-muted p-6 sm:p-8">
             <IconTile icon={ClipboardIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">Çfarë bëjmë</h2>
             <p className="mt-3 text-lg text-text-muted">{page.overview.what}</p>
           </div>
-          <div className="rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/30 sm:p-8">
+          <div className="bg-bg-warm p-6 ring-1 ring-line sm:p-8">
             <IconTile icon={businessKeys.includes(page.key) ? BuildingIcon : HomeIcon} />
             <h2 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">{page.overview.differsTitle}</h2>
             <p className="mt-3 text-lg text-text-muted">{page.overview.differs}</p>
@@ -160,7 +160,7 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
                   caption={photo.caption}
                   aspect={naturalAspect(photo)}
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
+                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
                 />
               </div>
             ))}
@@ -217,7 +217,7 @@ export function ServicePageView({ page }: { page: ServicePageContent }) {
               <Eyebrow className="bg-bg!">Pyetje</Eyebrow>
               <h2 className={`mt-5 ${h2}`}>Pyetje për këtë shërbim</h2>
             </div>
-            <div className="mt-8 rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
+            <div className="mt-8 bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
               {page.faq.map((entry) => (
                 <FaqItem key={entry.question} question={entry.question} answer={entry.answer} />
               ))}
@@ -241,9 +241,9 @@ function SectionBlock({ section }: { section: ServiceSection }) {
     case "checklist":
       return (
         <Section id={section.id} className="pt-0! sm:pt-0!">
-          <div className="rounded-[2rem] bg-bg-muted p-6 sm:p-10">
+          <div className="bg-bg-muted p-6 sm:p-10">
             <h2 className={h2}>{section.title}</h2>
-            <div className="mt-7 rounded-2xl bg-bg p-5 ring-1 ring-border sm:p-7">
+            <div className="mt-7 bg-bg p-5 ring-1 ring-border sm:p-7">
               <Checklist items={section.items} />
             </div>
             {section.note && <p className="mt-5 text-lg text-text-muted">{section.note}</p>}
@@ -261,7 +261,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
           </div>
           <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {section.steps.map((step) => (
-              <li key={step.title} className="rounded-3xl border border-border bg-bg-muted p-6">
+              <li key={step.title} className="border border-border bg-bg-muted p-6">
                 <IconTile icon={CheckIcon} />
                 <p className="mt-5 text-xl font-bold">{step.title}</p>
                 <p className="mt-2 text-lg text-text-muted">{step.text}</p>
@@ -295,7 +295,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
                         ? "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
                         : "(min-width: 1024px) 55vw, 100vw"
                   }
-                  className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
+                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
                 />
               </div>
               {rest.map((photo) => (
@@ -306,7 +306,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
                     caption={photo.caption}
                     aspect={naturalAspect(photo)}
                     sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                    className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
+                    className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
                   />
                 </div>
               ))}
@@ -332,7 +332,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
                   caption={photo.caption}
                   aspect={naturalAspect(photo)}
                   sizes="(min-width: 640px) 50vw, 100vw"
-                  className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
+                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
                 />
               </div>
             ))}
@@ -342,7 +342,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
 
     case "text":
       return (
-        <Section id={section.id} className="scroll-mt-[var(--header-offset)]">
+        <Section id={section.id} className="scroll-mt-6">
           <div className="max-w-3xl">
             <h2 className={h2}>{section.title}</h2>
             {section.paragraphs.map((p) => (
@@ -362,7 +362,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
     case "note":
       return (
         <Section id={section.id} className="py-6! sm:py-8!">
-          <div className="flex flex-col gap-4 rounded-3xl bg-bg-warm p-6 ring-1 ring-accent/40 sm:flex-row sm:items-start sm:p-8">
+          <div className="flex flex-col gap-4 bg-bg-warm p-6 ring-1 ring-line sm:flex-row sm:items-start sm:p-8">
             <IconTile icon={InfoIcon} />
             <div className="max-w-3xl">
               <p className="text-xl font-semibold">{section.text}</p>
@@ -391,7 +391,7 @@ function SectionBlock({ section }: { section: ServiceSection }) {
                   caption={photo.caption}
                   aspect={naturalAspect(photo)}
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="[&>div]:rounded-[1.25rem] [&_figcaption]:px-2 [&_figcaption]:pb-1"
+                  className="[&_figcaption]:px-2 [&_figcaption]:pb-1"
                 />
               </div>
             ))}

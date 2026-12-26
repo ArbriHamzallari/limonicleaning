@@ -25,7 +25,7 @@ export function FeatureCard({ href, src, alt = "", icon, title, text, sizes, tin
     return (
       <Link
         href={href}
-        className={`group flex h-full flex-col justify-between gap-8 rounded-3xl border p-6 transition-shadow duration-300 ease-(--ease-out) hover:shadow-[0_18px_40px_-24px_rgba(15,53,32,0.45)] focus-visible:outline-offset-4 sm:p-7 ${
+        className={`group flex h-full flex-col justify-between gap-8 border p-6 transition-colors duration-150 hover:border-ink focus-visible:outline-offset-4 sm:p-7 ${
           tint === "warm" ? "border-accent/30 bg-bg-warm" : "border-border bg-bg-muted"
         }`}
       >
@@ -40,10 +40,10 @@ export function FeatureCard({ href, src, alt = "", icon, title, text, sizes, tin
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col rounded-3xl border border-border bg-bg p-3 transition-shadow duration-300 ease-(--ease-out) hover:shadow-[0_18px_40px_-24px_rgba(15,53,32,0.45)] focus-visible:outline-offset-4"
+      className="group flex h-full flex-col border border-border bg-bg p-3 transition-colors duration-150 hover:border-ink focus-visible:outline-offset-4"
     >
-      <div className={`rounded-2xl p-3 ${tint === "warm" ? "bg-bg-warm" : "bg-bg-muted"}`}>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-primary-wash">
+      <div className={`p-3 ${tint === "warm" ? "bg-bg-warm" : "bg-bg-muted"}`}>
+        <div className="relative aspect-[4/3] overflow-hidden bg-primary-wash">
           <Image
             src={src}
             alt={alt}

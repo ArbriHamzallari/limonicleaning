@@ -25,6 +25,7 @@ import { normalizePhone } from "@/lib/phone";
 import { currentAttribution } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
 import { isPageKey } from "@/lib/service-index";
+import { offerCtaLabel } from "@/lib/nav";
 import { QuestionField, chip, ghostBtn, input, label, primaryBtn } from "./fields";
 
 const STEPS = ["Shërbimi", "Data dhe ora", "Të dhënat", "Kontrolli"];
@@ -154,14 +155,14 @@ function MonthCalendar({ rule, selected, onSelect, describedBy }: MonthCalendarP
                             setFocusDay(d);
                             if (ok) onSelect(d);
                           }}
-                          className={`group block h-12 w-full rounded-lg p-0.5 text-base font-semibold focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-primary ${!ok ? "cursor-not-allowed" : ""}`}
+                          className={`group block h-12 w-full p-0.5 text-base font-semibold focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-primary ${!ok ? "cursor-not-allowed" : ""}`}
                         >
                           <span
-                            className={`flex h-full w-full items-center justify-center rounded-lg ${
+                            className={`flex h-full w-full items-center justify-center ${
                               isSel
                                 ? "bg-primary text-white"
                                 : ok
-                                  ? "border-2 border-border bg-bg text-text group-hover:border-primary"
+                                  ? "border-2 border-border bg-bg text-text group-hover:border-ink group-hover:bg-lemon"
                                   : "text-text-muted/60 line-through decoration-1"
                             }`}
                           >
@@ -195,7 +196,7 @@ interface BookingSectionProps {
 // flow on /kerko-oferte (which keeps photos and the detailed questions). Nothing here is a
 // confirmed booking: the owner reviews every request, and while live holds are off the date is
 // only a preference.
-export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }: BookingSectionProps) {
+export function BookingSection({ preset, title = offerCtaLabel, intro }: BookingSectionProps) {
   const [step, setStep] = useState(preset ? 1 : 0);
   const [service, setService] = useState<ServiceKey | undefined>(preset);
   const [load, setLoad] = useState<Load>({ state: "idle" });
@@ -420,7 +421,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
       <p className="text-base font-semibold text-text-muted">
         Hapi {step + 1} nga {STEPS.length}
       </p>
-      <h3 ref={stepHeading} tabIndex={-1} className="mt-1 scroll-mt-[calc(var(--header-offset)+1rem)] text-2xl font-extrabold tracking-tight">
+      <h3 ref={stepHeading} tabIndex={-1} className="mt-1 scroll-mt-6 text-2xl font-extrabold tracking-tight">
         {text}
       </h3>
     </div>
@@ -442,12 +443,12 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
   );
 
   return (
-    <section id="rezervo" data-lead-form aria-labelledby="rezervo-title" className="scroll-mt-[var(--header-offset)] bg-bg px-3 py-10 sm:px-4 sm:py-16">
-      <div className="on-dark relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-primary-deep px-3 py-10 text-text-on-dark sm:px-10 sm:py-16">
+    <section id="rezervo" data-lead-form aria-labelledby="rezervo-title" className="scroll-mt-6 bg-bg px-3 py-10 sm:px-4 sm:py-16">
+      <div className="on-dark relative mx-auto max-w-6xl overflow-hidden bg-primary-deep px-3 py-10 text-text-on-dark sm:px-10 sm:py-16">
         <LemonDots />
         <div className="relative mx-auto max-w-3xl">
         <DisplayHeading id="rezervo-title" size="md" onDark className="px-1 sm:px-0">
-          <span data-lead-form-anchor tabIndex={-1} className="scroll-mt-[var(--header-offset)] outline-none">
+          <span data-lead-form-anchor tabIndex={-1} className="scroll-mt-6 outline-none">
             {title}
           </span>
         </DisplayHeading>
@@ -455,7 +456,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
           {intro ?? "Zgjidhni shërbimin dhe datën që ju përshtatet. E shohim kërkesën dhe ju kontaktojmë për ta konfirmuar bashkë."}
         </div>
 
-        <div className="on-light mt-8 min-w-0 rounded-2xl bg-bg p-4 text-text shadow-[0_24px_50px_-30px_rgba(0,0,0,0.6)] sm:p-8">
+        <div className="on-light mt-8 min-w-0 bg-bg p-4 text-text sm:p-8">
           {sent ? (
             <div role="status">
               <h3 className="text-2xl font-extrabold tracking-tight">Kërkesa u dërgua</h3>
@@ -466,7 +467,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
               <ol className="mb-6 grid grid-cols-4 gap-1" aria-label="Hapat">
                 {STEPS.map((s, i) => (
                   <li key={s} aria-current={i === step ? "step" : undefined}>
-                    <span className={`block h-1.5 rounded-full ${i <= step ? "bg-primary" : "bg-border"}`} />
+                    <span className={`block h-1.5 ${i <= step ? "bg-primary" : "bg-border"}`} />
                     <span className={`mt-2 hidden text-sm sm:block ${i === step ? "font-semibold text-text" : "text-text-muted"}`}>{s}</span>
                     <span className="sr-only sm:hidden">{s}</span>
                   </li>
@@ -474,13 +475,13 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
               </ol>
 
               {formError && (
-                <div role="alert" className="mb-6 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+                <div role="alert" className="mb-6 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
                   {formError}
                 </div>
               )}
 
               {step > 0 && service && (
-                <p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-bg-muted px-4 py-2">
+                <p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 bg-bg-muted px-4 py-2">
                   <span>
                     <span className="text-text-muted">Shërbimi: </span>
                     <strong>{services[service].label}</strong>
@@ -500,9 +501,9 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
                       {serviceKeys.map((k) => (
                         <label
                           key={k}
-                          className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 border-border px-4 py-3 has-checked:border-primary has-checked:bg-bg-warm has-focus-visible:outline-3 has-focus-visible:outline-primary"
+                          className="flex min-h-14 cursor-pointer items-center gap-3 border-2 border-border px-4 py-3 hover:border-ink has-checked:border-primary has-checked:bg-lemon has-focus-visible:outline-3 has-focus-visible:outline-primary"
                         >
-                          <input type="radio" name="bs-service" className="h-5 w-5 shrink-0 accent-[#184A2C]" checked={service === k} onChange={() => chooseService(k)} />
+                          <input type="radio" name="bs-service" className="h-5 w-5 shrink-0 accent-ink" checked={service === k} onChange={() => chooseService(k)} />
                           <span className="text-lg font-semibold">{services[k].label}</span>
                         </label>
                       ))}
@@ -524,14 +525,14 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
                         </p>
                         <div aria-hidden className="grid animate-pulse grid-cols-7 gap-1">
                           {Array.from({ length: 35 }, (_, i) => (
-                            <span key={i} className="h-12 rounded-lg bg-bg-muted" />
+                            <span key={i} className="h-12 bg-bg-muted" />
                           ))}
                         </div>
                       </div>
                     )}
 
                     {load.state === "error" && (
-                      <div className="rounded-lg bg-bg-muted p-4">
+                      <div className="bg-bg-muted p-4">
                         <p className="font-medium">Datat nuk u ngarkuan dot.</p>
                         <div className="mt-3 flex flex-wrap gap-3">
                           <button type="button" className={ghostBtn} onClick={() => fetchAvailability(service, true)}>
@@ -545,7 +546,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
                     )}
 
                     {data?.mode === "demo" && (
-                      <p className="mb-4 rounded-lg border-2 border-dashed border-text-muted p-3 font-semibold">
+                      <p className="mb-4 border-2 border-dashed border-text-muted p-3 font-semibold">
                         Orare demo, vetëm në zhvillim. Nuk janë orare të vërteta dhe nuk mbahet asgjë.
                       </p>
                     )}
@@ -696,7 +697,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
               {step === 3 && service && (
                 <div>
                   {stepTitle("Kontrolloni dhe dërgoni")}
-                  <dl className="mt-6 grid grid-cols-1 gap-3 rounded-lg bg-bg-muted p-5">
+                  <dl className="mt-6 grid grid-cols-1 gap-3 bg-bg-muted p-5">
                     {[
                       ["Shërbimi", services[service].label],
                       ["Data dhe ora", whenText],
@@ -746,7 +747,7 @@ export function BookingSection({ preset, title = "Rezervoni pastrimin", intro }:
             <WhatsAppButton service={isPageKey(service) ? service : undefined} placement="booking_section_alt" variant="outline">
               WhatsApp
             </WhatsAppButton>
-            <PhoneButton placement="booking_section_alt" variant="link" showIcon={false} className="text-lg font-bold text-white! decoration-accent/60!">
+            <PhoneButton placement="booking_section_alt" variant="link" showIcon={false} className="text-lg font-bold">
               068 900 7252
             </PhoneButton>
           </div>

@@ -7,8 +7,8 @@ import { business, socialLinks } from "@/lib/business";
 import { serviceAreaLine } from "@/lib/content";
 import { footerServiceLinks, footerCompanyLinks, footerLegalLinks } from "@/lib/nav";
 
-const linkClasses = "inline-flex min-h-12 items-center py-1.5 leading-snug text-text-muted hover:text-primary";
-const headingClasses = "text-lg font-bold text-text";
+const linkClasses = "inline-flex min-h-12 items-center py-1.5 leading-snug text-text-on-dark-muted hover:text-paper";
+const headingClasses = "text-lg font-bold";
 
 function LinkColumn({ title, links }: { title: string; links: readonly { label: string; href: string }[] }) {
   return (
@@ -27,19 +27,19 @@ function LinkColumn({ title, links }: { title: string; links: readonly { label: 
   );
 }
 
-// Light footer in the reference layout: where we work and how to reach us first, then the link
+// Black footer: where we work and how to reach us first, then the link
 // columns, then logo, social links and copyright. No street address until Arbri provides one.
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-bg text-text print:hidden">
+    <footer className="on-dark border-t border-line bg-ink text-paper print:hidden">
       <div className="mx-auto max-w-6xl px-4 pt-14 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="space-y-8">
             <div>
               <h2 className={headingClasses}>Ku punojmë</h2>
-              <p className="mt-2 max-w-[34ch] text-text-muted">{serviceAreaLine}</p>
+              <p className="mt-2 max-w-[34ch] text-text-on-dark-muted">{serviceAreaLine}</p>
               <a href={business.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={linkClasses}>
                 Na gjeni në Google Maps
               </a>
@@ -52,11 +52,11 @@ export function Footer() {
                     placement="footer"
                     variant="link"
                     showIcon={false}
-                    className="text-text! no-underline! hover:text-primary!"
+                    className="no-underline!"
                   />
                 </li>
                 <li>
-                  <WhatsAppButton placement="footer" variant="link" className="text-text-muted! no-underline! hover:text-primary!">
+                  <WhatsAppButton placement="footer" variant="link" className="font-normal! text-text-on-dark-muted! no-underline! hover:text-paper!">
                     WhatsApp
                   </WhatsAppButton>
                 </li>
@@ -79,11 +79,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 grid items-center gap-4 border-t border-border pt-6 sm:grid-cols-3">
+        <div className="mt-12 grid items-center gap-4 border-t border-line pt-6 sm:grid-cols-3">
           <Link href="/" className="inline-flex min-h-12 items-center justify-self-start" aria-label="Limoni Cleaning, kryefaqja">
             <Logo />
           </Link>
-          <p className="text-sm text-text-muted sm:text-center">
+          <p className="text-sm text-text-on-dark-muted sm:text-center">
             © {year} {business.name}. Të gjitha të drejtat e rezervuara.
           </p>
           {socialLinks.length > 0 && (

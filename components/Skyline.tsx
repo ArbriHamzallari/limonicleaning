@@ -1,4 +1,4 @@
-// Flat Tirana skyline in the brand greens. Each landmark is drawn as its own group so the
+// Flat Tirana skyline in greys. Each landmark is drawn as its own group so the
 // hero halves, the rooftop band and the dark-band silhouette reuse the same shapes:
 // Kulla e Sahatit, Xhamia e Et'hem Beut, Muzeu Historik Kombëtar (mosaic above the entrance),
 // Piramida e Tiranës (stairs and coloured boxes), Xhamia e Namazgjasë (dome, four minarets),
@@ -17,15 +17,15 @@ interface Palette {
 }
 
 const colour: Palette = {
-  far: "#CFE0D3",
-  light: "#5E9470",
-  mid: "#2E6B45",
-  deep: "#184A2C",
-  window: "#FDF3D3",
+  far: "#E8E8E8",
+  light: "#C9C9C9",
+  mid: "#8C8C8C",
+  deep: "#000000",
+  window: "#FFFFFF",
   accent: "#F5C518",
 };
 
-// One tone for every shape: reads as a skyline outline on dark green.
+// One tone for every shape: reads as a skyline outline on black.
 const mono = (c: string): Palette => ({ far: c, light: c, mid: c, deep: c, window: c, accent: c });
 
 const GROUND = 232;
@@ -244,7 +244,7 @@ export function Skyline({ variant, className = "" }: { variant: Variant; classNa
     );
   }
   const silhouette = variant === "silhouette";
-  const p = silhouette ? mono("#F3F6F2") : colour;
+  const p = silhouette ? mono("#FFFFFF") : colour;
   return (
     <svg viewBox="0 0 1280 240" className={className} aria-hidden focusable="false" preserveAspectRatio="xMidYMax slice">
       {/* Opacity on the group, not each shape, so overlaps stay one even tone. */}

@@ -115,18 +115,18 @@ export async function sendLeadEmail(lead: Lead): Promise<Outcome> {
   ].join("\n");
 
   const html = `
-    <div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#16241C">
-      <p style="margin:0 0 12px;color:#5B6B60">Kërkesë për vlerësim nga faqja. Nuk është rezervim: pastrimi konfirmohet pasi të bini dakord për punët, totalin dhe datën.</p>
+    <div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#000000">
+      <p style="margin:0 0 12px;color:#4A4A4A">Kërkesë për vlerësim nga faqja. Nuk është rezervim: pastrimi konfirmohet pasi të bini dakord për punët, totalin dhe datën.</p>
       <p style="margin:0 0 16px">
-        <a href="${waUrl}" style="display:inline-block;background:#157A3E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Shkruaji në WhatsApp</a>
+        <a href="${waUrl}" style="display:inline-block;background:#F5C518;color:#000000;padding:12px 20px;text-decoration:none;font-weight:bold">Shkruaji në WhatsApp</a>
         &nbsp;
-        <a href="${telUrl}" style="display:inline-block;background:#184A2C;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Telefono ${escapeHtml(lead.phone)}</a>
+        <a href="${telUrl}" style="display:inline-block;background:#000000;color:#FFFFFF;padding:12px 20px;text-decoration:none;font-weight:bold">Telefono ${escapeHtml(lead.phone)}</a>
       </p>
       <table cellpadding="6" style="border-collapse:collapse">
         ${rows
           .map(
             ([k, v]) =>
-              `<tr><td style="color:#5B6B60;vertical-align:top">${escapeHtml(k)}</td><td style="white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
+              `<tr><td style="color:#4A4A4A;vertical-align:top">${escapeHtml(k)}</td><td style="white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
           )
           .join("")}
       </table>

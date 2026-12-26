@@ -77,7 +77,7 @@ function ListBlock({ title, items, kind }: { title: string; items: string[]; kin
             ) : kind === "out" ? (
               <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-muted" />
             ) : (
-              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-accent-hover">?</span>
+              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-ink">?</span>
             )}
             <span>{i}</span>
           </li>
@@ -306,7 +306,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       <p className="text-base font-semibold text-text-muted" aria-live="polite">
         Hapi {step + 1} nga {STEPS.length}: {STEPS[step]}
       </p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-[calc(var(--header-offset)+1rem)] text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-6 text-2xl font-extrabold tracking-tight sm:text-3xl">
         {text}
       </h2>
       {sub && <div className="mt-2 text-text-muted">{sub}</div>}
@@ -329,15 +329,15 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   );
 
   return (
-    <div data-lead-form className="min-w-0 rounded-lg border border-border bg-bg p-5 sm:p-8">
+    <div data-lead-form className="min-w-0 border border-border bg-bg p-5 sm:p-8">
       <ol className="mb-6 flex gap-1" aria-hidden>
         {STEPS.map((s, i) => (
-          <li key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-border"}`} />
+          <li key={s} className={`h-1.5 flex-1 ${i <= step ? "bg-primary" : "bg-border"}`} />
         ))}
       </ol>
 
       {formError && (
-        <div role="alert" className="mb-6 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+        <div role="alert" className="mb-6 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
           {formError}
         </div>
       )}
@@ -349,11 +349,11 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             <legend className="sr-only">Shërbimi</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {serviceKeys.map((k) => (
-                <label key={k} className="flex min-h-16 cursor-pointer gap-3 rounded-lg border-2 border-border p-4 has-checked:border-primary has-checked:bg-bg-warm has-focus-visible:outline-3 has-focus-visible:outline-primary">
+                <label key={k} className="flex min-h-16 cursor-pointer gap-3 border-2 border-border p-4 hover:border-ink has-checked:border-primary has-checked:bg-lemon has-focus-visible:outline-3 has-focus-visible:outline-primary">
                   <input
                     type="radio"
                     name="service"
-                    className="mt-1.5 h-5 w-5 accent-[#184A2C]"
+                    className="mt-1.5 h-5 w-5 accent-ink"
                     checked={service === k}
                     onChange={() => {
                       setService(k);
@@ -437,7 +437,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               {uploads.length > 0 && (
                 <ul className="mt-5 grid grid-cols-1 gap-3" aria-live="polite">
                   {uploads.map((u) => (
-                    <li key={u.localId} className="rounded-lg border border-border p-3">
+                    <li key={u.localId} className="border border-border p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="min-w-0 max-w-full flex-1 basis-40">
                           <span className="block truncate font-medium">{u.file.name}</span>
@@ -456,8 +456,8 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
                       </div>
                       {u.status === "uploading" || u.status === "verifying" ? (
                         <div className="mt-2">
-                          <div className="h-2 rounded-full bg-border">
-                            <div className="h-2 rounded-full bg-primary transition-[width]" style={{ width: `${u.progress}%` }} />
+                          <div className="h-2 bg-border">
+                            <div className="h-2 bg-primary transition-[width]" style={{ width: `${u.progress}%` }} />
                           </div>
                           <p className="mt-1 text-sm text-text-muted">{u.status === "verifying" ? "Po kontrollohet…" : `Po ngarkohet ${u.progress}%`}</p>
                         </div>
@@ -473,7 +473,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               {errors.uploads && <p className="mt-3 font-medium text-red-700">{errors.uploads}</p>}
             </>
           ) : (
-            <p className="mt-6 rounded-lg bg-bg-muted p-4">
+            <p className="mt-6 bg-bg-muted p-4">
               Ngarkimi i fotove nuk është aktiv tani. Nëse doni, na i dërgoni në WhatsApp pasi të dërgoni kërkesën, ose vazhdoni pa foto.
             </p>
           )}
@@ -487,7 +487,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       {step === 3 && preview && (
         <section>
           {heading("Vlerësimi paraprak dhe lista e punëve", "Llogaritet nga përgjigjet tuaja. Nuk është ofertë përfundimtare.")}
-          <div className="mt-6 rounded-lg border-l-4 border-accent bg-bg-warm p-5">
+          <div className="mt-6 border-l-4 border-accent bg-bg-warm p-5">
             {preview.estimate.kind === "indicative" ? (
               <>
                 <p className="text-text-muted">Çmim fillestar</p>
@@ -542,7 +542,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             {priorities.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {priorities.map((p) => (
-                  <li key={p} className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-bg-muted pl-4">
+                  <li key={p} className="inline-flex min-h-12 items-center gap-2 bg-bg-muted pl-4">
                     {p}
                     <button type="button" className="min-h-12 min-w-12 font-bold" aria-label={`Hiq: ${p}`} onClick={() => setPriorities((list) => list.filter((x) => x !== p))}>
                       ×
@@ -586,7 +586,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
           )}
           {(availability.mode === "preferred" || availability.mode === "error") && (
             <div className="mt-6">
-              <p className="rounded-lg bg-bg-muted p-4">
+              <p className="bg-bg-muted p-4">
                 {availability.mode === "preferred" && availability.reason === "calendar-unavailable"
                   ? "Kalendari nuk u kontrollua dot tani. "
                   : ""}
@@ -666,7 +666,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             <input id="b-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
           </div>
 
-          <div className="mt-8 rounded-lg bg-bg-muted p-5">
+          <div className="mt-8 bg-bg-muted p-5">
             <h3 className="text-lg font-bold">Përmbledhja</h3>
             <dl className="mt-3 grid grid-cols-1 gap-1">
               <div className="flex flex-wrap gap-x-2">

@@ -13,7 +13,7 @@ function List({ title, items, kind }: { title: string; items: string[]; kind: "i
             {kind === "out" ? (
               <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-muted" />
             ) : kind === "ask" ? (
-              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-accent-hover">?</span>
+              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-ink">?</span>
             ) : (
               <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-primary" />
             )}
@@ -48,7 +48,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
           <p className="mt-1 whitespace-pre-line">{snap.message}</p>
         </blockquote>
       )}
-      <div className="rounded-lg border-l-4 border-accent bg-bg-warm p-5">
+      <div className="border-l-4 border-accent bg-bg-warm p-5">
         {priceLabel && p.kind !== "after-assessment" ? (
           <>
             <p className="text-text-muted">{priceLabel}</p>

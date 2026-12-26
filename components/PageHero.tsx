@@ -17,10 +17,10 @@ interface PageHeroProps {
 }
 
 // Hero for the content pages (/sherbime, /puna-jone, /rreth-nesh, /faq, /kontakt, /kerko-oferte):
-// the same warm wash and Tirana skyline band as the service pages, sitting under the floating nav.
+// the same Tirana skyline band as the service pages.
 export function PageHero({ breadcrumbs, eyebrow, title, intro, children, aside, compact = false }: PageHeroProps) {
   return (
-    <section className="relative -mt-[var(--header-offset)] overflow-hidden bg-gradient-to-b from-bg-warm via-bg-warm/50 to-bg pt-[var(--header-offset)]">
+    <section className="relative overflow-hidden">
       <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         <Breadcrumbs items={breadcrumbs} />
         <div className={aside ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-14" : "max-w-3xl"}>
@@ -40,7 +40,7 @@ export function PageHero({ breadcrumbs, eyebrow, title, intro, children, aside, 
   );
 }
 
-/** In-page jump links under a hero, as pills (each at least 48px tall). */
+/** In-page jump links under a hero (each at least 48px tall). */
 export function HeroJumpLinks({ label, links }: { label: string; links: { href: string; label: string }[] }) {
   return (
     <nav aria-label={label} className="mt-8 flex flex-wrap gap-2.5">
@@ -48,7 +48,7 @@ export function HeroJumpLinks({ label, links }: { label: string; links: { href: 
         <a
           key={link.href}
           href={link.href}
-          className="inline-flex min-h-12 items-center rounded-full bg-bg px-5 text-lg font-semibold text-text ring-1 ring-border transition-colors hover:bg-primary hover:text-white hover:ring-primary"
+          className="inline-flex min-h-12 items-center bg-bg px-5 text-lg font-semibold text-text ring-1 ring-border transition-colors hover:bg-primary hover:text-white hover:ring-primary"
         >
           {link.label}
         </a>

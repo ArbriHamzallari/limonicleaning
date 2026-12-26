@@ -63,7 +63,7 @@ export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Rev
   };
 
   const button =
-    "inline-flex min-h-12 items-center rounded-full border border-border bg-bg px-5 text-base font-semibold text-primary transition-colors hover:border-primary disabled:cursor-default disabled:opacity-40 disabled:hover:border-border";
+    "inline-flex min-h-12 items-center border border-border bg-bg px-5 text-base font-semibold text-primary transition-colors hover:border-primary disabled:cursor-default disabled:opacity-40 disabled:hover:border-border";
 
   return (
     <section aria-labelledby="vleresime-titulli" className="bg-bg py-16 sm:py-24">
@@ -75,7 +75,7 @@ export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Rev
               Çfarë thonë klientët
             </h2>
             {demo && (
-              <p className="mt-3 rounded-xl bg-bg-warm px-4 py-2 text-base font-semibold text-primary ring-1 ring-accent/40">
+              <p className="mt-3 bg-bg-warm px-4 py-2 text-base font-semibold text-primary ring-1 ring-line">
                 Vetëm në zhvillim: shembuj, jo vlerësime të vërteta.
               </p>
             )}
@@ -107,7 +107,7 @@ export function ReviewsCarousel({ reviews: input = allReviews }: { reviews?: Rev
               className="relative w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
               {/* Each card is as tall as its own text (no stretched empty space), no review date. */}
-              <figure className="rounded-3xl border border-border bg-bg-muted p-6 sm:p-7">
+              <figure className="border border-border bg-bg-muted p-6 sm:p-7">
                 <blockquote lang={review.lang} className="text-lg leading-relaxed text-text">
                   <p className="whitespace-pre-line">{review.quote}</p>
                 </blockquote>

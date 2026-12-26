@@ -4,24 +4,26 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "outline" | "whatsapp" | "link";
 type Size = "md" | "lg";
 
-// Colours are checked for contrast: white on primary (10.6:1) and on the WhatsApp green
-// #157A3E (5.4:1); the yellow button always carries dark text (9.9:1), never white.
+// --control and --control-inverse (app/globals.css) are black and white on a white section and
+// swap on a black one, so no variant needs to know where it sits. Yellow always carries black text.
+const outlined =
+  "border-2 border-(--control) text-(--control) hover:bg-(--control) hover:text-(--control-inverse)";
+
 const variantClasses: Record<Variant, string> = {
-  primary: "rounded-full bg-primary text-white hover:bg-primary-hover",
-  secondary: "rounded-full bg-accent text-text hover:bg-accent-hover",
-  outline:
-    "rounded-full border-2 border-primary/30 bg-bg text-primary hover:border-primary hover:bg-primary hover:text-white",
-  whatsapp: "rounded-full bg-whatsapp text-white hover:bg-whatsapp-hover",
-  link: "text-primary underline decoration-primary/40 decoration-2 underline-offset-4 hover:decoration-primary",
+  primary: "bg-(--control) text-(--control-inverse) hover:bg-lemon hover:text-ink",
+  secondary: "bg-lemon text-ink hover:bg-(--control) hover:text-(--control-inverse)",
+  outline: outlined,
+  whatsapp: outlined,
+  link: "text-(--control) underline decoration-lemon decoration-[3px] underline-offset-8 hover:decoration-(--control)",
 };
 
 const sizeClasses: Record<Size, string> = {
   md: "min-h-12 px-6 text-base",
-  lg: "min-h-14 px-7 text-lg",
+  lg: "min-h-14 px-7 text-lg sm:min-h-16",
 };
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 text-center font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
 
 interface CommonProps {
   variant?: Variant;

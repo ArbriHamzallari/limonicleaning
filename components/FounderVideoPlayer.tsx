@@ -42,7 +42,7 @@ export function FounderVideoPlayer({
 
   return (
     <figure className={className}>
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-text">
+      <div className="relative aspect-video w-full overflow-hidden border border-border bg-text">
         {failed ? (
           <div className="flex h-full items-center justify-center p-6 text-center text-text-on-dark">
             <p>Videoja nuk u ngarkua. Teksti i plotë është më poshtë.</p>

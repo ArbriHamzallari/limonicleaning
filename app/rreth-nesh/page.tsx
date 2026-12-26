@@ -36,13 +36,13 @@ export default function RrethNeshPage() {
         title="Rreth nesh"
         intro="Limoni Cleaning është kompani pastrimi në Tiranë, me bazë në Komunën e Parisit. Pastrojmë zyra, dyqane, hotele dhe ambientet e përbashkëta të pallateve, si dhe apartamente, shtëpi dhe vila. Lajmë divane, dyshekë dhe qilima, dhe pastrojmë xhama e fasada."
         aside={
-          <div className="mx-auto w-full max-w-sm rounded-[2rem] bg-bg p-3 ring-1 ring-border lg:max-w-none">
+          <div className="mx-auto w-full max-w-sm bg-bg p-3 ring-1 ring-border lg:max-w-none">
             <Photo
               src={photos.stairsTeam.src}
               alt={photos.stairsTeam.alt}
               aspect={naturalAspect(photos.stairsTeam)}
               sizes="(min-width: 1024px) 38vw, 100vw"
-              className="overflow-hidden rounded-[1.5rem]"
+              className="overflow-hidden"
               priority
             />
           </div>
@@ -69,7 +69,7 @@ export default function RrethNeshPage() {
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {aboutValues.map((value, i) => (
-            <li key={value.title} className="flex h-full flex-col rounded-3xl border border-border bg-bg p-6">
+            <li key={value.title} className="flex h-full flex-col border border-border bg-bg p-6">
               <IconTile icon={valueIcons[i] ?? ClipboardIcon} />
               <h3 className="mt-5 text-xl font-bold">{value.title}</h3>
               <p className="mt-2 text-lg text-text-muted">{value.description}</p>

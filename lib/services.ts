@@ -3,6 +3,7 @@ import { serviceIndex, serviceSlugs, businessPath, type PageKey, type ServiceSlu
 import { pageMetadata } from "./seo";
 import { photos, videos, type PhotoAsset, type VideoAsset } from "./photos";
 import type { FaqEntry } from "./content";
+import { businessCtaLabel } from "./nav";
 import { DEEP_CLEAN_EXAMPLE_M2, DEEP_CLEAN_RATE_LEK, deepCleanExampleTotal } from "./quote";
 
 export type { ServiceSlug } from "./service-index";
@@ -772,7 +773,7 @@ export const businessPage: ServicePageContent = {
       "Për bizneset nuk aplikojmë çmimin për m² të shtëpive. Çdo ambient vlerësohet veçmas, orari caktohet që të mos pengojë punën, dhe pastrimi i rregullt bëhet me kontratë ku shkruhet çfarë përfshihet.",
     compare: ["zyra", "ambiente", "hotele"],
   },
-  ctaLabel: "Merrni ofertë për biznesin tuaj",
+  ctaLabel: businessCtaLabel,
   sections: [
     {
       kind: "checklist",

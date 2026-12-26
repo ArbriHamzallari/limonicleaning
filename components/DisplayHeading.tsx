@@ -14,15 +14,15 @@ interface DisplayHeadingProps {
   size?: Size;
   /** First line, in the surrounding text colour. */
   children: ReactNode;
-  /** Optional second line: lemon on dark backgrounds, green on light ones. Never lemon on white. */
+  /** Optional second line: lemon on dark backgrounds, black on light ones. Never lemon on white. */
   second?: ReactNode;
   onDark?: boolean;
   className?: string;
   id?: string;
 }
 
-// Condensed uppercase heading (Barlow Condensed 800). The two-tone second line is the only
-// place the lemon colour is used for text, and only on dark green.
+// Serif heading of the pages not yet rebuilt. New code uses SplitHeading. The lemon second line
+// is for black backgrounds only.
 export function DisplayHeading({
   as: Tag = "h2",
   size = "lg",
@@ -33,7 +33,7 @@ export function DisplayHeading({
   id,
 }: DisplayHeadingProps) {
   return (
-    <Tag id={id} className={`display text-balance ${sizeClasses[size]} ${onDark ? "" : "text-primary"} ${className}`}>
+    <Tag id={id} className={`display text-balance ${sizeClasses[size]} ${className}`}>
       {children}
       {second && <span className={`block ${onDark ? "text-accent" : "text-text"}`}>{second}</span>}
     </Tag>

@@ -12,7 +12,7 @@ export default async function LoginPage() {
       {adminConfigured() ? (
         <LoginForm />
       ) : (
-        <p className="mt-6 rounded-lg bg-bg-muted p-5">
+        <p className="mt-6 bg-bg-muted p-5">
           Hyrja nuk është konfiguruar ende. Vendosni <code>ADMIN_USERS</code> dhe <code>ADMIN_SESSION_SECRET</code> në Vercel (shih{" "}
           <code>docs/booking-system.md</code>).
         </p>

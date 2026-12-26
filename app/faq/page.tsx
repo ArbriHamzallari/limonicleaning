@@ -38,7 +38,7 @@ export default function FaqPage() {
       </PageHero>
 
       <Section tone="muted">
-        <div className="mx-auto max-w-3xl rounded-3xl bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
+        <div className="mx-auto max-w-3xl bg-bg px-5 ring-1 ring-border sm:px-8 [&>details:last-child]:border-b-0">
           {faqEntries.map((entry) => (
             <FaqItem key={entry.question} question={entry.question} answer={entry.answer} />
           ))}
