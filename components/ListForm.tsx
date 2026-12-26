@@ -117,7 +117,7 @@ export function ListForm({ source, onSentChange, onWhatsApp }: ListFormProps) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-5">
+    <form noValidate onSubmit={submit} data-list-form-busy={email.trim() || state === "sending" ? "" : undefined} className="grid gap-5">
       <div>
         <label htmlFor={id} className="font-medium">
           Email-i juaj

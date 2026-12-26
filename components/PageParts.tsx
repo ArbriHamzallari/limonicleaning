@@ -67,7 +67,10 @@ export function PageBlock({
   );
 }
 
-/** Opening of a page: words on the left, a photo that runs to the edge on the right. */
+/**
+ * Opening of a page: words on the left, a photo that runs to the edge on the right. On wide screens
+ * it ends with the first screen: 132px are the yellow bar (48) and the header (84).
+ */
 export function PhotoHero({
   breadcrumbs,
   title,
@@ -87,7 +90,7 @@ export function PhotoHero({
     <section
       data-hero
       aria-labelledby="faqja-titulli"
-      className="on-dark grid bg-ink text-paper min-[820px]:min-h-[min(760px,calc(100svh-80px))] min-[820px]:grid-cols-2"
+      className="on-dark grid bg-ink text-paper min-[820px]:min-h-[min(760px,calc(100svh-132px))] min-[820px]:grid-cols-2"
     >
       <div className="flex min-w-0 flex-col items-start justify-center gap-6 px-[clamp(20px,4vw,56px)] pt-6 pb-10 min-[820px]:py-14 min-[820px]:pl-[max(clamp(20px,4vw,56px),calc((100vw-1240px)/2))]">
         {breadcrumbs}

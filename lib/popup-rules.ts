@@ -30,6 +30,8 @@ export interface PopupState {
 
 /** Matches the consent bar while it is on the page (components/ConsentBar.tsx). */
 export const consentBarSelector = "[data-consent-bar]";
+/** On the list form in the page while it holds an address or is being sent, also without focus. */
+export const listFormBusySelector = "[data-list-form-busy]";
 
 const second = 1000;
 const laterFor = 21 * 24 * 60 * 60 * second;
