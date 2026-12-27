@@ -19,7 +19,7 @@ const breadcrumbItems = [
 export const metadata = pageMetadata({
   title: "Shërbime pastrimi në Tiranë",
   description:
-    "Shërbime pastrimi në Tiranë për apartamente, shtëpi, zyra, vila, Airbnb, hotele dhe pas ndërtimit. Gjeni cili pastrim ju duhet dhe rezervoni datën.",
+    "Shërbime pastrimi në Tiranë për apartamente, shtëpi, zyra, vila, Airbnb, hotele dhe pas ndërtimit. Gjeni cili pastrim ju duhet dhe kërkoni ofertën tuaj.",
   path: "/sherbime",
 });
 

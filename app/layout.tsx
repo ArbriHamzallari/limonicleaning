@@ -85,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="sq"
       className={`${hanken.variable} ${hankenExt.variable} ${newsreader.variable} ${newsreaderExt.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="flex min-h-full flex-col">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-lemon focus:px-4 focus:py-3 focus:text-base focus:font-semibold focus:text-ink"

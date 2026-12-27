@@ -40,7 +40,7 @@ export function PhoneBarActions({ service }: { service?: PageKey }) {
 
 // Phones only. lib/phone-bar.ts decides when it shows; here the page is measured: a field with
 // focus (on-screen keyboard), a form ([data-lead-form]) or hero ([data-hero]) in view, and an open
-// pop-up or the consent bar, which would lie on top of it. Body padding in the layout keeps the bar from covering content.
+// pop-up or the consent bar, which would lie on top of it. The black border below the footer (globals.css) keeps the bar from covering content.
 export function MobileStickyCta() {
   const pathname = usePathname();
   const [typing, setTyping] = useState(false);

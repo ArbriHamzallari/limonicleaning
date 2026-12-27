@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type FormE
 import Link from "next/link";
 import { Button, buttonClasses } from "@/components/Button";
 import { SplitHeading } from "@/components/SplitHeading";
+import { GoogleRating } from "@/components/home/GoogleRating";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { trackEvent, trackRequest } from "@/lib/analytics";
 import { currentAttribution } from "@/lib/attribution";
@@ -300,7 +301,10 @@ export function OfferFlow({ children }: { children?: ReactNode }) {
           )}
 
           {step === 0 ? (
-            <p>Pesë pyetje. Ofertën e personalizuar e merrni me shkrim, pa pagesë.</p>
+            <div>
+              <p>Pesë pyetje. Ofertën e personalizuar e merrni me shkrim, pa pagesë.</p>
+              <GoogleRating />
+            </div>
           ) : (
             <div>
               <button type="button" className={textLink} aria-disabled={sending} onClick={goBack}>

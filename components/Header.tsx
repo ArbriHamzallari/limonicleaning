@@ -9,7 +9,7 @@ import { WhatsAppButton } from "./WhatsAppButton";
 import { PhoneButton } from "./PhoneButton";
 import { InstallShortcut } from "./InstallShortcut";
 import { trackEvent } from "@/lib/analytics";
-import { mainNav, mobileMenuExtraLinks, offerCtaLabel, offerHrefFor } from "@/lib/nav";
+import { mainNav, mobileMenuExtraLinks, offerCtaLabel, offerHref, offerHrefFor } from "@/lib/nav";
 import { isOfferPage } from "@/lib/phone-bar";
 import { pageKeyForPath } from "@/lib/service-index";
 
@@ -43,24 +43,46 @@ export function Header() {
     };
   }, [open]);
 
-  // Browser Back changes the page without a click inside the menu.
-  useEffect(() => menu.current?.close(), [pathname]);
+  // Browser Back changes the page without a click inside the menu. On /oferta the menu is already
+  // gone from the page by then and cannot report that it closed, so the state is reset here too.
+  useEffect(() => {
+    menu.current?.close();
+    return () => setOpen(false);
+  }, [pathname]);
 
   const close = () => menu.current?.close();
   const href = offerHrefFor(service);
   const showsOffer = !isOfferPage(pathname);
+
+  const homeLink = (
+    <Link href="/" className="inline-flex min-h-12 items-center" aria-label="Limoni Cleaning, kryefaqja">
+      <Logo />
+    </Link>
+  );
 
   function onOffer(placement: string) {
     trackEvent("quote_cta_click", { service: service ?? "pergjithshem", placement });
     close();
   }
 
+  // The short offer form is read straight from an ad: only the way home and the phone.
+  if (pathname === offerHref) {
+    return (
+      <header className="on-dark bg-ink text-paper print:hidden">
+        <div className={bar}>
+          {homeLink}
+          <PhoneButton placement="header" variant="link" showIcon={false} className="font-medium! no-underline! hover:underline!">
+            Na telefononi
+          </PhoneButton>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="on-dark bg-ink text-paper print:hidden">
       <div className={bar}>
-        <Link href="/" className="inline-flex min-h-12 items-center" aria-label="Limoni Cleaning, kryefaqja">
-          <Logo />
-        </Link>
+        {homeLink}
 
         <nav className="hidden items-center gap-6 lg:flex xl:gap-9" aria-label="Kryesore">
           {mainNav.map((item) => (

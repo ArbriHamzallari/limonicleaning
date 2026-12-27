@@ -1,4 +1,3 @@
-import { GoogleRating } from "@/components/home/GoogleRating";
 import { ReviewQuote } from "@/components/home/ReviewQuote";
 import { WaterProof } from "@/components/home/WaterProof";
 import { OfferFlow } from "@/components/offer/OfferFlow";
@@ -32,8 +31,7 @@ export default function OfertaPage() {
               <h2 id="vleresime-titulli" className="sr-only">
                 Vlerësime nga klientët
               </h2>
-              <GoogleRating />
-              <div className="mt-6 grid gap-x-12 gap-y-10 min-[820px]:grid-cols-3">
+              <div className="grid gap-x-12 gap-y-10 min-[820px]:grid-cols-3">
                 {reviews.map((review) => (
                   <ReviewQuote key={review.author} review={review} />
                 ))}

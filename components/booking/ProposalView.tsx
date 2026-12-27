@@ -80,7 +80,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
       <List title="Ka rëndësi për ju" items={snap.checklist.priorities} kind="prio" />
       {showAnswers && snap.answerLines.length > 0 && (
         <details className="mt-5">
-          <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-primary">Përgjigjet tuaja</summary>
+          <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold underline underline-offset-4">Përgjigjet tuaja</summary>
           <dl className="mt-2 grid gap-1">
             {snap.answerLines.map((l) => (
               <div key={l.label} className="flex flex-wrap gap-x-2">

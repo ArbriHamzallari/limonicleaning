@@ -217,7 +217,7 @@ export default async function RequestStatusPage({
               </div>
               {r.proposals.length > 1 && (
                 <details className="mt-5">
-                  <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-primary">Shikoni kërkesën fillestare</summary>
+                  <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold underline underline-offset-4">Shikoni kërkesën fillestare</summary>
                   <div className="mt-3">
                     <ProposalView snap={snapshotOf(r.proposals[0]) as ProposalSnapshot} stage="pending" showAnswers={false} />
                   </div>
@@ -263,7 +263,7 @@ export default async function RequestStatusPage({
 
           {["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER", "CONFIRMED"].includes(r.status) && (
             <details className="mt-10">
-              <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-text-muted">Anuloni kërkesën</summary>
+              <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-text-muted underline underline-offset-4">Anuloni kërkesën</summary>
               <form action={cancelRequest} className="mt-3 border border-border p-4">
                 <input type="hidden" name="token" value={token} />
                 <label htmlFor="reason" className="block font-semibold">

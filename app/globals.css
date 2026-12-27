@@ -96,11 +96,18 @@ body {
   line-height: 1.6;
 }
 
-/* The consent bar lies over the bottom of the page. The room it needs is added below the footer, in
-   the footer's black, so everything can be scrolled clear of it. */
+/* The phone bar and the consent bar lie over the bottom of the page. The room they need is added
+   below the footer, in the footer's black, so everything can be scrolled clear of them. */
+body {
+  border-bottom: calc(5rem + env(safe-area-inset-bottom)) solid var(--color-ink);
+}
+@media (min-width: 1024px) {
+  body {
+    border-bottom-width: 0;
+  }
+}
 body:has([data-consent-bar]) {
-  padding-bottom: 0;
-  border-bottom: calc(11rem + env(safe-area-inset-bottom)) solid var(--color-ink);
+  border-bottom-width: calc(11rem + env(safe-area-inset-bottom));
 }
 html:has([data-consent-bar]) {
   scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
@@ -111,6 +118,12 @@ html:has([data-consent-bar]) {
   }
   html:has([data-consent-bar]) {
     scroll-padding-bottom: 6rem;
+  }
+}
+@media print {
+  body,
+  body:has([data-consent-bar]) {
+    border-bottom-width: 0;
   }
 }
 
