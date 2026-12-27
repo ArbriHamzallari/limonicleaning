@@ -17,7 +17,7 @@ live site was not changed. The change log is at the end of this file.
 | API | `app/api/lead` (Zod validation, honeypot, 3 s minimum fill time, 5 per 10 min per IP in memory, phone normalised to E.164, row saved with Prisma, then `notifyNewLead()` in `after()`). `app/api/booking` and `app/api/contact` return 405 for GET (410 for POST, kept for history). |
 | Delivery | Resend email (needs `RESEND_API_KEY`, `EMAIL_TO`, `EMAIL_FROM`); WhatsApp Cloud API owner alert only when the four `WHATSAPP_*`/`OWNER_WHATSAPP` vars exist. Both are skipped with a log line when unset. Success is shown only after the row is saved: correct. |
 | Database | Postgres via Prisma. `Lead` is the only table written. `bookings` / `contact_messages` kept for history. |
-| Analytics | GA4 only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (unset in `.env.example`; production value unknown from the repo). Events: `lead_submitted`, `whatsapp_click`, `phone_click` (`quote_cta_click` declared but never fired). No PII in payloads. |
+| Analytics | GA4 only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` (since 27 Dec 2026 `GA_MEASUREMENT_ID`) is set (unset in `.env.example`; production value unknown from the repo). Events: `lead_submitted`, `whatsapp_click`, `phone_click` (`quote_cta_click` declared but never fired). No PII in payloads. |
 | Hosting | Vercel (`vercel.json` runs `prisma migrate deploy` on build). DNS at Vercel, mail at Hostinger. |
 | SEO | Per-page metadata and canonicals, OG images, `HousekeepingService` @graph, Service + Breadcrumb JSON-LD, FAQPage only on `/faq`, VideoObject on `/puna-jone`, sitemap, robots (disallow `/api/`), `llms.txt`, noindex on `*.vercel.app`, blog noindex while empty. |
 | Languages | Albanian only (`lang="sq"`). No locales to preserve. |

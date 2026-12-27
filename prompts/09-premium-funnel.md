@@ -317,8 +317,8 @@ Copy: "Shtëpia duket e pastër. / Po këto vende?", "Merrni falas listën e ven
 
 - [ ] A small consent bar with two equal buttons, "Pranoj" and "Refuzoj". GA4 and the Meta Pixel load only after "Pranoj". Everything on the site works after "Refuzoj".
 - [ ] New events: `offer_start`, `offer_step` (step number only), `list_offer_view`, `list_signup`, `calculator_use`. Keep `lead_submitted`. No names, phones, emails or answers in any event.
-- [ ] Check in Vercel whether `NEXT_PUBLIC_GA_MEASUREMENT_ID` already has a production value before adding one. Neither ID is secret. Never add a Meta access token to a `NEXT_PUBLIC_` variable.
-- [ ] Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`): `PageView`, `Lead` on a saved request, `CompleteRegistration` on a list sign-up. Never on private paths, with the same protection as GA4. Turn off automatic advanced matching.
+- [ ] Check in Vercel whether `GA_MEASUREMENT_ID` already has a production value before adding one. Neither ID is secret. Never add a Meta access token to a `NEXT_PUBLIC_` variable.
+- [ ] Meta Pixel (`META_PIXEL_ID`): `PageView`, `Lead` on a saved request, `CompleteRegistration` on a list sign-up. Never on private paths, with the same protection as GA4. Turn off automatic advanced matching.
 - [ ] `/admin/burimet`: one row per ad (`utmContent`) with requests, confirmed and completed jobs, and list sign-ups, for the last 7, 30 and 90 days.
 - [ ] Update the cookie part of the privacy page.
 
@@ -358,8 +358,8 @@ Change one at a time, only once `/oferta` and the homepage get at least 100 visi
 |---|---|---|
 | More before and after pairs, same angle, same distance | `/puna-jone` | The four pairs in the demo |
 | New price, if it changes | `lib/quote.ts` | 300 lekë/m² |
-| GA4 ID: **received 26 December, `G-YW2M14JWSF`** | Task 7, `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Set it in Vercel (Production only) when the consent bar is ready, not before |
-| Meta Pixel ID (Dataset ID): **received 26 December, `1728598761974945`** | Task 7, `NEXT_PUBLIC_META_PIXEL_ID` | Same rule: Vercel Production only, when the consent bar is ready |
+| GA4 ID: **received 26 December, `G-YW2M14JWSF`** | Task 7, `GA_MEASUREMENT_ID` | Set it in Vercel (Production only) when the consent bar is ready, not before |
+| Meta Pixel ID (Dataset ID): **received 26 December, `1728598761974945`** | Task 7, `META_PIXEL_ID` | Same rule: Vercel Production only, when the consent bar is ready |
 | Permission for the new photos and video: **given by Arbri, 26 December 2026**, for the villa owner, the office, the other homes, and every team member whose face shows | `_web-ready/`, hero video | May be published |
 
 ## 8. Numbers to watch every Monday

@@ -60,8 +60,8 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
    | `RESEND_API_KEY` | from resend.com (step 5) |
    | `EMAIL_FROM` | `Limoni Cleaning <kerkesa@limonicleaning.com>` (after step 5) |
    | `EMAIL_TO` | your Hostinger mailbox, e.g. `info@limonicleaning.com` |
-   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional, GA4 ID, **Production only** (`docs/measurement.md`) |
-   | `NEXT_PUBLIC_META_PIXEL_ID` | optional, Meta Pixel ID, **Production only** |
+   | `GA_MEASUREMENT_ID` | optional, GA4 ID, **Production only** (`docs/measurement.md`) |
+   | `META_PIXEL_ID` | optional, Meta Pixel ID, **Production only** |
    | `BOOKING_LINK_SECRET` | required, at least 32 random characters: without it no request can be saved |
    | `WHATSAPP_*`, `OWNER_WHATSAPP` | optional, see `.env.example` |
 

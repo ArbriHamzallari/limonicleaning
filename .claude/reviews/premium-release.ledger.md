@@ -24,3 +24,13 @@ Stop rule: two consecutive rounds with zero newly accepted P1/P2, or round 5, or
 
 No findings above P3. The review ended here on Arbri's instruction to commit after round 2. The fixes of
 round 2 (tests and documentation only) were not reviewed again.
+
+## Rename of the two measurement variables (27 Dec 2026), working tree on `bb2b6db`
+
+| ID | Sev | Class | File | Title | Decision |
+|---|---|---|---|---|---|
+| F9 | P2 | test-blind-to-secret | tests/public-env.test.ts | `toEqual` accepts an extra `env` key whose value is unset, so a secret added there passes locally | Accepted, `toStrictEqual`; the test fails with such a key added |
+| F10 | P3 | stale-env-name | prompts/09-premium-funnel.md | The prompt still gives the `NEXT_PUBLIC_` names | Accepted, renamed; note added in docs/website-audit.md |
+| F11 | P3 | unvalidated-public-id | next.config.ts | Nothing checks the shape of the two IDs at build time | Not done: predates this change, and a warning stands in `.env.example`, `next.config.ts` and `docs/measurement.md` |
+
+The fixes are one matcher in a test and documentation, so no further round was run.

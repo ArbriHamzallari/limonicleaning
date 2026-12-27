@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Written into the browser bundle at build time (lib/analytics.ts). Both IDs are public. Everything
+  // listed here is readable by every visitor, so a secret never goes in this block
+  // (tests/public-env.test.ts).
+  env: {
+    GA_MEASUREMENT_ID: process.env.GA_MEASUREMENT_ID ?? "",
+    META_PIXEL_ID: process.env.META_PIXEL_ID ?? "",
+  },
+
   // Prompt 03: /rezervo and /cmimet were merged into the single lead form, and
   // /pronare-airbnb into the Airbnb service page (it competed for the same query).
   async redirects() {
