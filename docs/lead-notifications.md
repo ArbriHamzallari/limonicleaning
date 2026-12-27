@@ -4,6 +4,12 @@ Written 5 Nov 2026 from the code (`app/api/lead/route.ts`, `lib/notify.ts`). Not
 tested against real email or WhatsApp: no external message has been sent. The controlled test
 that is still needed is at the end.
 
+**Since Nov 2026 no page sends to this path.** `/oferta` and `/kerko-oferte` post to `/api/kerkesa`:
+the row is in `service_requests`, the alert is `lib/booking/notify-owner.ts`, and a request whose
+alert did not arrive has `:failed`, `:skipped`, `sending` or `NULL` in `notifyStatus` (see
+`docs/booking-system.md`). The steps and the query below describe the older `leads` table; the
+delivery test at the end is for the current path.
+
 ## The path, step by step
 
 1. The visitor presses **Kërko vlerësim**. The browser sends `POST /api/lead` (JSON).
@@ -72,12 +78,12 @@ Needs Arbri's explicit go-ahead, because it sends a real email and a real WhatsA
 
 1. Confirm in Vercel → Settings → Environment Variables which of the variables above exist for
    **Production** (names only; values aren't needed). Unknown from the repository.
-2. After deploying, submit one request on `https://limonicleaning.com/kerko-oferte` with the
+2. After deploying, submit one request on `https://limonicleaning.com/oferta?utm_source=test&utm_content=test` with the
    name `TEST Limoni` and the owner's own phone number.
 3. Check: the email arrives at `EMAIL_TO` (and not in spam); the WhatsApp template arrives at
    `OWNER_WHATSAPP` if configured; the row shows `emailSentAt`/`whatsappSentAt` and
    `notifyStatus`.
-4. Delete the test row (`DELETE FROM leads WHERE name = 'TEST Limoni';`).
+4. Delete the test row (`DELETE FROM service_requests WHERE name = 'TEST Limoni';`).
 5. Optional failure drill on a Preview deployment with its own database: set a wrong
    `RESEND_API_KEY`, submit once, confirm the visitor still sees success, the row exists and
    `notifyStatus` says `email:failed (…)`.

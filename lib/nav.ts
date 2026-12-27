@@ -1,25 +1,28 @@
-import { businessPath, serviceIndex, serviceSlugs } from "./service-index";
+import { businessPath, serviceIndex, serviceSlugs, type PageKey } from "./service-index";
 
-/** Label of every booking button (header, heroes, mobile bar). Polite "ju" form, as everywhere else. */
-export const bookingCtaLabel = "Rezervoni pastrimin";
-
-/** Older quote label, still used where a page asks for an offer rather than a date. */
-export const mainCtaLabel = "Merrni ofertën tuaj";
+/**
+ * The main button's label and target. Set here and nowhere else.
+ * /kerko-oferte, the long form with a date and photos, is linked from /kontakt only;
+ * the Home Screen shortcut (app/manifest.ts) and the old /rezervo and /cmimet addresses also open it.
+ */
+export const offerCtaLabel = "Merrni ofertë të personalizuar";
+/** The longer form, in the hero and the closing section of the homepage. */
+export const offerCtaLongLabel = "Merrni ofertë të personalizuar për pastrimin e shtëpisë suaj";
+export const offerHref = "/oferta";
+/** The main button's link from a page about one service: the form opens with that service chosen. */
+export const offerHrefFor = (service?: PageKey | null) => (service ? `${offerHref}?sherbimi=${service}` : offerHref);
 export const businessCtaLabel = "Merrni ofertë për biznesin tuaj";
 
-// Header nav: four links; the phone number and the booking button sit beside them.
-// "Si funksionon" is a section of the homepage. Puna jonë, Për biznese, Kontakt and the FAQ
-// live in the footer and the mobile menu.
+// Header links, on every width. The phone number and the main button sit beside them.
 export const mainNav = [
-  { label: "Kryefaqja", href: "/" },
+  { label: "Puna jonë", href: "/puna-jone" },
+  { label: "Çmimi", href: "/pastrim-me-themel-tirane#cmimi" },
   { label: "Shërbimet", href: "/sherbime" },
-  { label: "Si funksionon", href: "/#si-funksionon" },
-  { label: "Rreth nesh", href: "/rreth-nesh" },
+  { label: "Ekipi", href: "/rreth-nesh" },
 ] as const;
 
-/** Extra links in the mobile menu, after mainNav. */
+/** Extra links in the phone menu, after mainNav. */
 export const mobileMenuExtraLinks = [
-  { label: "Puna jonë", href: "/puna-jone" },
   { label: "Për biznese", href: businessPath },
   { label: "Pyetje të shpeshta", href: "/faq" },
   { label: "Kontakt", href: "/kontakt" },
@@ -36,7 +39,7 @@ export const footerCompanyLinks = [
   { label: "Puna jonë", href: "/puna-jone" },
   { label: "Pyetje të shpeshta", href: "/faq" },
   { label: "Kontakt", href: "/kontakt" },
-  { label: bookingCtaLabel, href: "/kerko-oferte" },
+  { label: offerCtaLabel, href: offerHref },
 ] as const;
 
 export const footerLegalLinks = [

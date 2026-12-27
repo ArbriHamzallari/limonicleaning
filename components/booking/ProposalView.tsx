@@ -13,7 +13,7 @@ function List({ title, items, kind }: { title: string; items: string[]; kind: "i
             {kind === "out" ? (
               <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-muted" />
             ) : kind === "ask" ? (
-              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-accent-hover">?</span>
+              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-ink">?</span>
             ) : (
               <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-primary" />
             )}
@@ -39,7 +39,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
         ? "Totali i dakordësuar"
         : p.kind === "proposed-total"
           ? "Totali i propozuar"
-          : "Vlerësim orientues";
+          : "Çmim fillestar";
   return (
     <div>
       {snap.message && (
@@ -48,7 +48,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
           <p className="mt-1 whitespace-pre-line">{snap.message}</p>
         </blockquote>
       )}
-      <div className="rounded-lg border-l-4 border-accent bg-bg-warm p-5">
+      <div className="border-l-4 border-accent bg-bg-warm p-5">
         {priceLabel && p.kind !== "after-assessment" ? (
           <>
             <p className="text-text-muted">{priceLabel}</p>
@@ -80,7 +80,7 @@ export function ProposalView({ snap, stage, showAnswers = true }: { snap: Propos
       <List title="Ka rëndësi për ju" items={snap.checklist.priorities} kind="prio" />
       {showAnswers && snap.answerLines.length > 0 && (
         <details className="mt-5">
-          <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-primary">Përgjigjet tuaja</summary>
+          <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold underline underline-offset-4">Përgjigjet tuaja</summary>
           <dl className="mt-2 grid gap-1">
             {snap.answerLines.map((l) => (
               <div key={l.label} className="flex flex-wrap gap-x-2">

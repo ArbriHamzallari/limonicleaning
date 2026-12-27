@@ -27,7 +27,7 @@ export function Photo({
 }: PhotoProps) {
   return (
     <figure className={`${bleed ? "-mx-4 sm:mx-0" : ""} ${className}`}>
-      <div className={`relative overflow-hidden bg-bg-muted ${bleed ? "sm:rounded-lg" : "rounded-lg"} ${aspect}`}>
+      <div className={`relative overflow-hidden bg-line ${aspect}`}>
         <Image
           src={src}
           alt={alt}
@@ -38,7 +38,7 @@ export function Photo({
         />
       </div>
       {caption && (
-        <figcaption className={`mt-2 text-sm text-(--fg-muted) ${bleed ? "px-4 sm:px-0" : ""}`}>{caption}</figcaption>
+        <figcaption className={`mt-2 text-sm ${bleed ? "px-4 sm:px-0" : ""}`}>{caption}</figcaption>
       )}
     </figure>
   );

@@ -17,14 +17,21 @@ async function guard(formData: FormData): Promise<string> {
   return token;
 }
 
+/** The answer is already saved here, so nothing in this step may reach the customer as an error. */
+async function alertOwner(token: string, what: string) {
+  try {
+    const r = await findByToken(token);
+    if (r) await notifyOwnerUpdate(r.id, what);
+  } catch (e) {
+    console.error("[kerkesa] owner update alert failed:", e instanceof Error ? e.name : "unknown");
+  }
+}
+
 async function run(token: string, fn: () => Promise<void>, ok: string, notify?: string) {
   let target = `/kerkesa/${token}?u=${ok}`;
   try {
     await fn();
-    if (notify) {
-      const r = await findByToken(token);
-      if (r) after(() => notifyOwnerUpdate(r.id, notify));
-    }
+    if (notify) after(() => alertOwner(token, notify));
   } catch (e) {
     target = `/kerkesa/${token}?gabim=${e instanceof WorkflowError ? "veprimi" : "teknik"}`;
   }

@@ -13,10 +13,11 @@ Vercel's): that way the Hostinger email keeps working without extra setup.
 
 ## 1. GitHub (done once)
 
-The code is in the private repo `ArbriHamzallari/limonicleaning`. Later changes:
+The code is in the **public** repo `ArbriHamzallari/limonicleaning`: never commit customer data,
+unpublished prices or original media. Add files by name, never `git add -A`. Later changes:
 
 ```bash
-git add -A && git commit -m "…" && git push
+git add <files> && git commit -m "…" && git push
 ```
 
 Every push to `main` redeploys the site automatically once Vercel is connected.
@@ -36,9 +37,8 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
 `DATABASE_URL_UNPOOLED` that environment has.
 
 > **Warning: migrations and Preview deployments.** If Preview uses the same database as
-> Production (the default when the same Neon variables are added to both, as in step 3),
-> pushing a branch that contains a new migration applies it to the **production database**
-> before the branch is merged. Before pushing such a branch, either give Preview its own
+> Production (the case when the same Neon variables are added to both), pushing a branch that
+> contains a new migration applies it to the **production database** before the branch is merged. Before pushing such a branch, either give Preview its own
 > database (Neon branch per preview, or a separate `DATABASE_URL`/`DATABASE_URL_UNPOOLED` for
 > Preview) or accept that the migration lands early. Migrations in this repo are written to be
 > additive so the code already in production keeps working, but check each one.
@@ -50,7 +50,8 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
 
 1. vercel.com → **Add New… → Project** → import `limonicleaning` from GitHub. Framework is
    detected as Next.js; leave the build settings alone (`vercel.json` sets the build command).
-2. **Settings → Environment Variables** (Production and Preview):
+2. **Settings → Environment Variables** for Production. Preview gets its own test values, above all
+   its own database, and no address or phone that alerts real people:
 
    | Variable | Value |
    |---|---|
@@ -59,11 +60,16 @@ This runs on **every** Vercel build, Production **and Preview**, against whateve
    | `RESEND_API_KEY` | from resend.com (step 5) |
    | `EMAIL_FROM` | `Limoni Cleaning <kerkesa@limonicleaning.com>` (after step 5) |
    | `EMAIL_TO` | your Hostinger mailbox, e.g. `info@limonicleaning.com` |
-   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional, GA4 ID |
+   | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | optional, GA4 ID, **Production only** (`docs/measurement.md`) |
+   | `NEXT_PUBLIC_META_PIXEL_ID` | optional, Meta Pixel ID, **Production only** |
+   | `BOOKING_LINK_SECRET` | required, at least 32 random characters: without it no request can be saved |
    | `WHATSAPP_*`, `OWNER_WHATSAPP` | optional, see `.env.example` |
 
+   The variables for the owner panel, the daily job and the calendar are in `docs/booking-system.md`,
+   those for the email list in `docs/email-list.md`.
+
 3. Deploy. Test on the `*.vercel.app` address first: send yourself a request from
-   `/kerko-oferte` and check it arrives (Neon console or `npx prisma studio`).
+   `/oferta` and check it arrives (Neon console or `npx prisma studio`).
 
 ## 4. Connect the domain (Vercel + Hostinger DNS)
 

@@ -28,3 +28,12 @@ export const waQuoteTemplate =
 export function waMessageFor(page?: PageKey): string {
   return page ? messages[page] : defaultMessage;
 }
+
+/** When the list form can't save an address: ask for the list by hand. */
+export const waListMessage = "Përshëndetje! Dua listën falas të vendeve që harrohen kur pastroj shtëpinë.";
+
+/** After /oferta: names what was asked so the video finds its request. Never a name, phone or link token. */
+export function waOfferMessage(o: { serviceLabel: string; areaM2?: number; zone?: string; video?: boolean }): string {
+  const parts = [o.serviceLabel, o.areaM2 ? `${o.areaM2} m²` : undefined, o.zone].filter(Boolean);
+  return `Përshëndetje! Dërgova kërkesën në faqe: ${parts.join(", ")}.${o.video === false ? "" : " Po ju dërgoj një video."}`;
+}

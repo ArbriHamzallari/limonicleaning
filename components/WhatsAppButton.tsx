@@ -20,6 +20,8 @@ interface WhatsAppButtonProps {
   /** Round 48px icon button; `children` becomes the screen-reader label. */
   iconOnly?: boolean;
   className?: string;
+  /** Runs after the click is counted; the link still opens. */
+  onClick?: () => void;
   children?: ReactNode;
 }
 
@@ -31,10 +33,14 @@ export function WhatsAppButton({
   size = "md",
   iconOnly = false,
   className = "",
+  onClick: onClicked,
   children = "Na shkruani në WhatsApp",
 }: WhatsAppButtonProps) {
   const href = whatsappLink(message ?? waMessageFor(service));
-  const onClick = () => trackEvent("whatsapp_click", { service: service ?? "pergjithshem", placement });
+  const onClick = () => {
+    trackEvent("whatsapp_click", { service: service ?? "pergjithshem", placement });
+    onClicked?.();
+  };
 
   if (iconOnly) {
     return (

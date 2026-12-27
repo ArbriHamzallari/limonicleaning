@@ -29,7 +29,8 @@ WhatsApp Cloud API (optional owner alerts) · Zod.
      `WHATSAPP_TEMPLATE_NEW_LEAD`: optional owner alert on WhatsApp (see comments in
      `.env.example` and `lib/notify.ts`).
    - `NEXT_PUBLIC_SITE_URL`: canonical URLs, sitemap, OG tags, JSON-LD.
-   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional. Unset means no analytics script at all.
+   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_META_PIXEL_ID`: optional. Each loads only after
+     "Pranoj" in the consent bar. Unset means no script at all (`docs/measurement.md`).
 
 4. **Run migrations**
 
@@ -45,17 +46,18 @@ WhatsApp Cloud API (optional owner alerts) · Zod.
 
 ## Testing the lead form locally
 
-- Submit the form on `/kerko-oferte` (or any service page). Wait at least 3 seconds after the
+- Submit the form on `/oferta` (and the long one on `/kerko-oferte`). Wait at least 3 seconds after the
   page loads; faster submissions are treated as bots.
-- Check the `leads` table with `npx prisma studio`. The phone is stored in E.164
+- Check the `service_requests` table (`ServiceRequest`) with `npx prisma studio`. The phone is stored in E.164
   (`068 900 7252` → `+355689007252`).
-- Without email/WhatsApp keys, the server log shows `[notify:email] … skipping` and
-  `[notify:whatsapp] … skipping`; the lead is still saved.
+- Without email/WhatsApp keys the request is still saved, and its `notifyStatus` column says
+  `email:skipped; whatsapp:skipped`.
 
 ## Project structure
 
 - `app/`: routes. Service pages are five-line files rendering `components/ServicePage.tsx`.
-- `app/api/lead`: the only form endpoint (validation, spam checks, save, notify).
+- `app/api/kerkesa`: the form endpoint (validation, spam checks, save, notify). `app/api/lead` is the
+  older one, kept without a caller.
 - `components/`: shared UI (`Button`, `WhatsAppButton`, `PhoneButton`, `LeadActions`,
   `LeadForm`, `ServicePage`, `ServiceCard`, `ServiceGrid`, `Section`, `SectionHeading`, `Photo`,
   `Header`, `Footer`, `MobileStickyCta`, …).

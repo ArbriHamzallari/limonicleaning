@@ -1,5 +1,5 @@
 // Ground-truth business facts. Mirrors CLAUDE.md exactly — do not add anything here
-// that isn't listed there (no years-in-business, no review counts, no addresses).
+// that isn't listed there (no years-in-business, no addresses; the Google rating lives in lib/google-rating.ts).
 
 export const business = {
   name: "Limoni Cleaning",

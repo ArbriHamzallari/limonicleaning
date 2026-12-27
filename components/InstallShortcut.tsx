@@ -48,8 +48,6 @@ export function InstallPromptListener() {
   return null;
 }
 
-const DISMISS_KEY = "limoni.install.dismissed";
-
 function currentMode(): InstallMode {
   const standalone =
     installed ||
@@ -66,15 +64,6 @@ function currentMode(): InstallMode {
 /** null during server render and hydration; the real mode right after. */
 function useInstallMode(): InstallMode | null {
   return useSyncExternalStore(subscribe, currentMode, () => null);
-}
-
-function readDismissed(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(DISMISS_KEY) === "1";
-  } catch {
-    return false; // storage blocked: just show it
-  }
 }
 
 function Instructions({ mode }: { mode: InstallMode }) {
@@ -118,20 +107,15 @@ function Instructions({ mode }: { mode: InstallMode }) {
 
 export function InstallShortcut({
   placement,
-  variant = "inline",
   className = "",
 }: {
   placement: string;
-  /** "card": dismissible box after a successful request. "inline": menu/footer disclosure. */
-  variant?: "card" | "inline";
   className?: string;
 }) {
   const mode = useInstallMode();
   const [open, setOpen] = useState(false);
-  // Only the post-success card remembers a dismissal (a per-viewer convenience).
-  const [dismissed, setDismissed] = useState(() => variant === "card" && readDismissed());
 
-  const visible = mode !== null && mode !== "installed" && mode !== "desktop" && !dismissed;
+  const visible = mode !== null && mode !== "installed" && mode !== "desktop";
 
   useEffect(() => {
     if (visible) trackEvent("install_offer_view", { placement, mode: mode! });
@@ -153,41 +137,8 @@ export function InstallShortcut({
     setOpen((v) => !v);
   }
 
-  function dismiss() {
-    setDismissed(true);
-    trackEvent("install_dismissed", { placement });
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      // ignore
-    }
-  }
-
   const label = "Shto Limoni në ekranin kryesor";
   const help = "Një ikonë në telefon që hap direkt faqen e kërkesës për ofertë. Nuk është e detyrueshme.";
-
-  if (variant === "card") {
-    return (
-      <div className={`rounded-lg border border-border bg-bg p-4 text-text ${className}`}>
-        <p className="font-semibold">Për herën tjetër</p>
-        <p className="mt-1 text-text-muted">{help}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button
-            type="button"
-            onClick={install}
-            aria-expanded={mode === "prompt" ? undefined : open}
-            className="inline-flex min-h-12 items-center font-semibold text-primary underline decoration-primary/40 decoration-2 underline-offset-4"
-          >
-            {label}
-          </button>
-          <button type="button" onClick={dismiss} className="inline-flex min-h-12 items-center text-text-muted underline underline-offset-4">
-            Jo, faleminderit
-          </button>
-        </div>
-        {open && <Instructions mode={mode!} />}
-      </div>
-    );
-  }
 
   return (
     <div className={className}>
@@ -195,12 +146,12 @@ export function InstallShortcut({
         type="button"
         onClick={install}
         aria-expanded={mode === "prompt" ? undefined : open}
-        className="inline-flex min-h-12 items-center text-left font-semibold text-primary underline decoration-primary/40 decoration-2 underline-offset-4"
+        className="inline-flex min-h-12 items-center text-left font-semibold text-(--control) underline decoration-lemon decoration-[3px] underline-offset-8"
       >
         {label}
       </button>
       {open && (
-        <div className="mt-1 text-base text-text-muted">
+        <div className="mt-1 text-base text-paper/85">
           <p>{help}</p>
           <Instructions mode={mode!} />
         </div>

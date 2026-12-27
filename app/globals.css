@@ -1,40 +1,30 @@
 @import "tailwindcss";
 
+/* Visual system from prompts/09-premium-funnel.md, section 5: black, white, lemon yellow,
+   thin dividers, no radius, no shadows. */
 :root {
-  /* Brand */
-  --color-primary: #184a2c;
-  --color-primary-hover: #0f3520;
-  --color-primary-soft: #21603a;
-  /* Surfaces and the Tirana skyline (components/Skyline.tsx): deep for the nav pill and dark
-     bands, mid/light/wash for cards, borders and the drawn city. */
-  --color-primary-deep: #0f3520;
-  --color-primary-mid: #2e6b45;
-  --color-primary-light: #5e9470;
-  --color-primary-wash: #cfe0d3;
-  --color-accent: #f5c518;
-  --color-accent-hover: #e5b60c;
-  /* WhatsApp buttons: darker than WhatsApp's own #25D366 so white text passes (5.4:1). */
-  --color-whatsapp: #157a3e;
-  --color-whatsapp-hover: #0f6532;
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-lemon: #f5c518;
 
-  /* Surfaces */
-  --color-bg: #ffffff;
-  --color-bg-muted: #f8f8f5;
-  --color-bg-warm: #fefbea;
-  --color-bg-warm-strong: #fdf3d3;
+  /* These follow the surface. The values here are for white; .on-dark and .on-light below
+     change them, so a component does not need to know which section it sits in. */
+  --color-line: #c9c9c9;
+  --control: var(--color-ink);
+  --control-inverse: var(--color-paper);
+  --focus-ring: var(--color-ink);
 
-  /* Text */
-  --color-text: #16241c;
-  --color-text-muted: #5b6b60;
-  --color-text-on-dark: #f3f6f2;
-  --color-text-on-dark-muted: rgba(243, 246, 242, 0.72);
-
-  --color-border: #ece9e1;
-  --color-border-on-dark: rgba(243, 246, 242, 0.16);
-
-  /* Floating header: pill height plus its top gap (pt-3 + h-16, lg: pt-3 + 4.5rem).
-     Heroes, anchor scroll offsets and the mobile menu all read it. */
-  --header-offset: 4.75rem;
+  /* Older token names, still used by the internal screens (/admin, /flete-pune) and the
+     private request page (/kerkesa). Do not use them in new code; delete each one with its
+     last caller. */
+  --color-primary: var(--color-ink);
+  --color-accent: var(--color-lemon);
+  --color-bg: var(--color-paper);
+  --color-bg-muted: #f4f4f4;
+  --color-bg-warm: var(--color-paper);
+  --color-text: var(--color-ink);
+  --color-text-muted: #4a4a4a;
+  --color-border: #c9c9c9;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -43,36 +33,54 @@
   --duration-slow: 600ms;
 }
 
-@media (min-width: 64rem) {
-  :root {
-    --header-offset: 5.25rem;
-  }
+.on-dark {
+  --color-line: #3a3a3a;
+  --control: var(--color-paper);
+  --control-inverse: var(--color-ink);
+  --focus-ring: var(--color-lemon);
+}
+
+/* A white card inside a black section (the booking form). A lemon ring on white fails
+   contrast, so the ring goes back to black. */
+.on-dark .on-light {
+  --color-line: #c9c9c9;
+  --control: var(--color-ink);
+  --control-inverse: var(--color-paper);
+  --focus-ring: var(--color-ink);
+}
+
+@theme {
+  /* No rounded corners and no shadows: the named steps do not exist. */
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --text-h1: clamp(47px, 5.9vw, 86px);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: clamp(42px, 5vw, 72px);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.025em;
 }
 
 @theme inline {
+  --color-ink: var(--color-ink);
+  --color-paper: var(--color-paper);
+  --color-lemon: var(--color-lemon);
+  --color-line: var(--color-line);
+
   --color-primary: var(--color-primary);
-  --color-primary-hover: var(--color-primary-hover);
-  --color-primary-soft: var(--color-primary-soft);
-  --color-primary-deep: var(--color-primary-deep);
-  --color-primary-mid: var(--color-primary-mid);
-  --color-primary-light: var(--color-primary-light);
-  --color-primary-wash: var(--color-primary-wash);
   --color-accent: var(--color-accent);
-  --color-accent-hover: var(--color-accent-hover);
-  --color-whatsapp: var(--color-whatsapp);
-  --color-whatsapp-hover: var(--color-whatsapp-hover);
   --color-bg: var(--color-bg);
   --color-bg-muted: var(--color-bg-muted);
   --color-bg-warm: var(--color-bg-warm);
-  --color-bg-warm-strong: var(--color-bg-warm-strong);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);
-  --color-text-on-dark: var(--color-text-on-dark);
-  --color-text-on-dark-muted: var(--color-text-on-dark-muted);
   --color-border: var(--color-border);
-  --color-border-on-dark: var(--color-border-on-dark);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-barlow), var(--font-inter), Arial, sans-serif;
+
+  /* The Latin Extended file comes first: its unicode-range limits it to its own letters, and
+     behind the Latin family it would lose them to that family's Arial fallback. */
+  --font-sans: var(--font-hanken-ext), var(--font-hanken), Arial, Helvetica, sans-serif;
+  --font-serif: var(--font-newsreader-ext), var(--font-newsreader), "Times New Roman", serif;
 }
 
 /* Body copy is 18px at every width: most visitors are on phones and many are older.
@@ -81,48 +89,77 @@ body {
   /* viewport-fit=cover (layout.tsx): keep content clear of the notch in landscape. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-hanken-ext), var(--font-hanken), Arial, Helvetica, sans-serif;
   font-size: 1.125rem;
   line-height: 1.6;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+/* The phone bar and the consent bar lie over the bottom of the page. The room they need is added
+   below the footer, in the footer's black, so everything can be scrolled clear of them. */
+body {
+  border-bottom: calc(5rem + env(safe-area-inset-bottom)) solid var(--color-ink);
+}
+@media (min-width: 1024px) {
+  body {
+    border-bottom-width: 0;
+  }
+}
+body:has([data-consent-bar]) {
+  border-bottom-width: calc(11rem + env(safe-area-inset-bottom));
+}
+html:has([data-consent-bar]) {
+  scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  body:has([data-consent-bar]) {
+    border-bottom-width: 6rem;
+  }
+  html:has([data-consent-bar]) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+@media print {
+  body,
+  body:has([data-consent-bar]) {
+    border-bottom-width: 0;
+  }
 }
 
-/* Condensed uppercase display headings (Barlow Condensed 800). Uppercase is limited to these,
-   photo-card captions and short kickers; body copy keeps sentence case. */
-.display {
-  font-family: var(--font-barlow), var(--font-inter), Arial, sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  line-height: 1;
-  letter-spacing: 0.01em;
+/* On phones the bar would hide the homepage's main button, so the hero text stands higher while it is
+   on screen. `translate` moves it without moving the rest of the page. */
+@media (max-width: 819px) {
+  [data-hero-text] {
+    transition: translate 200ms ease-out;
+  }
+  html:has([data-consent-bar]) [data-hero-text] {
+    translate: 0 -9.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-text] {
+    transition: none;
+  }
 }
 
-/* On dark green sections the ring switches to the lemon accent so it stays visible. */
-.on-dark :focus-visible {
-  outline-color: var(--color-accent);
-}
-
-/* A white card inside a dark section (the booking form) goes back to the green ring:
-   a lemon ring on white fails contrast. */
-.on-dark .on-light :focus-visible {
-  outline-color: var(--color-primary);
+/* In the base layer, so a component's own focus-visible utilities can override it. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-text);
+  background: var(--color-lemon);
+  color: var(--color-ink);
 }
 
 /* Respect reduced-motion globally: anything using these utility classes collapses to an

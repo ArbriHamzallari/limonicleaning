@@ -19,18 +19,18 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "center",
-          backgroundColor: "#FEFBEA",
+          backgroundColor: "#000000",
           padding: 80,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <img src={logoSrc} width={54} height={73} alt="" />
-          <div style={{ fontSize: 40, fontWeight: 800, color: "#16241C" }}>Limoni Cleaning</div>
+          <div style={{ fontSize: 40, fontWeight: 800, color: "#FFFFFF" }}>Limoni Cleaning</div>
         </div>
-        <div style={{ marginTop: 40, fontSize: 64, fontWeight: 800, color: "#16241C" }}>
+        <div style={{ marginTop: 40, fontSize: 64, fontWeight: 800, color: "#FFFFFF" }}>
           Pastërti që ndihet.
         </div>
-        <div style={{ marginTop: 20, fontSize: 32, color: "#5B6B60" }}>
+        <div style={{ marginTop: 20, fontSize: 32, color: "#D9D9D9" }}>
           Pastrim profesional për Airbnb, apartamente, vila dhe zyra në Tiranë.
         </div>
       </div>

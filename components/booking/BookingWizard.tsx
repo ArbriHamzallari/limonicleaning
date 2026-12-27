@@ -8,6 +8,7 @@ import { CheckIcon, MinusIcon } from "../icons";
 import {
   checklistFor,
   cleanPriorities,
+  CATALOG_VERSION,
   estimateFor,
   serviceKeys,
   services,
@@ -18,9 +19,11 @@ import {
 import { ACCEPT_ATTR, checkFile, formatBytes, LIMITS_TEXT, MAX_FILES } from "@/lib/booking/media";
 import { normalizePhone } from "@/lib/phone";
 import { currentAttribution } from "@/lib/attribution";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackRequest } from "@/lib/analytics";
+import { rememberDone } from "@/lib/popup-memory";
 import { formatDateSq } from "@/lib/booking/time";
-import { newId } from "@/lib/booking/client-id";
+import { newId, requestIdFor } from "@/lib/booking/client-id";
+import { preferredTimeLabel, preferredTimes, type PreferredTime } from "@/lib/booking/preferred-time";
 import { QuestionField, chip, ghostBtn, input, label, primaryBtn } from "./fields";
 
 const STEPS = ["Shërbimi", "Përshkrimi", "Foto", "Vlerësimi", "Data", "Dërgimi"];
@@ -72,11 +75,11 @@ function ListBlock({ title, items, kind }: { title: string; items: string[]; kin
         {items.map((i) => (
           <li key={i} className="flex gap-3">
             {kind === "in" ? (
-              <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-primary" />
+              <CheckIcon className="mt-1 h-5 w-5 shrink-0 text-ink" />
             ) : kind === "out" ? (
-              <MinusIcon className="mt-1 h-5 w-5 shrink-0 text-text-muted" />
+              <MinusIcon className="mt-1 h-5 w-5 shrink-0" />
             ) : (
-              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-accent-hover">?</span>
+              <span aria-hidden className="mt-0.5 w-5 shrink-0 text-center font-bold text-ink">?</span>
             )}
             <span>{i}</span>
           </li>
@@ -98,8 +101,10 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   const [availability, setAvailability] = useState<Availability>({ mode: "loading" });
   const [slot, setSlot] = useState<{ date: string; time: string } | null>(null);
   const [preferredDate, setPreferredDate] = useState("");
+  const [preferredTime, setPreferredTime] = useState<PreferredTime | undefined>(undefined);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [channel, setChannel] = useState("WHATSAPP");
   const [note, setNote] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -108,7 +113,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   const [submitting, setSubmitting] = useState(false);
 
   const draftKey = useRef<string | undefined>(undefined);
-  const clientRequestId = useRef(newId());
+  const [requestId] = useState(requestIdFor);
   const startedAt = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Previous step, so the focus effect skips mount (a first-render flag breaks under StrictMode).
@@ -222,6 +227,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
     if (s === 5) {
       if (name.trim().length < 2) next.name = "Shkruani emrin me të paktën dy shkronja.";
       if (!normalizePhone(phone)) next.phone = "Numri nuk duket i saktë. Kontrolloni numrin dhe provoni përsëri.";
+      if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Email-i nuk duket i saktë.";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -230,8 +236,13 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   function go(to: number) {
     setFormError("");
     if (to > step && !validateStep(step)) return;
-    if (to === 1 && step === 0) trackEvent("form_start", { service: service ?? "pa-zgjedhur", placement: "booking" });
+    if (to === 1 && step === 0) trackEvent("form_start", { placement: "booking" });
     setStep(to);
+  }
+
+  function pickPreferredDate(date: string) {
+    setPreferredDate(date);
+    if (!date) setPreferredTime(undefined);
   }
 
   async function submit() {
@@ -243,43 +254,55 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
     setSubmitting(true);
     setFormError("");
     const utm = currentAttribution();
+    const content = {
+      catalogVersion: CATALOG_VERSION,
+      service,
+      answers,
+      priorities,
+      note,
+      name,
+      phone,
+      email: email.trim() || undefined,
+      channel,
+      zone,
+      areaDetail,
+      mediaIds: uploads.filter((u) => u.status === "ready").map((u) => u.mediaId),
+      draftKey: draftKey.current,
+      slot: slot ?? undefined,
+      preferredDate: !slot && preferredDate ? preferredDate : undefined,
+      preferredTime: !slot && preferredDate ? preferredTime : undefined,
+    };
+    const clientRequestId = requestId(content);
     try {
       const res = await fetch("/api/kerkesa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
-          service,
-          answers,
-          priorities,
-          note,
-          name,
-          phone,
-          channel,
-          zone,
-          areaDetail,
-          mediaIds: uploads.filter((u) => u.status === "ready").map((u) => u.mediaId),
-          draftKey: draftKey.current,
-          slot: slot ?? undefined,
-          preferredDate: !slot && preferredDate ? preferredDate : undefined,
-          clientRequestId: clientRequestId.current,
+          ...content,
+          clientRequestId,
           pagePath: window.location.pathname,
           utmSource: utm.utm_source,
           utmCampaign: utm.utm_campaign,
+          utmContent: utm.utm_content,
+          fbclid: utm.fbclid,
           website: honeypot,
           startedAt: startedAt.current,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.statusUrl) {
-        trackEvent("lead_submitted", { service, placement: "booking" });
+        // This form does not ask when the cleaning is needed, so its requests never count as qualified.
+        trackRequest(clientRequestId, { placement: "booking" }, false);
+        rememberDone();
         // Full page load, never router.push: see isPrivatePath in lib/analytics.ts.
         window.location.assign(data.statusUrl);
         return;
       }
-      if (res.status === 409 || data.fieldErrors?.preferredDate) {
+      if (data.code === "prices-updated") setFormError(data.error);
+      else if (res.status === 409 || data.fieldErrors?.preferredDate) {
         setSlot(null);
-        setPreferredDate("");
+        pickPreferredDate("");
         setAvailability({ mode: "loading" });
         setStep(4);
         setFormError(data.error ?? (res.status === 409 ? "Ky orar sapo u zu. Zgjidhni një tjetër." : "Kjo datë nuk mund të zgjidhet. Zgjidhni një tjetër."));
@@ -292,7 +315,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       } else setFormError(data.error ?? "Kërkesa nuk u dërgua. Provoni përsëri ose na shkruani në WhatsApp.");
       trackEvent("lead_failed", { reason: `http_${res.status}`, placement: "booking" });
     } catch {
-      setFormError("Kërkesa nuk u dërgua (lidhja u ndërpre). Provoni përsëri: nuk do të krijohet dy herë.");
+      setFormError("Kërkesa nuk u dërgua (lidhja u ndërpre). Provoni përsëri: e njëjta kërkesë nuk regjistrohet dy herë.");
     } finally {
       setSubmitting(false);
     }
@@ -300,13 +323,13 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
 
   const heading = (text: string, sub?: ReactNode) => (
     <div>
-      <p className="text-base font-semibold text-text-muted" aria-live="polite">
+      <p className="text-base font-semibold" aria-live="polite">
         Hapi {step + 1} nga {STEPS.length}: {STEPS[step]}
       </p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-[calc(var(--header-offset)+1rem)] text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-1 scroll-mt-6 text-2xl font-extrabold tracking-tight sm:text-3xl">
         {text}
       </h2>
-      {sub && <div className="mt-2 text-text-muted">{sub}</div>}
+      {sub && <div className="mt-2">{sub}</div>}
     </div>
   );
 
@@ -326,15 +349,15 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
   );
 
   return (
-    <div data-lead-form className="min-w-0 rounded-lg border border-border bg-bg p-5 sm:p-8">
-      <ol className="mb-6 flex gap-1" aria-hidden>
+    <div data-lead-form className="min-w-0 border border-line bg-paper p-5 sm:p-8">
+      <ol className="mb-6 flex gap-1 bg-ink p-1" aria-hidden>
         {STEPS.map((s, i) => (
-          <li key={s} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-border"}`} />
+          <li key={s} className={`h-1.5 flex-1 ${i <= step ? "bg-lemon" : "bg-white/20"}`} />
         ))}
       </ol>
 
       {formError && (
-        <div role="alert" className="mb-6 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+        <div role="alert" className="mb-6 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
           {formError}
         </div>
       )}
@@ -346,11 +369,11 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             <legend className="sr-only">Shërbimi</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {serviceKeys.map((k) => (
-                <label key={k} className="flex min-h-16 cursor-pointer gap-3 rounded-lg border-2 border-border p-4 has-checked:border-primary has-checked:bg-bg-warm has-focus-visible:outline-3 has-focus-visible:outline-primary">
+                <label key={k} className="flex min-h-16 cursor-pointer gap-3 border-2 border-line p-4 hover:border-ink has-checked:border-ink has-checked:bg-lemon has-focus-visible:outline-3 has-focus-visible:outline-ink">
                   <input
                     type="radio"
                     name="service"
-                    className="mt-1.5 h-5 w-5 accent-[#184A2C]"
+                    className="mt-1.5 h-5 w-5 shrink-0 accent-ink"
                     checked={service === k}
                     onChange={() => {
                       setService(k);
@@ -360,14 +383,14 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
                   />
                   <span>
                     <strong className="block text-lg">{services[k].label}</strong>
-                    <span className="text-base text-text-muted">{services[k].blurb}</span>
+                    <span className="text-base">{services[k].blurb}</span>
                   </span>
                 </label>
               ))}
             </div>
             {errors.service && <p className="mt-2 font-medium text-red-700">{errors.service}</p>}
           </fieldset>
-          <p className="mt-6 text-text-muted">
+          <p className="mt-6">
             Preferoni të flisni direkt? <WhatsAppButton placement="booking_start" variant="link">Na shkruani në WhatsApp</WhatsAppButton> ose{" "}
             <PhoneButton placement="booking_start" variant="link" showIcon={false}>
               telefononi
@@ -409,7 +432,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       {step === 2 && def && (
         <section>
           {heading("Foto ose video (opsionale)", <p>Fotot na ndihmojnë ta kuptojmë punën. {def.mediaHint}</p>)}
-          <ul className="mt-5 space-y-2 text-base text-text-muted">
+          <ul className="mt-5 space-y-2 text-base">
             <li>Fotografoni vetëm zonat që duhen pastruar, pa njerëz dhe pa sende personale.</li>
             <li>Fotot dhe videot i shohim vetëm ne, kur shqyrtojmë kërkesën. Nuk analizohen automatikisht.</li>
             <li>Edhe me foto, një ofertë e saktë mund të kërkojë një vlerësim të mëtejshëm.</li>
@@ -430,15 +453,15 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
                   disabled={uploads.length >= MAX_FILES}
                 />
               </label>
-              <p className="mt-3 text-sm text-text-muted">{LIMITS_TEXT}</p>
+              <p className="mt-3 text-sm">{LIMITS_TEXT}</p>
               {uploads.length > 0 && (
                 <ul className="mt-5 grid grid-cols-1 gap-3" aria-live="polite">
                   {uploads.map((u) => (
-                    <li key={u.localId} className="rounded-lg border border-border p-3">
+                    <li key={u.localId} className="border border-line p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="min-w-0 max-w-full flex-1 basis-40">
                           <span className="block truncate font-medium">{u.file.name}</span>
-                          <span className="block text-sm text-text-muted">{formatBytes(u.file.size)}</span>
+                          <span className="block text-sm">{formatBytes(u.file.size)}</span>
                         </span>
                         <span className="flex gap-2">
                           {u.status === "error" && u.retryable && (
@@ -453,13 +476,13 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
                       </div>
                       {u.status === "uploading" || u.status === "verifying" ? (
                         <div className="mt-2">
-                          <div className="h-2 rounded-full bg-border">
-                            <div className="h-2 rounded-full bg-primary transition-[width]" style={{ width: `${u.progress}%` }} />
+                          <div className="h-3 bg-ink p-0.5">
+                            <div className="h-full bg-lemon transition-[width]" style={{ width: `${u.progress}%` }} />
                           </div>
-                          <p className="mt-1 text-sm text-text-muted">{u.status === "verifying" ? "Po kontrollohet…" : `Po ngarkohet ${u.progress}%`}</p>
+                          <p className="mt-1 text-sm">{u.status === "verifying" ? "Po kontrollohet…" : `Po ngarkohet ${u.progress}%`}</p>
                         </div>
                       ) : u.status === "ready" ? (
-                        <p className="mt-1 text-sm font-medium text-primary">Gati</p>
+                        <p className="mt-1 text-sm font-medium text-ink">Gati</p>
                       ) : (
                         <p className="mt-1 text-sm font-medium text-red-700">{u.error}</p>
                       )}
@@ -470,11 +493,11 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               {errors.uploads && <p className="mt-3 font-medium text-red-700">{errors.uploads}</p>}
             </>
           ) : (
-            <p className="mt-6 rounded-lg bg-bg-muted p-4">
+            <p className="mt-6 border border-line p-4">
               Ngarkimi i fotove nuk është aktiv tani. Nëse doni, na i dërgoni në WhatsApp pasi të dërgoni kërkesën, ose vazhdoni pa foto.
             </p>
           )}
-          <p className="mt-6 text-text-muted">
+          <p className="mt-6">
             Nuk doni të dërgoni foto? S&apos;ka problem: vazhdoni pa foto dhe e sqarojmë në telefon.
           </p>
           {nav(uploads.some((u) => u.status === "ready") ? "Vazhdo" : "Vazhdo pa foto")}
@@ -484,17 +507,17 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
       {step === 3 && preview && (
         <section>
           {heading("Vlerësimi paraprak dhe lista e punëve", "Llogaritet nga përgjigjet tuaja. Nuk është ofertë përfundimtare.")}
-          <div className="mt-6 rounded-lg border-l-4 border-accent bg-bg-warm p-5">
+          <div className="mt-6 border-l-4 border-lemon pl-5">
             {preview.estimate.kind === "indicative" ? (
               <>
-                <p className="text-text-muted">Vlerësim orientues</p>
+                <p>Çmim fillestar</p>
                 <p className="mt-1 text-3xl font-extrabold tracking-tight">{preview.estimate.amountText}</p>
-                <p className="mt-1 text-text-muted">{preview.estimate.basis}</p>
+                <p className="mt-1">{preview.estimate.basis}</p>
               </>
             ) : (
               <>
                 <p className="text-2xl font-extrabold tracking-tight">Çmimi përcaktohet pas vlerësimit</p>
-                <p className="mt-1 text-text-muted">{preview.estimate.reason}</p>
+                <p className="mt-1">{preview.estimate.reason}</p>
               </>
             )}
             <ul className="mt-4 space-y-1 text-base">
@@ -539,7 +562,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             {priorities.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {priorities.map((p) => (
-                  <li key={p} className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-bg-muted pl-4">
+                  <li key={p} className="inline-flex min-h-12 items-center gap-2 border border-line pl-4">
                     {p}
                     <button type="button" className="min-h-12 min-w-12 font-bold" aria-label={`Hiq: ${p}`} onClick={() => setPriorities((list) => list.filter((x) => x !== p))}>
                       ×
@@ -559,7 +582,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
           {availability.mode === "loading" && <p className="mt-6">Po kontrollojmë datat…</p>}
           {availability.mode === "live" && (
             <div className="mt-6">
-              <p className="text-text-muted">
+              <p>
                 Zgjidhni një orar të lirë. Nëse është ende i lirë kur dërgoni kërkesën, e mbajmë përkohësisht ndërsa e shqyrtojmë. Pastrimi
                 konfirmohet vetëm pasi të biem dakord.
               </p>
@@ -583,7 +606,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
           )}
           {(availability.mode === "preferred" || availability.mode === "error") && (
             <div className="mt-6">
-              <p className="rounded-lg bg-bg-muted p-4">
+              <p className="border border-line p-4">
                 {availability.mode === "preferred" && availability.reason === "calendar-unavailable"
                   ? "Kalendari nuk u kontrollua dot tani. "
                   : ""}
@@ -599,8 +622,27 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
                 min={availability.mode === "preferred" ? availability.minDate : undefined}
                 max={availability.mode === "preferred" ? availability.maxDate : undefined}
                 value={preferredDate}
-                onChange={(e) => setPreferredDate(e.target.value)}
+                onChange={(e) => pickPreferredDate(e.target.value)}
               />
+              {preferredDate && (
+                <fieldset className="mt-6">
+                  <legend className={label}>Cila pjesë e ditës?</legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {preferredTimes.map((t) => (
+                      <label key={t.value} className={chip}>
+                        <input
+                          type="radio"
+                          name="preferred-time"
+                          className="sr-only"
+                          checked={preferredTime === t.value}
+                          onChange={() => setPreferredTime(t.value)}
+                        />
+                        {t.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
             </div>
           )}
           <label className={`${chip} mt-6`}>
@@ -610,7 +652,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               checked={!slot && !preferredDate}
               onChange={() => {
                 setSlot(null);
-                setPreferredDate("");
+                pickPreferredDate("");
               }}
             />
             Pa datë tani, e sqarojmë në telefon
@@ -636,6 +678,13 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               </label>
               <input id="b-phone" type="tel" inputMode="tel" autoComplete="tel" className={input} value={phone} maxLength={25} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} />
               {errors.phone && <p className="mt-2 font-medium text-red-700">{errors.phone}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="b-email" className={label}>
+                Email (opsional)
+              </label>
+              <input id="b-email" type="email" inputMode="email" autoComplete="email" className={input} value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} />
+              {errors.email && <p className="mt-2 font-medium text-red-700">{errors.email}</p>}
             </div>
           </div>
           <fieldset className="mt-6">
@@ -663,27 +712,31 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
             <input id="b-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
           </div>
 
-          <div className="mt-8 rounded-lg bg-bg-muted p-5">
+          <div className="mt-8 border border-line p-5">
             <h3 className="text-lg font-bold">Përmbledhja</h3>
             <dl className="mt-3 grid grid-cols-1 gap-1">
               <div className="flex flex-wrap gap-x-2">
-                <dt className="text-text-muted">Shërbimi:</dt>
+                <dt>Shërbimi:</dt>
                 <dd className="font-medium">{services[service].label}</dd>
               </div>
               <div className="flex flex-wrap gap-x-2">
-                <dt className="text-text-muted">Çmimi:</dt>
+                <dt>Çmimi:</dt>
                 <dd className="font-medium">
-                  {preview.estimate.kind === "indicative" ? `${preview.estimate.amountText} (vlerësim orientues)` : "Përcaktohet pas vlerësimit"}
+                  {preview.estimate.kind === "indicative" ? `${preview.estimate.amountText} (çmim fillestar)` : "Përcaktohet pas vlerësimit"}
                 </dd>
               </div>
               <div className="flex flex-wrap gap-x-2">
-                <dt className="text-text-muted">Data:</dt>
+                <dt>Data:</dt>
                 <dd className="font-medium">
-                  {slot ? `${formatDateSq(slot.date)}, ora ${slot.time}` : preferredDate ? `${formatDateSq(preferredDate)} (e preferuar, nuk mbahet)` : "Pa datë"}
+                  {slot
+                    ? `${formatDateSq(slot.date)}, ora ${slot.time}`
+                    : preferredDate
+                      ? `${formatDateSq(preferredDate)}${preferredTime ? `, ${preferredTimeLabel(preferredTime)?.toLowerCase()}` : ""} (e preferuar, nuk mbahet)`
+                      : "Pa datë"}
                 </dd>
               </div>
               <div className="flex flex-wrap gap-x-2">
-                <dt className="text-text-muted">Foto/video:</dt>
+                <dt>Foto/video:</dt>
                 <dd className="font-medium">{uploads.filter((u) => u.status === "ready").length}</dd>
               </div>
             </dl>
@@ -700,7 +753,7 @@ export function BookingWizard({ initialService, uploadsEnabled }: { initialServi
               {submitting ? "Po dërgohet…" : "Dërgo kërkesën për shqyrtim"}
             </button>
           </div>
-          <p className="mt-3 text-sm text-text-muted">
+          <p className="mt-3 text-sm">
             Numrin e përdorim vetëm për këtë kërkesë.{" "}
             <Link href="/privatesia" className="underline underline-offset-4">
               Politika e privatësisë

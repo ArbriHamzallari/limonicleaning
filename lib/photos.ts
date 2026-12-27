@@ -223,14 +223,6 @@ export const videos = {
     label: "Shkallë graniti dhe parmakë druri pas pastrimit",
     caption: "Shkallët dhe parmakët pas pastrimit",
   },
-  // Homepage hero: 18 s, 720x900, silent, cut from ten of the best November clips.
-  workReel: {
-    src: "/videos/puna-jone-permbledhje.mp4",
-    poster: "/images/puna-jone-permbledhje.jpg",
-    label:
-      "Pamje të shkurtra nga puna e ekipit të Limoni Cleaning: banjë, dysheme me avull, divan dhe dyshek me makineri, xhama dhe dhoma pas pastrimit",
-    caption: "Ekipi në punë, në punët e fundit në Tiranë",
-  },
 } satisfies Record<string, VideoAsset>;
 
 export const beforeAfter = {

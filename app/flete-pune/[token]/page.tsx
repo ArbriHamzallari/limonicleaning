@@ -62,7 +62,7 @@ export default async function JobSheet({ params }: { params: Promise<{ token: st
       <ul className="mt-3 space-y-3 text-lg">
         {snap.checklist.included.map((i) => (
           <li key={i} className="flex gap-3">
-            <span aria-hidden className="mt-1 h-5 w-5 shrink-0 rounded border-2 border-text print:block" />
+            <span aria-hidden className="mt-1 h-5 w-5 shrink-0 border-2 border-text print:block" />
             <span>{i}</span>
           </li>
         ))}

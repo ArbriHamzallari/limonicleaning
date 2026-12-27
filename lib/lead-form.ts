@@ -47,7 +47,7 @@ const upholsteryItems = [
 
 type Option = { readonly value: string; readonly label: string };
 
-/** Deep cleaning asks this first: the reference price applies to apartments only. */
+/** Deep cleaning asks this first: the starting price applies to homes only. */
 export const homePropertyTypes = [
   { value: "apartament", label: "Apartament" },
   { value: "shtepi", label: "Shtëpi" },

@@ -96,7 +96,9 @@ export async function addressAction(f: FormData) {
 }
 
 export async function syncAction(f: FormData) {
-  await act(f, "kalendari", (id) => syncCalendar(id));
+  await act(f, "kalendari", async (id) => {
+    if ((await syncCalendar(id)) === "failed") throw new WorkflowError("Kalendari nuk u përditësua. Kërkesa mbetet e ruajtur; provoni përsëri më vonë.");
+  });
 }
 
 export async function rotateLinkAction(f: FormData) {

@@ -1,6 +1,7 @@
 import { business } from "@/lib/business";
 import { businessPage, services } from "@/lib/services";
 import { serviceAreaLine } from "@/lib/content";
+import { DEEP_CLEAN_RATE_LEK, deepCleanExampleLine } from "@/lib/quote";
 import { siteUrl } from "@/lib/seo";
 
 // /llms.txt: a plain summary for AI search engines, built from the same data as the site so it
@@ -11,7 +12,7 @@ export function GET() {
   const lines = [
     `# ${business.name}`,
     "",
-    `> Kompani pastrimi në Tiranë, Shqipëri, me bazë në Komunën e Parisit. Ekip me mbi 10 vjet përvojë në pastrim (përvoja e ekipit; kompania është e re). Mbi 50 prona të pastruara. Pastrim për biznese dhe shtëpi: pastrim me themel, pastrim i rregullt dhe mirëmbajtje e rregullt. ${serviceAreaLine} Pastrimi me themel i apartamenteve ka një çmim orientues nga 250 lekë të reja/m² (për 80 m², 20.000 lekë të reja), me larjen e divanit dhe të të gjithë dyshekëve të apartamentit të përfshirë; totali konfirmohet pas vlerësimit. Shtëpitë, vilat dhe shërbimet e tjera ofertohen pas vlerësimit. Plani i pastrimit dhe oferta me shkrim jepen pa pagesë.`,
+    `> Kompani pastrimi në Tiranë, Shqipëri, me bazë në Komunën e Parisit. Ekip me mbi 10 vjet përvojë në pastrim (përvoja e ekipit; kompania është e re). Mbi 50 prona të pastruara. Pastrim për biznese dhe shtëpi: pastrim me themel, pastrim i rregullt dhe mirëmbajtje e rregullt. ${serviceAreaLine} Pastrimi me themel i apartamenteve dhe vilave nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² (${deepCleanExampleLine}); ky është çmim fillestar dhe totali konfirmohet në ofertën me shkrim. Larja e divanëve, dyshekëve dhe tapeteve është shërbim shtesë, me çmimin e vet. Shërbimet e tjera bëhen me ofertë: klienti dërgon në WhatsApp një video, sipërfaqen në m² dhe detajet. Plani i pastrimit dhe oferta me shkrim jepen pa pagesë.`,
     "",
     `Kontakt: telefon dhe WhatsApp ${business.phoneDisplay} (${business.whatsappUrl})${business.email ? `, email ${business.email}` : ""}.`,
     "",
@@ -25,7 +26,7 @@ export function GET() {
     `- [Puna jonë](${siteUrl}/puna-jone): foto dhe video reale nga pastrimet`,
     `- [Rreth nesh](${siteUrl}/rreth-nesh)`,
     `- [Pyetje të shpeshta](${siteUrl}/faq)`,
-    `- [Kërko ofertë](${siteUrl}/kerko-oferte)`,
+    `- [Ofertë e personalizuar](${siteUrl}/oferta): kërkesë për ofertë me shkrim, jo rezervim`,
     `- [Kontakt](${siteUrl}/kontakt)`,
     "",
   ];

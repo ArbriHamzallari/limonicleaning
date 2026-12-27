@@ -1,27 +1,33 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "outline" | "whatsapp" | "link";
-type Size = "md" | "lg";
+type Variant = "primary" | "secondary" | "onLemon" | "outline" | "whatsapp" | "link";
+type Size = "md" | "lg" | "xl";
 
-// Colours are checked for contrast: white on primary (10.6:1) and on the WhatsApp green
-// #157A3E (5.4:1); the yellow button always carries dark text (9.9:1), never white.
+// --control and --control-inverse (app/globals.css) are black and white on a white section and
+// swap on a black one, so no variant needs to know where it sits. Yellow always carries black text.
+const outlined =
+  "border-2 border-(--control) text-(--control) hover:bg-(--control) hover:text-(--control-inverse)";
+
 const variantClasses: Record<Variant, string> = {
-  primary: "rounded-full bg-primary text-white hover:bg-primary-hover",
-  secondary: "rounded-full bg-accent text-text hover:bg-accent-hover",
-  outline:
-    "rounded-full border-2 border-primary/30 bg-bg text-primary hover:border-primary hover:bg-primary hover:text-white",
-  whatsapp: "rounded-full bg-whatsapp text-white hover:bg-whatsapp-hover",
-  link: "text-primary underline decoration-primary/40 decoration-2 underline-offset-4 hover:decoration-primary",
+  primary: "bg-(--control) text-(--control-inverse) hover:bg-lemon hover:text-ink",
+  secondary: "bg-lemon text-ink hover:bg-(--control) hover:text-(--control-inverse)",
+  // The main button inside a yellow section.
+  onLemon: "bg-ink text-paper hover:bg-paper hover:text-ink",
+  outline: outlined,
+  whatsapp: outlined,
+  link: "text-(--control) underline decoration-lemon decoration-[3px] underline-offset-8 hover:decoration-(--control)",
 };
 
 const sizeClasses: Record<Size, string> = {
   md: "min-h-12 px-6 text-base",
-  lg: "min-h-14 px-7 text-lg",
+  lg: "min-h-14 px-7 text-lg sm:min-h-16",
+  // The homepage's main button: its long label wraps to two even lines on a phone.
+  xl: "min-h-16 px-8 py-3 text-xl leading-tight text-balance",
 };
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 text-center font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50";
 
 interface CommonProps {
   variant?: Variant;
@@ -43,7 +49,7 @@ export type ButtonProps = ButtonAsLink | ButtonAsButton;
 
 export function buttonClasses({ variant = "primary", size = "md", className = "" }: CommonProps = {}) {
   // Text links keep the 48px tap height but no horizontal padding.
-  const sizing = variant === "link" ? `min-h-12 ${size === "lg" ? "text-lg" : "text-base"}` : sizeClasses[size];
+  const sizing = variant === "link" ? `min-h-12 ${size === "md" ? "text-base" : "text-lg"}` : sizeClasses[size];
   return `${baseClasses} ${sizing} ${variantClasses[variant]} ${className}`;
 }
 

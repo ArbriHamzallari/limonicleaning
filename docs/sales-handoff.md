@@ -4,23 +4,23 @@ What to say after someone fills in the form, writes on WhatsApp from the ad, or 
 the founder's sales playbook (4 Nov 2026), adapted to what the website now promises. These are
 **manual** replies, not automation. No messages are sent by the website to customers.
 
-This repository is public. Internal rates beyond the published 250 lekë të reja/m², ad figures
+This repository is public. Internal rates beyond the published 300 lekë të reja/m², ad figures
 and real customer conversations live in `internal/` (git-ignored), not here.
 
 ## Rules that keep the website, ads and chat consistent
 
 - Amounts are always **lekë të reja**. If the customer thinks in old lek, say both once
-  (250 lekë të reja = 2.500 lekë të vjetra).
-- 250 lekë të reja/m² is an **indicative starting point for deep cleaning of an apartment**
-  (occupied or empty). Not for houses or villas (assessed quote until Arbri confirms their
-  pricing), offices, hotels, recurring cleaning or standalone upholstery. Not a fixed quote,
-  not a ceiling.
+  (300 lekë të reja = 3.000 lekë të vjetra).
+- 300 lekë të reja/m² is the **starting price for deep cleaning of an apartment, house or villa**
+  (occupied or empty; Arbri, 23 Dec 2026). Not for offices, hotels, recurring cleaning or
+  upholstery. Not a fixed quote, not a ceiling: the total is confirmed in the written offer.
+- Everything else is by quote: ask for a video, the m² and the details on WhatsApp.
+- Quotes already sent keep the price and inclusions written in them, including those sent at
+  the earlier rate with upholstery included.
 - Heavy post-construction work is assessed: explain the specific residues before giving a rate.
-- In apartment deep cleaning, washing the sofa and **all** the apartment's mattresses is
-  **included** (not a "free bonus", not a limited offer). Don't promise "unlimited" upholstery
-  either: record how many sofas/corners and mattresses there are, their sizes, materials and
-  condition during the assessment, and list exactly which items are included in the written
-  offer. How many sofas the package covers is still an open decision for Arbri.
+- Sofas, mattresses, carpets, shop windows and façades are **add-ons with their own quote**,
+  also when booked together with a deep clean. Record how many items there are, their sizes,
+  materials and condition, and write their price on a separate line of the offer.
 - Photos are optional. A call is always enough to start; offer a visit when the condition can't
   be judged remotely. **Never call the visit free** (not confirmed). If a visit has any charge,
   say so before arranging it and only go once the customer agrees. Outside Tirana, agree
@@ -31,7 +31,8 @@ and real customer conversations live in `internal/` (git-ignored), not here.
 - Ask only what is still missing. Don't send the whole sequence at once. If someone says no,
   stop.
 - Never promise instant drying, complete stain removal, disinfection of the whole property,
-  "100% ekologjik", infant-safe products, insurance, guarantees, a re-clean, or a reply time.
+  "100% ekologjik", infant-safe products, insurance, or a reply time. The only guarantee
+  is the 24 hour one, worded exactly as in `lib/guarantee.ts`: no refund, nothing wider.
 
 ## CLOSER, adapted (internal structure, not a script to recite)
 
@@ -50,19 +51,19 @@ Keep it short: most people want a price range, a date and to know who is coming.
 
 ### 1. First reply, size unknown
 
-> Përshëndetje! Jam Arbri nga Limoni Cleaning. Për apartamente, pastrimi me themel nis nga 250 lekë të reja/m² dhe përfshin edhe larjen e divanit dhe të të gjithë dyshekëve. Totalin e konfirmojmë sipas punës që nevojitet. Është apartament, sa m² është dhe në cilën zonë ndodhet?
+> Përshëndetje! Jemi ekipi i Limoni Cleaning. Për apartamente dhe vila, pastrimi me themel nis nga 300 lekë të reja/m². Larja e divanëve, dyshekëve dhe tapeteve shtohet sipas kërkesës, me çmim të veçantë. Totalin e konfirmojmë në ofertën me shkrim. Është apartament apo vilë, sa m² është dhe në cilën zonë ndodhet?
 
 ### 1b. It's a house or a villa
 
-> Faleminderit! Për shtëpitë dhe vilat nuk llogarisim me çmimin për m² të apartamenteve: ju japim planin dhe ofertën me shkrim pas vlerësimit, pa pagesë. Sa kate dhe sa banjo ka, dhe në cilën zonë ndodhet?
+> Faleminderit! Edhe për shtëpi dhe vila pastrimi me themel nis nga 300 lekë të reja/m². Totali varet nga gjendja, numri i kateve dhe banjove, dhe shërbimet shtesë, dhe e konfirmojmë në ofertën me shkrim. Sa m² është, sa kate dhe sa banjo ka, dhe në cilën zonë ndodhet?
 
 ### 2. First reply, size known (example 100 m²)
 
-> Përshëndetje! Për një apartament 100 m², llogaritja bazë është 25.000 lekë të reja. Është vlerësim orientues; totalin e konfirmojmë pasi të sqarojmë gjendjen dhe punët. Në cilën zonë ndodhet apartamenti, dhe a jetohet në të apo është pas punimeve?
+> Përshëndetje! Për një apartament 100 m², llogaritja bazë është 30.000 lekë të reja. Është çmim fillestar; totalin e konfirmojmë pasi të sqarojmë gjendjen dhe punët. Në cilën zonë ndodhet apartamenti, dhe a jetohet në të apo është pas punimeve?
 
 ### 3. Website form arrived (first contact)
 
-> Përshëndetje [emri], ju shkruan Arbri nga Limoni Cleaning për kërkesën që na dërguat për [shërbimi]. [Nëse e pa: Në faqe patë një vlerësim orientues prej [X] lekë të reja.] Që t'ju përgatisim planin dhe ofertën me shkrim, më tregoni vetëm: [pyetja që mungon, p.sh. sa banjo ka banesa?]
+> Përshëndetje [emri], ju shkruajmë nga Limoni Cleaning për kërkesën që na dërguat për [shërbimi]. [Nëse e pa: Në faqe patë një çmim fillestar prej [X] lekë të reja.] Që t'ju përgatisim planin dhe ofertën me shkrim, na tregoni vetëm: [pyetja që mungon, p.sh. sa banjo ka banesa?]
 
 ### 4. Purpose and date
 
@@ -130,7 +131,7 @@ Only with real hours (hours are not defined yet; see CLAUDE.md).
 1. Who you are, why you're calling ("për kërkesën nga faqja").
 2. Confirm service, m², zone, occupied or after works (skip what the form already says).
 3. Ask what matters most to them; repeat it back.
-4. Indicative price if deep cleaning; otherwise how the offer is prepared.
+4. Starting price if deep cleaning; otherwise how the offer is prepared.
 5. Ask if a visit is needed; agree the next step and when they'll get the written offer.
 
 ## Ndjekja e rezultateve (reconciliation)

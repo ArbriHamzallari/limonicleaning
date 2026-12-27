@@ -4,10 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/auth";
 import { ProposalView } from "@/components/booking/ProposalView";
 import { CopyLink } from "@/components/booking/CopyLink";
+import { unpricedAddOns } from "@/lib/booking/catalog";
 import { customerLink, describeDate, latestProposal, recheckConflicts, snapshotOf, type ProposalSnapshot } from "@/lib/booking/requests";
 import { decryptToken } from "@/lib/booking/tokens";
 import { formatDateSq, formatTimeSq, tzDate } from "@/lib/booking/time";
 import { actionLabel, statusLabel, syncLabel } from "@/lib/booking/labels";
+import { timingLabel } from "@/lib/offer/questions";
 import { siteUrl } from "@/lib/seo";
 import { formatBytes } from "@/lib/booking/media";
 import { preferredTimeLabel } from "@/lib/booking/preferred-time";
@@ -26,12 +28,12 @@ import {
 
 export const metadata = { title: "Kërkesa" };
 
-const card = "mt-6 rounded-lg border border-border p-5";
+const card = "mt-6 border border-border p-5";
 const h2 = "text-xl font-bold";
-const field = "mt-1 block min-h-12 w-full rounded-lg border-2 border-border bg-bg px-3 py-2 text-base";
-const primary = "inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-white";
-const ghost = "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-primary/30 px-5 font-semibold text-primary";
-const danger = "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-red-700/40 px-5 font-semibold text-red-800";
+const field = "mt-1 block min-h-12 w-full border-2 border-border bg-bg px-3 py-2 text-base";
+const primary = "inline-flex min-h-12 items-center justify-center bg-primary px-6 font-semibold text-white";
+const ghost = "inline-flex min-h-12 items-center justify-center border-2 border-primary/30 px-5 font-semibold text-primary";
+const danger = "inline-flex min-h-12 items-center justify-center border-2 border-red-700/40 px-5 font-semibold text-red-800";
 
 function Hidden({ id }: { id: string }) {
   return <input type="hidden" name="id" value={id} />;
@@ -54,6 +56,8 @@ export default async function RequestDetail({ params, searchParams }: { params: 
 
   const current = latestProposal(r);
   const snap = snapshotOf(current) as ProposalSnapshot;
+  const timing = timingLabel(r.timing);
+  const addOns = unpricedAddOns(snap.checklist);
   const open = ["PENDING_REVIEW", "AWAITING_INFO", "AWAITING_CUSTOMER"].includes(r.status);
   const link = customerLink(r, siteUrl);
   const jobSheet = r.jobSheetTokenEnc ? decryptToken(r.jobSheetTokenEnc) : null;
@@ -62,12 +66,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
   const lastInfo = [...r.events].reverse().find((e) => e.action === "asked_for_info");
   const waText =
     r.status === "AWAITING_INFO"
-      ? `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning. Për kërkesën tuaj na duhen disa të dhëna: ${String((lastInfo?.detail as { message?: string } | null)?.message ?? "")}\nMund të përgjigjeni këtu: ${link}`
+      ? `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning. Për kërkesën tuaj na duhen disa të dhëna: ${String((lastInfo?.detail as { message?: string } | null)?.message ?? "")}\nMund të përgjigjeni këtu: ${link}`
       : r.status === "AWAITING_CUSTOMER"
-        ? `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning. Ju përgatita ofertën e rishikuar. Mund ta shihni dhe ta pranoni këtu: ${link}`
+        ? `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning. Ju përgatitëm ofertën e rishikuar. Mund ta shihni dhe ta pranoni këtu: ${link}`
         : r.status === "CONFIRMED"
           ? `Përshëndetje ${firstName}, pastrimi juaj u konfirmua: ${describeDate(snap.date)}. Detajet: ${link}`
-          : `Përshëndetje ${firstName}, ju shkruan Arbri nga Limoni Cleaning për kërkesën tuaj. Mund ta shihni këtu: ${link}`;
+          : `Përshëndetje ${firstName}, ju shkruajmë nga Limoni Cleaning për kërkesën tuaj. Mund ta shihni këtu: ${link}`;
   const minDate = tzDate(new Date());
 
   return (
@@ -76,19 +80,19 @@ export default async function RequestDetail({ params, searchParams }: { params: 
         Të gjitha kërkesat
       </Link>
       {q.ok && (
-        <p role="status" className="mt-4 rounded-lg bg-bg-warm p-4 font-semibold">
+        <p role="status" className="mt-4 bg-bg-warm p-4 font-semibold">
           U ruajt.
         </p>
       )}
       {q.gabim && (
-        <p role="alert" className="mt-4 rounded-lg border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
+        <p role="alert" className="mt-4 border-2 border-red-700/30 bg-red-50 p-4 font-medium text-red-800">
           {q.gabim}
         </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-3xl font-extrabold tracking-tight">{snap.serviceLabel}</h1>
-        <span className="rounded-full bg-bg-muted px-3 py-1 font-semibold">{statusLabel[r.status]}</span>
+        <span className="bg-bg-muted px-3 py-1 font-semibold">{statusLabel[r.status]}</span>
       </div>
       <p className="mt-1 text-text-muted">
         Dërguar {formatDateSq(r.createdAt)}, {formatTimeSq(r.createdAt)} · versioni i katalogut {r.catalogVersion}
@@ -100,13 +104,15 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           {r.name} · <a href={`tel:${r.phone}`} className="font-semibold text-primary underline">{r.phone}</a> · preferon {r.channel === "TELEFON" ? "telefonatë" : "WhatsApp"}
         </p>
         <p className="mt-1">Zona: {r.area ?? "-"}{r.outsideTirana ? " (jashtë Tiranës)" : ""}</p>
+        {timing && <p>Kur i duhet: <strong>{timing}</strong></p>}
+        {r.utmContent && <p>Reklama: {r.utmContent}</p>}
         {r.email && (
           <p className="mt-1">
             Email: <a href={`mailto:${r.email}`} className="font-semibold text-primary underline">{r.email}</a>
           </p>
         )}
         {preferredTimeLabel(r.preferredTime) && <p className="mt-1">Koha e preferuar: {preferredTimeLabel(r.preferredTime)}</p>}
-        {r.note && <p className="mt-2 whitespace-pre-line rounded-lg bg-bg-muted p-3">{r.note}</p>}
+        {r.note && <p className="mt-2 whitespace-pre-line bg-bg-muted p-3">{r.note}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
           <a className={primary} href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer">
             Shkruaji në WhatsApp me lidhjen
@@ -138,7 +144,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           </form>
         )}
         {conflicts && (
-          <p className={`mt-3 rounded-lg p-3 ${conflicts.conflict ? "bg-red-50 font-semibold text-red-800" : "bg-bg-muted"}`}>
+          <p className={`mt-3 p-3 ${conflicts.conflict ? "bg-red-50 font-semibold text-red-800" : "bg-bg-muted"}`}>
             {conflicts.conflict ? conflicts.message : conflicts.checked ? "Kontrolli i konflikteve: asnjë konflikt tani." : conflicts.message}
           </p>
         )}
@@ -160,12 +166,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {r.media.map((m) => (
               <li key={m.id}>
-                <a href={`/admin/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block rounded-lg border border-border p-2 text-sm">
+                <a href={`/admin/media/${m.id}`} target="_blank" rel="noopener noreferrer" className="block border border-border p-2 text-sm">
                   {m.kind === "photo" ? (
                     // eslint-disable-next-line @next/next/no-img-element -- private file behind the admin session
-                    <img src={`/admin/media/${m.id}`} alt={m.originalName} loading="lazy" className="aspect-square w-full rounded object-cover" />
+                    <img src={`/admin/media/${m.id}`} alt={m.originalName} loading="lazy" className="aspect-square w-full object-cover" />
                   ) : (
-                    <span className="flex aspect-square items-center justify-center rounded bg-bg-muted">Video</span>
+                    <span className="flex aspect-square items-center justify-center bg-bg-muted">Video</span>
                   )}
                   <span className="mt-1 block truncate">{m.originalName}</span>
                   <span className="block text-text-muted">{formatBytes(m.sizeBytes)}</span>
@@ -211,7 +217,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
             <section className={card}>
               <h2 className={h2}>3a. Mirato kërkesën siç është</h2>
               <p className="mt-1 text-text-muted">
-                Pa ndryshim çmimi, punësh apo date. Çmimi orientues bëhet totali i dakordësuar. Për çdo ndryshim, përdorni “Dërgo ofertë të rishikuar”.
+                Pa ndryshim çmimi, punësh apo date. Çmimi fillestar bëhet totali i dakordësuar. Për çdo ndryshim, përdorni “Dërgo ofertë të rishikuar”.
               </p>
               <form action={approveAction} className="mt-3 grid gap-3">
                 <Hidden id={r.id} />
@@ -226,10 +232,15 @@ export default async function RequestDetail({ params, searchParams }: { params: 
                     <input type="checkbox" name="override" value="po" className="h-5 w-5" /> Mirato gjithsesi (e kam kontrolluar konfliktin)
                   </label>
                 )}
-                <button className={primary} disabled={!r.feasibilityOk}>
+                <button className={primary} disabled={!r.feasibilityOk || addOns.length > 0}>
                   Mirato dhe konfirmo
                 </button>
                 {!r.feasibilityOk && <p className="text-sm text-text-muted">Konfirmoni më parë vendndodhjen dhe mundësinë (hapi 1).</p>}
+                {addOns.length > 0 && (
+                  <p className="text-sm text-text-muted">
+                    Klienti ka kërkuar shërbime shtesë që nuk janë në çmimin fillestar. Vendosni totalin e plotë te “Dërgo ofertë të rishikuar”.
+                  </p>
+                )}
               </form>
             </section>
           )}
@@ -237,6 +248,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
           <section className={card}>
             <h2 className={h2}>3b. Dërgo ofertë të rishikuar</h2>
             <p className="mt-1 text-text-muted">Çmimi, punët ose data ndryshojnë: klienti duhet ta pranojë para konfirmimit. Versionet e mëparshme ruhen.</p>
+            {addOns.length > 0 && (
+              <p className="mt-2">
+                Klienti ka kërkuar shërbime shtesë pa çmim. Shtojeni çmimin e tyre në total dhe kalojini nga “Për t&apos;u sqaruar” te “Punët”, ose kalojini te
+                “Nuk përfshihen”.
+              </p>
+            )}
             <form action={reviseAction} className="mt-3 grid gap-4">
               <Hidden id={r.id} />
               <div className="grid gap-3 sm:grid-cols-2">
@@ -311,12 +328,12 @@ export default async function RequestDetail({ params, searchParams }: { params: 
             <>
               <p className="mt-4 text-text-muted">Ndajeni vetëm me ekipin e këtij pastrimi. Nuk përmban foto ose video.</p>
               <CopyLink link={`${siteUrl}/flete-pune/${jobSheet}`} whatsappText={`Fleta e punës: ${siteUrl}/flete-pune/${jobSheet}`} />
-              <form action={rotateJobSheetAction} className="mt-3">
-                <Hidden id={r.id} />
-                <button className={ghost}>Lidhje e re (e vjetra nuk punon më)</button>
-              </form>
             </>
           )}
+          <form action={rotateJobSheetAction} className="mt-3">
+            <Hidden id={r.id} />
+            <button className={ghost}>{jobSheet ? "Lidhje e re (e vjetra nuk punon më)" : "Krijo lidhjen e fletës"}</button>
+          </form>
         </section>
       )}
 
@@ -333,7 +350,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
         <section className={card}>
           <h2 className={h2}>Të gjitha versionet</h2>
           {r.proposals.map((p) => (
-            <details key={p.id} className="mt-3 rounded-lg border border-border p-3">
+            <details key={p.id} className="mt-3 border border-border p-3">
               <summary className="min-h-12 cursor-pointer font-semibold">
                 Versioni {p.version} · {p.kind} · nga {p.createdBy} · {formatDateSq(p.createdAt)} {formatTimeSq(p.createdAt)} · {p.status}
                 {p.respondedBy ? ` (${p.respondedBy})` : ""}
@@ -377,7 +394,7 @@ export default async function RequestDetail({ params, searchParams }: { params: 
               </form>
             )}
             {(["DECLINED", "CANCELLED"] as const).map((to) => (
-              <form key={to} action={closeAction} className="grid gap-2 rounded-lg border border-border p-3">
+              <form key={to} action={closeAction} className="grid gap-2 border border-border p-3">
                 <Hidden id={r.id} />
                 <input type="hidden" name="to" value={to} />
                 <input name="reason" placeholder="Arsyeja (për historikun)" maxLength={500} className={field} />

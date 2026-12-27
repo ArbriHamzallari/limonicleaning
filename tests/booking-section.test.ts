@@ -126,6 +126,7 @@ describe("private paths and request ids", () => {
     expect(isPrivatePath("/admin")).toBe(true);
     expect(isPrivatePath("/kerkesa/abc")).toBe(true);
     expect(isPrivatePath("/flete-pune/xyz")).toBe(true);
+    expect(isPrivatePath("/cregjistrohu/xyz")).toBe(true);
     expect(isPrivatePath("/kerko-oferte")).toBe(false);
     expect(isPrivatePath("/adminx")).toBe(false);
   });

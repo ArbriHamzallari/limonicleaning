@@ -3,8 +3,15 @@
 // One published price only (deep cleaning of homes, lib/quote.ts); no em dashes, nothing beyond
 // the confirmed facts in CLAUDE.md.
 
-import { deepCleanPriceAnswer, priceAnswer } from "./services";
-import { DEEP_CLEAN_RATE_LEK } from "./quote";
+import { guarantee } from "./guarantee";
+import { deepCleanPriceAnswer } from "./services";
+import {
+  DEEP_CLEAN_EXAMPLE_M2,
+  DEEP_CLEAN_RATE_LEK,
+  deepCleanExampleTotal,
+  deepCleanExampleUnits,
+  deepCleanRateUnits,
+} from "./quote";
 
 export interface FaqEntry {
   question: string;
@@ -48,13 +55,14 @@ export const priceFactors = [
 
 const faqPrice: FaqEntry = {
   question: "Sa kushton pastrimi?",
-  answer: `Për pastrimin me themel të një apartamenti, çmimi orientues nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m²: për 80 m², llogaritja bazë është 20.000 lekë të reja. Totalin e konfirmojmë pas vlerësimit. Për shtëpitë, vilat dhe shërbimet e tjera, ${priceAnswer.charAt(0).toLowerCase()}${priceAnswer.slice(1)}`,
+  answer: `Pastrimi me themel për apartamente, shtëpi dhe vila nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m². Për ${DEEP_CLEAN_EXAMPLE_M2} m², çmimi fillestar është ${deepCleanExampleTotal} lekë të reja. Për shërbimet e tjera, çmimi varet nga madhësia, gjendja, lloji i pastrimit dhe shpeshtësia. Na dërgoni një video, sipërfaqen në m² dhe detajet në WhatsApp, dhe ju dërgojmë ofertën falas.`,
 };
 
+const unitsQuestion = "Çmimet janë në lekë të reja apo të vjetra?";
+
 const faqUnits: FaqEntry = {
-  question: "Çmimet janë në lekë të reja apo të vjetra?",
-  answer:
-    "Në lekë të reja. 250 lekë të reja janë 2.500 lekë të vjetra. Për shembull, 20.000 lekë të reja janë 200.000 lekë të vjetra.",
+  question: unitsQuestion,
+  answer: `Në lekë të reja. ${deepCleanRateUnits}. Për shembull, ${deepCleanExampleUnits}.`,
 };
 
 const faqPhotos: FaqEntry = {
@@ -75,10 +83,12 @@ const faqPlan: FaqEntry = {
     "Pas vlerësimit ju dërgojmë me shkrim punët që përfshihen, ato që nuk përfshihen, totalin dhe si ta përgatitni pronën. E përgatisim pa pagesë dhe nuk keni detyrim të rezervoni.",
 };
 
-export const faqUpholsteryIncluded: FaqEntry = {
-  question: "A përfshihet larja e divanit dhe e dyshekëve?",
+const upholsteryQuestion = "A përfshihet larja e divanit dhe e dyshekëve?";
+
+const faqUpholsteryAddOn: FaqEntry = {
+  question: upholsteryQuestion,
   answer:
-    "Në pastrimin me themel të një apartamenti, po: larja e divanit dhe e të gjithë dyshekëve të apartamentit përfshihet në paketë. Gjatë vlerësimit shënojmë sa janë, përmasat, materialin dhe gjendjen, dhe në ofertën me shkrim shkruajmë saktë cilat përfshihen. Larja e divaneve si shërbim më vete ka ofertën e vet.",
+    "Larja e divanëve dhe dyshekëve është shërbim shtesë. Mund ta shtoni te pastrimi me themel ose ta kërkoni më vete. Çmimi varet nga numri, përmasat, materiali dhe gjendja, dhe shënohet veçmas në ofertë.",
 };
 
 export const faqDrying: FaqEntry = {
@@ -110,46 +120,30 @@ const faqSchedule: FaqEntry = {
   answer: "Po. Ditën dhe orën i caktojmë bashkë kur ju kontaktojmë për ofertën.",
 };
 
-/** The four shown on the homepage. */
-export const homeFaq: FaqEntry[] = [faqPrice, faqPhotos, faqRequest, faqVisit];
-
-/** Homepage "Si funksionon": what happens after a request. Never implies a held date or a free visit. */
-export const howItWorks = [
-  {
-    title: "Zgjidhni shërbimin dhe një datë",
-    text: "Data që zgjidhni është e preferuar. Nuk mbahet derisa ta konfirmojmë bashkë.",
-  },
-  {
-    title: "Ju telefonojmë",
-    text: "Sqarojmë punën. Kur duhet, caktojmë një vizitë; nëse ka kosto, jua themi që më parë.",
-  },
-  {
-    title: "Plan dhe ofertë me shkrim",
-    text: "Pa pagesë dhe pa detyrim. Në ofertë shkruhet çfarë përfshihet dhe totali.",
-  },
-  {
-    title: "Konfirmojmë ditën",
-    text: "Ditën dhe orën e caktojmë vetëm pasi të pranoni ofertën.",
-  },
-];
+/** The five shown on the homepage; the first one is open. */
+export const homeFaq: FaqEntry[] = [faqRequest, guarantee.faq, faqPhotos, faqUnits, faqArea];
 
 /** Deep-cleaning page: its own price answer plus the shared practical ones. */
 export const deepCleanFaq: FaqEntry[] = [
   { question: "Sa kushton pastrimi me themel?", answer: deepCleanPriceAnswer },
-  faqUnits,
-  faqUpholsteryIncluded,
+  { question: unitsQuestion, answer: `Në lekë të reja. ${deepCleanRateUnits}.` },
+  {
+    question: upholsteryQuestion,
+    answer:
+      "Jo, është shërbim shtesë. Na tregoni sa divanë dhe dyshekë keni, dhe e shënojmë çmimin veçmas në ofertë.",
+  },
   faqDrying,
   faqPhotos,
   faqRequest,
   {
     question: "Cili është ndryshimi nga pastrimi pas ndërtimit?",
     answer:
-      "Çmimi orientues vlen për apartamente ku jetohet ose që janë bosh. Pas punimeve ka pluhur, mbetje ngjitësi ose boje që kërkojnë më shumë kohë, prandaj ai pastrim vlerësohet veçmas dhe nuk llogaritet automatikisht me 250 lekë të reja/m².",
+      `Çmimi fillestar vlen për apartamente, shtëpi dhe vila ku jetohet ose që janë bosh. Pas punimeve ka pluhur, mbetje ngjitësi ose boje që kërkojnë më shumë kohë, prandaj ai pastrim vlerësohet veçmas dhe nuk llogaritet automatikisht me ${DEEP_CLEAN_RATE_LEK} lekë të reja/m².`,
   },
   {
     question: "A vlen ky çmim edhe për shtëpi dhe vila?",
     answer:
-      "Jo. Për momentin çmimi orientues vlen vetëm për apartamente. Për shtëpitë dhe vilat ju japim planin dhe ofertën me shkrim pas vlerësimit.",
+      `Po. Pastrimi me themel nis nga ${DEEP_CLEAN_RATE_LEK} lekë të reja/m² edhe për shtëpi dhe vila. Totali varet nga gjendja, numri i kateve dhe banjove, dhe shërbimet shtesë.`,
   },
   faqArea,
 ];
@@ -161,6 +155,7 @@ export const faqEntries: FaqEntry[] = [
   faqPlan,
   faqPhotos,
   faqRequest,
+  guarantee.faq,
   faqHowToAsk,
   faqArea,
   faqVisit,
@@ -173,9 +168,9 @@ export const faqEntries: FaqEntry[] = [
   {
     question: "Çfarë përfshin pastrimi me themel?",
     answer:
-      "Përfshin gjithçka nga pastrimi i rregullt, plus pastrimin e detajuar të kuzhinës dhe banjës, brenda dollapëve, frigoriferit dhe furrës, si dhe dyerve, bazamenteve dhe kornizave. Për apartamentet, në paketë përfshihet edhe larja e divanit dhe e të gjithë dyshekëve.",
+      "Gjithçka nga pastrimi i rregullt, si edhe kuzhinën dhe banjën në detaj, brendësinë e dollapëve, frigoriferin, furrën, dyert, plintuset dhe kornizat. Divanët, dyshekët dhe tapetet shtohen sipas kërkesës.",
   },
-  faqUpholsteryIncluded,
+  faqUpholsteryAddOn,
   faqDrying,
   {
     question: "A punoni me biznese dhe pallate?",
@@ -185,7 +180,7 @@ export const faqEntries: FaqEntry[] = [
   {
     question: "A lani divane dhe dyshekë?",
     answer:
-      "Po, me makineri ekstraktimi, në shtëpinë ose zyrën tuaj. Si shërbim më vete, çmimi varet nga numri, përmasat dhe gjendja.",
+      "Po, me makineri ekstraktimi, në shtëpinë ose zyrën tuaj. Mund ta shtoni te pastrimi me themel ose ta kërkoni më vete. Çmimi varet nga numri, përmasat, materiali dhe gjendja.",
   },
   {
     question: "Çfarë përfshin pastrimi Airbnb?",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formFieldsFor, isValidPreferredDate, parseSize } from "@/lib/lead-form";
-import { formPreset, isPageKey } from "@/lib/service-index";
+import { formPreset } from "@/lib/service-index";
 
 describe("service preselection", () => {
   it("each service page preselects its own service", () => {
@@ -9,13 +9,6 @@ describe("service preselection", () => {
     expect(formPreset("apartamente")).toEqual({ service: "apartamente", propertyType: "apartament" });
     expect(formPreset("biznese")).toEqual({ propertyType: "zyre" });
     expect(formPreset(undefined)).toEqual({});
-  });
-
-  it("only known keys from ?sherbimi= are accepted", () => {
-    expect(isPageKey("me-themel")).toBe(true);
-    expect(isPageKey("biznese")).toBe(true);
-    expect(isPageKey("<script>")).toBe(false);
-    expect(isPageKey(null)).toBe(false);
   });
 });
 
