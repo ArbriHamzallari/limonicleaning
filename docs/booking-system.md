@@ -1,6 +1,6 @@
 # Booking requests, owner review and Google Calendar
 
-Built 5 November 2026 on branch `feat/assessment-pricing-mobile-bar`. Not deployed, not committed.
+Built 5 November 2026. Since 26 December 2026 requests also come from the short form at `/oferta`.
 The website database is the source of truth for status, scope, price, date and history. Google
 Calendar only mirrors holds and bookings as private busy blocks, and supplies busy time typed in
 by hand.
@@ -204,9 +204,9 @@ Sync rules:
 
 ## 8. Tests and evidence
 
-- `npm test`: 78 unit tests (time zone/DST, catalogue, pricing, checklists, availability, upload
+- `npm test`: unit tests (time zone/DST, catalogue, pricing, checklists, availability, upload
   rules, owner login) + the earlier site tests.
-- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 95 tests (32 of them for the email list, `docs/email-list.md`) against a real local
+- `TEST_DATABASE_URL=postgresql://…local… npm run test:integration`: 97 tests on 27 December 2026, the email list included (`docs/email-list.md`), against a real local
   Postgres and the fake Google API: hold + single private event without personal data; duplicate
   submit; **two simultaneous requests for the last crew (one wins)**; manual busy time blocks;
   **Google outage → preferred date, no hold**; calendar write failure → hold kept, FAILED, retried
