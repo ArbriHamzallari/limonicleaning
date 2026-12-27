@@ -10,13 +10,13 @@ import { errorName, outcomeUnknown, pause, resendClient, stopsRun, withinRateLim
 import { nextAfter, noteMissedRequests } from "./subscribers";
 
 const DAY_MS = 24 * 3600 * 1000;
-/** Resend's free plan allows 100 emails a day, and the owner's request alerts must fit in it too. */
-export const LIST_RUN_LIMIT = 60;
+/** Resend's free plan allows 100 emails a day, and the owner's alerts must fit in it too (docs/email-list.md, section 3). */
+export const LIST_RUN_LIMIT = 50;
 /** A list that could not be sent is tried again for this long, then dropped. */
 const LIST_RETRY_MS = 3 * DAY_MS;
 /** After this long a claimed list was cut off, not still being sent. */
 const IN_FLIGHT_MS = 10 * 60 * 1000;
-/** Lists sent right after a sign-up, per UTC day. With the daily run of 60 this leaves room for owner alerts. */
+/** Lists sent right after a sign-up, per UTC day. */
 const INSTANT_LIMIT = 30;
 /** Emails in a row without an answer after which Resend is considered down. */
 const MAX_UNANSWERED = 3;

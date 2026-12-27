@@ -39,8 +39,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: issue ? "Shkruani një email të saktë, p.sh. emri@email.com." : FAILED }, { status: 400 });
   }
   try {
-    const { id } = await signUp(parsed.data);
-    after(() => deliverSignUp(id));
+    const person = await signUp(parsed.data);
+    after(() => deliverSignUp(person));
   } catch (e) {
     // Only the name: a database error can contain the address.
     console.error("[lista] sign-up failed:", e instanceof Error ? e.name : "unknown");

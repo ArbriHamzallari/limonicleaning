@@ -23,13 +23,13 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 type Ad = { utmSource?: string; utmCampaign?: string; utmContent?: string };
 
-/** Finds or creates the row. Source and ad stay those of the first visit. */
+/** Finds or creates the row, and says which. Source and ad stay those of the first visit. */
 async function findOrCreate(email: string, source: ListSource, ad: Ad) {
   const found = await prisma.subscriber.findUnique({ where: { email } });
-  if (found) return found;
+  if (found) return { row: found, isNew: false };
   const token = newToken();
   try {
-    return await prisma.subscriber.create({
+    const row = await prisma.subscriber.create({
       data: {
         email,
         source,
@@ -40,10 +40,11 @@ async function findOrCreate(email: string, source: ListSource, ad: Ad) {
         tokenEnc: encryptToken(token),
       },
     });
+    return { row, isNew: true };
   } catch (e) {
     // Another sign-up with the same address won the race.
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return prisma.subscriber.findUniqueOrThrow({ where: { email } });
+      return { row: await prisma.subscriber.findUniqueOrThrow({ where: { email } }), isNew: false };
     }
     throw e;
   }
@@ -57,9 +58,10 @@ async function giveConsent(id: string, source: ListSource, now: Date) {
   });
 }
 
-/** Someone asked for the list. Sending happens in send.ts; this only records what is wanted. */
-export async function signUp(input: { email: string; consent: boolean; source: ListFormSource } & Ad, now = new Date()): Promise<{ id: string }> {
-  const { id } = await findOrCreate(normalizeEmail(input.email), input.source, input);
+/** Someone asked for the list. Sending happens in send.ts; this only records what is wanted. `isNew` is for the
+ *  owner's alert and must not reach the visitor: it tells who is on the list. */
+export async function signUp(input: { email: string; consent: boolean; source: ListFormSource } & Ad, now = new Date()): Promise<{ id: string; isNew: boolean }> {
+  const { row: { id }, isNew } = await findOrCreate(normalizeEmail(input.email), input.source, input);
   if (input.consent) await giveConsent(id, input.source, now);
 
   // An address that unsubscribed gets nothing until the box is ticked again.
@@ -79,7 +81,7 @@ export async function signUp(input: { email: string; consent: boolean; source: L
       });
     }
   }
-  return { id };
+  return { id, isNew };
 }
 
 /** One click in an email. True when the link belongs to someone, also on a second click. */
@@ -105,7 +107,7 @@ export async function findByToken(token: string): Promise<{ id: string; unsubscr
  *  consent for later notifications. Returns the row id when there is one. */
 export async function recordRequest(input: { email: string; consent: boolean } & Ad, now = new Date()): Promise<string | null> {
   const email = normalizeEmail(input.email);
-  const row = input.consent ? await findOrCreate(email, "oferta", input) : await prisma.subscriber.findUnique({ where: { email } });
+  const row = input.consent ? (await findOrCreate(email, "oferta", input)).row : await prisma.subscriber.findUnique({ where: { email } });
   if (!row) return null;
   if (input.consent) await giveConsent(row.id, "oferta", now);
   await prisma.subscriber.update({ where: { id: row.id }, data: { convertedAt: row.convertedAt ?? now, nextSendAt: null } });

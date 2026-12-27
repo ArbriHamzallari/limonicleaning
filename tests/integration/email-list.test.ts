@@ -55,7 +55,8 @@ describe.skipIf(!m)("email list with a real database", () => {
     for (const fn of Object.values(resend)) fn.mockReset().mockResolvedValue(ok);
     delete process.env.RESEND_LIST_SEGMENT_ID;
     delete process.env.LIST_INSTANT_LIMIT;
-    process.env.RESEND_API_KEY = "re_test";
+    // Emptied, not deleted, so a `.env` file cannot turn the owner's alert on in the other tests.
+    Object.assign(process.env, { RESEND_API_KEY: "re_test", EMAIL_TO: "", EMAIL_FROM: "" });
   });
   const people = (count: number, over: object) =>
     prisma.subscriber.createMany({
@@ -238,8 +239,7 @@ describe.skipIf(!m)("email list with a real database", () => {
     process.env.LIST_INSTANT_LIMIT = "3";
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});
     await people(3, { step: 1, listSentAt: new Date(), listInstantAt: new Date() });
-    const { id } = await subs.signUp({ email: address, consent: false, source: "popup" });
-    await after.deliverSignUp(id);
+    await after.deliverSignUp(await subs.signUp({ email: address, consent: false, source: "popup" }));
     expect(resend.send).not.toHaveBeenCalled();
     expect(JSON.stringify(log.mock.calls)).toContain("daily run");
     expect(JSON.stringify(log.mock.calls)).not.toContain("@");
@@ -255,10 +255,67 @@ describe.skipIf(!m)("email list with a real database", () => {
     expect((await run(now)).sent).toBe(3);
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const name of ["a", "b", "c"]) {
-      await after.deliverSignUp((await subs.signUp({ email: `${name}@example.com`, consent: false, source: "popup" })).id);
+      await after.deliverSignUp(await subs.signUp({ email: `${name}@example.com`, consent: false, source: "popup" }));
     }
     log.mockRestore();
     expect(resend.send.mock.calls.slice(3).map(([mail]) => mail.to)).toEqual(["a@example.com", "b@example.com"]);
+  });
+
+  describe("the owner's alert", () => {
+    const OWNER = "owner@example.com";
+    const alerts = () => resend.send.mock.calls.map(([mail]) => mail).filter((mail) => mail.to === OWNER);
+    const arrive = async (over: Partial<Parameters<typeof subs.signUp>[0]> = {}) =>
+      after.deliverSignUp(await subs.signUp({ email: address, consent: false, source: "popup", ...over }));
+    beforeEach(() => {
+      Object.assign(process.env, { EMAIL_TO: OWNER, EMAIL_FROM: "Limoni <kerkesa@example.com>" });
+    });
+
+    it("tells the owner once about a new person, after the list and without the address", async () => {
+      await arrive({ consent: true, source: "footer", utmContent: "video-1" });
+      expect(resend.send.mock.calls.map(([mail]) => mail.to)).toEqual(["ana.test@example.com", OWNER]);
+      const [mail] = alerts();
+      expect(mail.subject).toBe("Person i ri në listë: Fundi i kryefaqes");
+      expect(mail.text).toContain("Reklama: video-1");
+      expect(mail.text).toContain("Do këshilla dhe oferta: Po");
+      expect(mail.text).toContain("/admin/lista");
+      expect(JSON.stringify(mail).toLowerCase()).not.toContain("ana.test");
+      // The words of the request alert do not belong here.
+      expect(mail.html).not.toContain("kërkesën");
+      expect(mail.html).not.toContain("miratoni");
+
+      await arrive({ consent: true });
+      expect(alerts()).toHaveLength(1);
+    });
+
+    it("stops after ten new people in a day, and the tenth alert says so", async () => {
+      const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
+      await people(8, { createdAt: today });
+      // Neither yesterday's people nor those from the request form count.
+      await prisma.subscriber.updateMany({ where: { email: "p0@example.com" }, data: { createdAt: new Date(today.getTime() - 1) } });
+      await prisma.subscriber.updateMany({ where: { email: "p1@example.com" }, data: { source: "oferta" } });
+      for (const name of ["a", "b", "c", "d", "e", "f"]) {
+        await arrive({ email: `${name}@example.com` });
+      }
+      expect(alerts()).toHaveLength(4);
+      expect(alerts().map((mail) => mail.text.includes("Njoftimi i fundit për sot"))).toEqual([false, false, false, true]);
+    });
+
+    it("still delivers the list when the alert fails, and logs no address", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      resend.send.mockImplementation(async (mail: { to: string }) => (mail.to === OWNER ? fail("validation_error") : ok));
+      await arrive();
+      expect(await row()).toMatchObject({ step: 1, listRequestedAt: null });
+      expect(JSON.stringify(log.mock.calls)).toContain("validation_error");
+      expect(JSON.stringify(log.mock.calls)).not.toContain("@");
+      log.mockRestore();
+    });
+
+    it("tries again when Resend gets requests too fast", async () => {
+      let refused = 0;
+      resend.send.mockImplementation(async (mail: { to: string }) => (mail.to === OWNER && !refused++ ? fail("rate_limit_exceeded") : ok));
+      await arrive();
+      expect(alerts()).toHaveLength(2);
+    });
   });
 
   it("waits and asks again when Resend gets requests too fast, and stops only when that goes on", async () => {
@@ -328,13 +385,13 @@ describe.skipIf(!m)("email list with a real database", () => {
     expect(await prisma.subscriber.findUniqueOrThrow({ where: { email: "p0@example.com" } })).toMatchObject({ convertedAt: day(1), nextSendAt: null, step: 1 });
   });
 
-  it("sends at most 60 emails per run and leaves the queue alone without an API key", async () => {
-    await people(65, { marketingConsent: true, step: 1, nextSendAt: day(1) });
+  it("sends at most 50 emails per run and leaves the queue alone without an API key", async () => {
+    await people(55, { marketingConsent: true, step: 1, nextSendAt: day(1) });
     delete process.env.RESEND_API_KEY;
     expect(await run(day(2))).toMatchObject({ sent: 0 });
-    expect(await prisma.subscriber.count({ where: { step: 1 } })).toBe(65);
+    expect(await prisma.subscriber.count({ where: { step: 1 } })).toBe(55);
     process.env.RESEND_API_KEY = "re_test";
-    expect((await run(day(2))).sent).toBe(60);
+    expect((await run(day(2))).sent).toBe(50);
     expect((await run(day(2))).sent).toBe(5);
   });
 

@@ -375,6 +375,7 @@ Photo descriptions (`alt`):
 
 - Burimet: Reklama / Kërkesa / Të kualifikuara / Të konfirmuara / Të përfunduara / Regjistrime në listë / Pa emër reklame / Asnjë kërkesë dhe asnjë regjistrim në këtë periudhë.
 - Lista me email: Gjithsej / Marrin këshilla dhe oferta / Të çregjistruar / Dërguan kërkesë / Pa e marrë listën / Nga erdhën / Vendi në faqe / Persona / Çregjistrime / Pa reklamë / Askush në listë ende.
+- Email about a new person on the list: Person i ri në listë: (vendi) / Do këshilla dhe oferta: Po, Jo / Njoftimi i fundit për sot: Personat e tjerë që regjistrohen sot i shihni te lista. / Hap listën / Lista falas dërgohet vetë. Nuk duhet të bëni asgjë.
 - Where a sign-up came from: Dritarja e listës / Fundi i kryefaqes / Formulari i ofertës
 - Shkarkoni listën / Shkarko CSV / Fshini një person / Adresa e plotë e email-it / Fshije nga lista
 - Personi u fshi nga lista dhe nga Resend. / Personi u fshi nga lista jonë, por jo nga Resend. Fshijeni edhe atje me dorë, te Contacts. / Kjo adresë nuk është në listë. Kontrolloni si është shkruar.
