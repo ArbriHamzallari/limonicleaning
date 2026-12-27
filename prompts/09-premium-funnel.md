@@ -256,7 +256,7 @@ model Subscriber {
 - [ ] A repeated sign-up resends the list at most once per 24 hours.
 - [ ] Reuse `lib/booking/tokens.ts` for the unsubscribe token. The link opens a page with one button, because mail scanners open links by themselves. Also support the one-click `List-Unsubscribe` and `List-Unsubscribe-Post` headers.
 - [ ] Add `/cregjistrohu` to `PRIVATE_PREFIXES`, to the private headers and to robots.
-- [ ] The daily cron sends due emails: `marketingConsent = true`, no `unsubscribedAt`, no `convertedAt`, `nextSendAt <= now`. At most 60 per run, so owner alerts always fit in Resend's free limit of 100 emails a day. Claim the row before sending, so a second run never sends twice.
+- [ ] The daily cron sends due emails: `marketingConsent = true`, no `unsubscribedAt`, no `convertedAt`, `nextSendAt <= now`. At most 50 per run, so owner alerts always fit in Resend's free limit of 100 emails a day. Claim the row before sending, so a second run never sends twice.
 - [ ] When a request arrives with the same email, set `convertedAt`. The sequence stops.
 - [ ] Sync people with consent to a Resend segment named "Lista Limoni". Arbri then writes notifications in Resend under Broadcasts, with no code. A signed Resend webhook records unsubscribes and bounces back into the table.
 - [ ] Send from `lista@limonicleaning.com`, reply to `info@limonicleaning.com`. Add a DMARC record if there is none.

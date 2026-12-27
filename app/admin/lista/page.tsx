@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listOverview } from "@/lib/list/admin";
+import { adLabel, sourceLabels } from "@/lib/list/labels";
 import { removePerson } from "./actions";
 
 export const metadata = { title: "Lista" };
 
-const sources: Record<string, string> = { popup: "Dritarja e listës", footer: "Fundi i kryefaqes", oferta: "Formulari i ofertës" };
 const results: Record<string, string> = {
   deleted: "Personi u fshi nga lista dhe nga Resend.",
   "deleted-here": "Personi u fshi nga lista jonë, por jo nga Resend. Fshijeni edhe atje me dorë, te Contacts.",
@@ -57,18 +57,15 @@ export default async function ListPage({ searchParams }: { searchParams: Promise
               </tr>
             </thead>
             <tbody>
-              {groups.map((g) => {
-                const ad = [g.utmSource, g.utmCampaign, g.utmContent].filter(Boolean).join(" / ");
-                return (
-                  <tr key={JSON.stringify([g.source, g.utmSource, g.utmCampaign, g.utmContent])} className="border-b border-border">
-                    <td className="py-3 pr-4">{sources[g.source] ?? g.source}</td>
-                    <td className="py-3 pr-4 break-words">{ad || "Pa reklamë"}</td>
-                    <td className="py-3 pr-4">{g._count._all}</td>
-                    <td className="py-3 pr-4">{g._count.unsubscribedAt}</td>
-                    <td className="py-3 pr-4">{g._count.convertedAt}</td>
-                  </tr>
-                );
-              })}
+              {groups.map((g) => (
+                <tr key={JSON.stringify([g.source, g.utmSource, g.utmCampaign, g.utmContent])} className="border-b border-border">
+                  <td className="py-3 pr-4">{sourceLabels[g.source] ?? g.source}</td>
+                  <td className="py-3 pr-4 break-words">{adLabel(g)}</td>
+                  <td className="py-3 pr-4">{g._count._all}</td>
+                  <td className="py-3 pr-4">{g._count.unsubscribedAt}</td>
+                  <td className="py-3 pr-4">{g._count.convertedAt}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

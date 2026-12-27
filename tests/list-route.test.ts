@@ -31,7 +31,7 @@ const post = async (body: unknown, from = `10.1.0.${++ip}`) => {
 let errors: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   vi.clearAllMocks();
-  signUp.mockResolvedValue({ id: "s1" });
+  signUp.mockResolvedValue({ id: "s1", isNew: true });
   errors = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -48,11 +48,11 @@ describe("POST /api/lista", () => {
     expect(signUp).toHaveBeenCalledWith(
       expect.objectContaining({ email: EMAIL, consent: true, source: "footer", utmSource: "ig", utmCampaign: "dhjetor" }),
     );
-    expect(deliverSignUp).toHaveBeenCalledWith("s1");
+    expect(deliverSignUp).toHaveBeenCalledWith({ id: "s1", isNew: true });
   });
 
   it("answers a new and a known address the same way", async () => {
-    signUp.mockResolvedValueOnce({ id: "new" }).mockResolvedValueOnce({ id: "known" });
+    signUp.mockResolvedValueOnce({ id: "new", isNew: true }).mockResolvedValueOnce({ id: "known", isNew: false });
     const [a, b] = [await post({ email: EMAIL, source: "footer" }), await post({ email: EMAIL, source: "footer" })];
     expect([a.status, await a.text()]).toEqual([b.status, await b.text()]);
   });

@@ -9,24 +9,31 @@ import { prisma } from "../prisma";
 import { siteUrl } from "../seo";
 import { sendLeadWhatsApp } from "../notify";
 import { timingLabel } from "../offer/questions";
+import { listFormSources } from "../list/consent";
+import { adLabel, sourceLabels } from "../list/labels";
+import { withinRateLimit } from "../list/resend";
 import { services, type ServiceKey } from "./catalog";
 import { describeDate, latestProposal, priceText, snapshotOf } from "./requests";
 
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").slice(0, 200);
 
-async function sendEmail(subject: string, rows: [string, string][], link: string, onceKey?: string): Promise<"sent" | "skipped"> {
+/** The button above the rows and the note under them. */
+const requestFrame = { button: "Hap kërkesën", note: "Kërkesë, jo rezervim: konfirmohet vetëm pasi ta miratoni." };
+
+async function sendEmail(subject: string, rows: [string, string][], link: string, onceKey?: string, frame = requestFrame): Promise<"sent" | "skipped"> {
   const { RESEND_API_KEY: key, EMAIL_TO: to, EMAIL_FROM: from } = process.env;
   if (!key || !to || !from) return "skipped";
   const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#000000">
-    <p><a href="${esc(link)}" style="display:inline-block;background:#000000;color:#FFFFFF;padding:12px 20px;text-decoration:none;font-weight:bold">Hap kërkesën</a></p>
+    <p><a href="${esc(link)}" style="display:inline-block;background:#000000;color:#FFFFFF;padding:12px 20px;text-decoration:none;font-weight:bold">${esc(frame.button)}</a></p>
     <table cellpadding="6">${rows.map(([k, v]) => `<tr><td style="color:#4A4A4A;vertical-align:top">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
-    <p style="color:#4A4A4A">Kërkesë, jo rezervim: konfirmohet vetëm pasi ta miratoni.</p></div>`;
+    <p style="color:#4A4A4A">${esc(frame.note)}</p></div>`;
   const body = [...rows.map(([k, v]) => `${k}: ${v}`), "", link].join("\n");
   // Resend drops a repeat with the same key (24 h). The content is part of the key because a key
   // reused with different content is refused, and a refused alert would be a missed one.
   const idempotencyKey = onceKey && `${onceKey}/${createHash("sha256").update(`${subject}\n${body}`).digest("hex").slice(0, 16)}`;
-  const { error } = await new Resend(key).emails.send({ from, to, subject, html, text: body }, idempotencyKey ? { idempotencyKey } : undefined);
+  const client = new Resend(key);
+  const { error } = await withinRateLimit(() => client.emails.send({ from, to, subject, html, text: body }, idempotencyKey ? { idempotencyKey } : undefined));
   if (error) throw Object.assign(new Error(`Resend: ${error.message}`), { name: error.name });
   return "sent";
 }
@@ -137,4 +144,38 @@ export async function notifyOwnerUpdate(requestId: string, what: string): Promis
 
 export async function sendOwnerDigest(lines: string[]): Promise<"sent" | "skipped"> {
   return sendEmail("Limoni: kërkesa që presin vëmendje", lines.map((l, i) => [String(i + 1), l] as [string, string]), `${siteUrl}/admin/kerkesa`);
+}
+
+/** Alerts about new people on the email list, per UTC day. They share Resend's daily limit with the request alerts. */
+const LIST_ALERTS_PER_DAY = 10;
+
+/**
+ * Someone new asked for the free list. The address stays out of the alert, like everywhere outside the
+ * table and the admin export. Nothing retries a failed alert: `/admin/lista` counts everyone.
+ */
+export async function notifyOwnerNewSubscriber(id: string): Promise<void> {
+  const person = await prisma.subscriber.findUniqueOrThrow({
+    where: { id },
+    select: { source: true, utmSource: true, utmCampaign: true, utmContent: true, marketingConsent: true, createdAt: true },
+  });
+  const today = new Date(new Date(person.createdAt).setUTCHours(0, 0, 0, 0));
+  const place = await prisma.subscriber.count({
+    where: { source: { in: [...listFormSources] }, createdAt: { gte: today, lte: person.createdAt } },
+  });
+  if (place > LIST_ALERTS_PER_DAY) return;
+
+  const source = sourceLabels[person.source] ?? person.source;
+  await sendEmail(
+    `Person i ri në listë: ${source}`,
+    [
+      ["Vendi në faqe", source],
+      ["Reklama", adLabel(person)],
+      ["Do këshilla dhe oferta", person.marketingConsent ? "Po" : "Jo"],
+      // Said out loud, so that silence after it does not look like a fault.
+      ...optionalRow("Njoftimi i fundit për sot", place === LIST_ALERTS_PER_DAY ? "Personat e tjerë që regjistrohen sot i shihni te lista." : null),
+    ],
+    `${siteUrl}/admin/lista`,
+    `list-person/${id}`,
+    { button: "Hap listën", note: "Lista falas dërgohet vetë. Nuk duhet të bëni asgjë." },
+  );
 }

@@ -1,5 +1,6 @@
 // Work done after a response has gone out. Nothing here may throw. The daily run retries the list and
 // the contact sync, and stops the sequence for a request that was missed here (docs/email-list.md).
+import { notifyOwnerNewSubscriber } from "../booking/notify-owner";
 import { syncContact } from "./contacts";
 import { errorName } from "./resend";
 import { sendListNow } from "./send";
@@ -13,9 +14,10 @@ async function quietly(what: string, task: () => Promise<unknown>) {
   }
 }
 
-/** After a sign-up: the list, then the copy for Resend. */
-export async function deliverSignUp(id: string) {
+/** After a sign-up: the list, the owner's alert for a new person, then the copy for Resend. */
+export async function deliverSignUp({ id, isNew }: { id: string; isNew: boolean }) {
   await quietly("sending", () => sendListNow(id));
+  if (isNew) await quietly("owner alert", () => notifyOwnerNewSubscriber(id));
   await quietly("contact sync", () => syncContact(id));
 }
 

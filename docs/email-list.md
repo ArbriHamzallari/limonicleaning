@@ -62,7 +62,7 @@ the Commissioner's 2025 instruction. This is not legal advice: a lawyer should r
   three days. After that the person gets neither the list nor the sequence until they sign up again;
   `/admin/lista` shows how many lists are waiting ("Pa e marrë listën"). Lists sent by the daily run do not count against the 30.
 - The daily run is the last part of `/api/cron/kerkesa` (06:00 UTC), so owner emails go first. It sends
-  at most 60 emails (`LIST_RUN_LIMIT`) and carries the rest over to the next day.
+  at most 50 emails (`LIST_RUN_LIMIT`) and carries the rest over to the next day.
 - A row is claimed in the database before its email is sent, so two runs at once send it once. Without
   an answer from Resend the same email is requested once more with the same idempotency key, which Resend
   never sends twice. After that, an email of the sequence counts as sent, and so does one that Resend
@@ -74,9 +74,19 @@ the Commissioner's 2025 instruction. This is not legal advice: a lawyer should r
   answer. The rest waits for the next day.
 - Before sending, the run stops the sequence for everyone who has sent a cleaning request since they
   joined, in case that was missed when the request arrived.
-- Resend's free plan has 100 emails a day for everything: owner alerts, lists and the sequence. 60 in
-  the daily run plus 30 immediate lists leave 10 for owner alerts. With the paid plan, raise
-  `LIST_INSTANT_LIMIT`; it is needed before ads bring more than 30 sign-ups a day.
+- Resend's free plan has 100 emails a day for everything: owner alerts, lists and the sequence. 50 in
+  the daily run, 30 immediate lists and 10 alerts about new people leave 10 for the alerts about
+  requests.
+- The paid plan is needed before ads bring more than about 12 sign-ups a day with the box ticked. Each of
+  them gets four more emails, and the daily run sends 50 (50 / 4 = 12.5). Above that the sequence falls
+  further behind every day, and no screen shows it. With the paid plan, raise both `LIST_INSTANT_LIMIT`
+  (Vercel) and `LIST_RUN_LIMIT` (a constant in `lib/list/send.ts`).
+- The owner gets one email at `EMAIL_TO` for each new person on the list, right after the list goes out
+  (`notifyOwnerNewSubscriber` in `lib/booking/notify-owner.ts`). It shows the place on the page, the ad
+  and whether the box was ticked, never the address. It is not sent when a known address asks again, or
+  for people who joined through `/oferta`, where the request has its own alert. After 10 in a UTC day no
+  more are sent, and the tenth says so. An alert is not repeated when it
+  fails, or when the sign-up itself stops half way and the person tries again; `/admin/lista` counts everyone.
 - A full run takes about a minute. Vercel's default limit with Fluid compute is enough; do not turn
   Fluid compute off for the project.
 
@@ -104,14 +114,15 @@ Our table decides who gets the list and the sequence. Resend's contacts are used
 4. Resend, Webhooks: add `https://limonicleaning.com/api/lista/webhook` with the events
    `contact.updated`, `email.bounced`, `email.complained` and `email.suppressed`. Put its signing secret
    in `RESEND_WEBHOOK_SECRET`.
-5. Vercel, environment variables: the two above, `LIST_INSTANT_LIMIT` with the paid plan, and
+5. Vercel, environment variables: the two above, `LIST_INSTANT_LIMIT` with the paid plan (section 3), and
    `LIST_EMAIL_FROM` if the sender should differ from
    `Limoni Cleaning <lista@limonicleaning.com>`.
 6. DNS: a DMARC record exists (`v=DMARC1; p=none`, checked 26 Dec 2026). Nothing to add.
 7. Broadcasts: always choose the segment "Lista Limoni" and keep Resend's unsubscribe link in the text.
 
 Test after deployment: sign up from a phone with the box ticked, receive email 1, press unsubscribe in
-the mail program, and check `/admin/lista`.
+the mail program, and check `/admin/lista`. The owner's alert arrives at `EMAIL_TO` only for an address that
+is not on the list yet.
 
 ## 6. Tests
 
