@@ -1,11 +1,11 @@
 // The numbers of /admin/burimet against a real (local, throwaway) Postgres.
 // Skipped when TEST_DATABASE_URL isn't set. Never point it at a real database: it TRUNCATEs.
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { prepareLocalDatabase } from "./local-db";
 
 const DB = process.env.TEST_DATABASE_URL;
 if (DB) {
-  if (!/127\.0\.0\.1|localhost/.test(DB)) throw new Error("TEST_DATABASE_URL must be a local database");
-  Object.assign(process.env, { DATABASE_URL: DB, DATABASE_URL_UNPOOLED: DB });
+  prepareLocalDatabase(DB);
 }
 const m = DB ? { prisma: (await import("@/lib/prisma")).prisma, sources: await import("@/lib/admin/sources") } : null;
 

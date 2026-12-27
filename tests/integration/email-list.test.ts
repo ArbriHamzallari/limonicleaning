@@ -1,6 +1,7 @@
 // The email list against a real (local, throwaway) Postgres with Resend replaced by a counter.
 // Skipped when TEST_DATABASE_URL isn't set. Never point it at a real database: it TRUNCATEs.
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { prepareLocalDatabase } from "./local-db";
 
 const resend = vi.hoisted(() => ({ send: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), addSegment: vi.fn() }));
 vi.mock("resend", () => ({
@@ -12,8 +13,8 @@ vi.mock("resend", () => ({
 
 const DB = process.env.TEST_DATABASE_URL;
 if (DB) {
-  if (!/127\.0\.0\.1|localhost/.test(DB)) throw new Error("TEST_DATABASE_URL must be a local database");
-  Object.assign(process.env, { DATABASE_URL: DB, DATABASE_URL_UNPOOLED: DB, RESEND_API_KEY: "re_test" });
+  prepareLocalDatabase(DB);
+  Object.assign(process.env, { RESEND_API_KEY: "re_test" });
   delete process.env.RESEND_LIST_SEGMENT_ID;
 }
 const m = DB

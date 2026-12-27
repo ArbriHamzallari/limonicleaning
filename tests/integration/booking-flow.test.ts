@@ -6,6 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeGoogle } from "./fake-google";
+import { prepareLocalDatabase } from "./local-db";
 
 // Owner emails are counted here and never leave the machine.
 const sendEmail = vi.hoisted(() => vi.fn());
@@ -19,10 +20,8 @@ const DB = process.env.TEST_DATABASE_URL;
 const google = DB ? await startFakeGoogle() : null;
 
 if (DB && google) {
-  if (!/127\.0\.0\.1|localhost/.test(DB)) throw new Error("TEST_DATABASE_URL must be a local database");
+  prepareLocalDatabase(DB);
   Object.assign(process.env, {
-    DATABASE_URL: DB,
-    DATABASE_URL_UNPOOLED: DB,
     GOOGLE_API_BASE: google.base,
     GOOGLE_TOKEN_URL: `${google.base}/token`,
     GOOGLE_SERVICE_ACCOUNT_EMAIL: "test@example.iam.gserviceaccount.com",
