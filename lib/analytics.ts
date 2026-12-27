@@ -26,8 +26,8 @@ declare global {
   }
 }
 
-const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const gaId = process.env.GA_MEASUREMENT_ID;
+const pixelId = process.env.META_PIXEL_ID;
 
 /** Without an id there is nothing to ask about, so the consent bar does not show. */
 export const measurementConfigured = Boolean(gaId || pixelId);

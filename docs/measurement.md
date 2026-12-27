@@ -17,12 +17,13 @@ The bar shows only when at least one of the two IDs is set.
 
 | Variable (Vercel, Production only) | What it is |
 |---|---|
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4, `G-` and letters or digits |
-| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel (dataset), digits only |
+| `GA_MEASUREMENT_ID` | Google Analytics 4, `G-` and letters or digits |
+| `META_PIXEL_ID` | Meta Pixel (dataset), digits only |
 
-Both are public, and both are read when the site is built: redeploy after changing them. Leave them
-out of Preview, so that test visits are not counted. A Meta access token is a secret and never goes
-into a `NEXT_PUBLIC_` variable.
+Both are public, and both are read when the site is built: redeploy after changing them. The names
+have no `NEXT_PUBLIC_` prefix, so `next.config.ts` (`env`) passes them to the browser. Leave them out
+of Preview, so that test visits are not counted. A Meta access token is a secret and never goes into
+that `env` block or into a `NEXT_PUBLIC_` variable.
 
 In the two accounts, once:
 

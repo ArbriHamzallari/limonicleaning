@@ -102,7 +102,7 @@ Permanent redirects in `next.config.ts`: `/rezervo`, `/cmimet` → `/kerko-ofert
    provider errors are logged and never affect the saved lead.
 4. The form swaps to the thank-you state (focus moves to it) with a WhatsApp button for
    urgent cases. Analytics: `lead_submitted`, `whatsapp_click`, `phone_click` (GA4 only when
-   `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set).
+   `GA_MEASUREMENT_ID` is set).
 
 Leads are read with `npx prisma studio` or the DB console (no admin UI by design). `status`
 (`E_RE`, `KONTAKTUAR`, `OFERTE_DERGUAR`, `FITUAR`, `HUMBUR`) is there for manual tracking.

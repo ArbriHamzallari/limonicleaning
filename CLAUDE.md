@@ -4,7 +4,7 @@ Read this file first, every session. It's the source of truth for facts, brand, 
 
 ## Premium funnel (Arbri, 25 and 26 Dec 2026)
 
-`prompts/09-premium-funnel.md` replaced the green November look and the booking-first wording. Tasks 0 to 7 are built; Task 8 is the release: a Vercel preview on its own database, Arbri's approval on his phone, and only then the merge to `main`. This file states the new rules. No button or bar may lead to something that does not exist.
+`prompts/09-premium-funnel.md` replaced the green November look and the booking-first wording. Tasks 0 to 7 are built, and the site was released to production on 27 Dec 2026 (merge `932e315`). Still open in Task 8: one real request and one real list sign-up on the live site, with both alerts checked. This file states the new rules. No button or bar may lead to something that does not exist.
 
 ## What this is
 
@@ -172,7 +172,7 @@ Phase 2 (not now, don't build yet): `/tirana/[neighborhood]` pages (Blloku, Komu
 7. Service-specific booking requests with manual approval and Google Calendar (5 Nov 2026): `docs/booking-system.md` (setup, states, sync limits, owner decisions). Pricing/scope templates in `lib/booking/catalog.ts`; bump `CATALOG_VERSION` when they change.
 6. Assessment, pricing and mobile booking brief (4 Nov 2026, from Arbri's `Limoni-Claude-Website-Prompt.md`): audit and change log in `docs/website-audit.md`; sales replies in `docs/sales-handoff.md`; plan template in `docs/assessment-fulfillment-template.md`; video packet in `docs/vsl-production.md`.
 8. `prompts/08-clarity-restructure.md`: clarity restructure (12 Nov 2026). Audit `docs/clarity-audit-2026-11.md`, plan `docs/phase2-plan-2026-11.md`, media triage `docs/media-triage-2026-11.md`, review ledger `.claude/reviews/phase2.ledger.md`.
-9. `prompts/09-premium-funnel.md`: black, white and yellow look and the personal-offer funnel (from 25 Dec 2026). Tasks 0 to 7 done (27 Dec 2026); Task 8, the release, waits for Arbri's approval of the preview. New Albanian text: `docs/premium-copy-review.md`; ledgers: `.claude/reviews/premium-*.ledger.md`.
+9. `prompts/09-premium-funnel.md`: black, white and yellow look and the personal-offer funnel (from 25 Dec 2026). Tasks 0 to 7 done and released to production on 27 Dec 2026 (merge `932e315`); the live request and sign-up checks of Task 8 are open. New Albanian text: `docs/premium-copy-review.md`; ledgers: `.claude/reviews/premium-*.ledger.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -11,8 +11,8 @@ let win: { location: { pathname: string; hostname: string; reload: () => void };
 
 async function open(pathname = "/", ids: { ga?: string; pixel?: string } = { ga: GA, pixel: PIXEL }) {
   vi.resetModules();
-  vi.stubEnv("NEXT_PUBLIC_GA_MEASUREMENT_ID", ids.ga ?? "");
-  vi.stubEnv("NEXT_PUBLIC_META_PIXEL_ID", ids.pixel ?? "");
+  vi.stubEnv("GA_MEASUREMENT_ID", ids.ga ?? "");
+  vi.stubEnv("META_PIXEL_ID", ids.pixel ?? "");
   win.location.pathname = pathname;
   return import("@/lib/analytics");
 }
